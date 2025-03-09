@@ -1,0 +1,12 @@
+django
+black
+ipython
+django-stubs
+psycopg2
+pillow
+pytils
+flake8
+django-apscheduler
+redis
+python-dotenv
+pytz
