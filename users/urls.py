@@ -15,7 +15,7 @@ urlpatterns = [
     path("email-confirm/<str:token>/", email_verification, name='email-confirm'),
     path('recovery/', recovery_password, name='recovery'),
 
-    path('users/', cache_page(60)(UserListView.as_view()), name='user_list'),
+    path('users/', UserListView.as_view(), name='user_list'),
     path('users/<int:pk>/view', UserDetailView.as_view(), name='user_detail'),
     path('users/<int:pk>/update/', UserUpdateView.as_view(), name='user_update'),
     path('users/<int:pk>/delete/', UserDeleteView.as_view(), name='user_delete'),

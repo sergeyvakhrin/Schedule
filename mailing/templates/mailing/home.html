@@ -6,8 +6,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mailing</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 </head>
 <body>
 
@@ -15,59 +15,140 @@
     {% include 'mailing/includes/inc_menu.html' %}
 </header>
 
-<div class="d-flex flex-column flex-md-row align-items-center p-3 px-md-4 mb-3 bg-white border-bottom box-shadow">
-    <h5 class="my-0 mr-md-auto font-weight-normal">Рассылки</h5>
-    <nav class="ms-5">
-        {% if user.is_authenticated %}
-            {% if perms.mailing.view_message %}
-                <a class="p-2 btn btn-outline-primary" href="/message/">Сообщения</a>
-            {% endif %}
-            {% if perms.mailing.view_mailing %}
-                <a class="p-2 btn btn-outline-primary" href="/mailing/">Рассылки</a>
-            {% endif %}
-            {% if perms.mailing.view_client %}
-                <a class="p-2 btn btn-outline-primary" href="/client/">Клиенты</a>
-            {% endif %}
-            {% if perms.mailing.view_attempt %}
-                <a class="p-2 btn btn-outline-primary" href="/attempt/">Попытки рассылок</a>
-            {% endif %}
-            {% if perms.users.view_user %}
-                <a class="p-2 btn btn-outline-primary" href="{% url 'users:user_list' %}">Пользователи</a>
-            {% endif %}
-        {% endif %}
-        <a class="p-2 btn btn-outline-primary" href="{% url 'blog:blog_list' %}">Блог</a>
-    </nav>
-</div>
+
+<div class="container-fluid">
+
+    {% if user.is_authenticated %}
+
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+                <div class="container-fluid">
+
+                    <a class="navbar-brand" href="{% url 'mailing:general_schedule' %}">Расписание</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNavDarkDropdown" aria-controls="navbarNavDarkDropdown"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="navbarNavDarkDropdown">
+                        <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 200px;">
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink1" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Преподаватели
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink1">
+                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Преподаватели 1</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Преподаватели 2</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Преподаватели 3</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Петрова А.Ю.</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Смирнова Ф.П.</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink2" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Дисциплины
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink2">
+                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Дисциплины 1</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Дисциплины 2</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Дисциплины 3</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Хор</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Вокал</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Гитара</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink3" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Аудитории
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink3">
+                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Аудитории 1</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Аудитории 2</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Аудитории 3</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Синяя</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Зеленая</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Фиалковая</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink4" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Учащиеся
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink4">
+                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Учащиеся 1</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Учащиеся 2</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Учащиеся 3</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Краснов Ваня</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Круглова Аня</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Федоров Андрей</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink5" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Группы
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink5">
+                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа 1</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа 2</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа 3</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа Самоцветы</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа Гитаристов</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа Фокусников</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </nav>
+
 
 <div class="pricing-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
     {% if request.path == "/" %}
-        <h1 class="display-4">Рассылки</h1>
-        <p class="lead">Сервис рассылок - это отличный вариант информирования ваших клиентов</p>
-        <p class="lead">Количество рассылок всего: {{ mailings_list.count }}, Kоличество активных рассылок: {{ mailings_is_published.count }}, Kоличество уникальных клиентов для рассылок: {{ clients_list.count }} </p>
+        <h1 class="display-4">Расписание</h1>
+        <p class="lead">Сервис онлайн расписаний - это отличный вариант планирования ваших дел</p>
+        <p class="lead">Количество расписаний всего: {{ mailings_list.count }}, Kоличество пользователей: {{ mailings_is_published.count }}, Загруженность расписания: {{ clients_list.count }} </p>
     {% endif %}
     {% if user.is_authenticated %}
         {% if perms.mailing.add_message %}
-            <a class="btn btn-primary" href="{% url 'mailing:message_create' %}" role="button">Создать Сообщение</a>
+            <a class="btn btn-primary" href="#" role="button">Создать Событие</a>
         {% endif %}
         {% if perms.mailing.add_mailing %}
-            <a class="btn btn-primary" href="{% url 'mailing:mailing_create' %}" role="button">Создать Рассылку</a>
+            <a class="btn btn-primary" href="#" role="button">Создать Рассылку</a>
         {% endif %}
         {% if perms.mailing.add_client %}
-            <a class="btn btn-primary" href="{% url 'mailing:client_create' %}" role="button">Добавить Клиента</a>
+            <a class="btn btn-primary" href="#" role="button">Добавить Клиента</a>
+        {% endif %}
+        {% if perms.mailing.add_client %}
+            <a class="btn btn-primary" href="{% url 'blog:blog_create' %}" role="button">Добавить Статью</a>
         {% endif %}
     {% endif %}
 </div>
+
+    {% endif %}
 
 {% block content %}
 {% endblock %}
 
+
 <div class="album py-5 bg-body-tertiary">
     {% if request.path == "/" %}
     <div class="container">
-        <div class="form-control text-center"> Блог </div>
+        <a class="p-2 btn-outline-primary" href="{% url 'blog:blog_list' %}"><div class="form-control text-center">Блог</div></a>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
             {% for object in blog_list %}
+            <a class="btn" href="{% url 'blog:blog_detail' object.pk %}">
             <div class="col">
                 <div class="card shadow-sm">
                     <img src="{{ object.image | media_filter }}">
@@ -76,23 +157,23 @@
                         <p class="card-text">Статус: {{ object.post | slice:":100" }}</p>
                         <p class="card-text">Кол-во просмотров: {{ object.views_count }}</p>
                         <div class="d-flex justify-content-between align-items-center">
-                            <div class="btn-group">
-                                <a class="btn btn-primary" href="{% url 'blog:blog_detail' object.pk %}" role="button">Посмотреть</a>
-                            </div>
+
                         </div>
                     </div>
                 </div>
             </div>
+            </a>
             {% endfor %}
             </div>
     </div>
     {% endif %}
 </div>
 
+
 <footer class="pt-4 my-md-5 pt-md-5 border-top">
     <div class="row">
         <div class="col-12 col-md">
-            SkyStore
+            Schedule
             <small class="d-block mb-3 text-muted">&copy; 2015-2025</small>
         </div>
         <div class="col-6 col-md">
@@ -121,8 +202,12 @@
 </footer>
 
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
-</body>
+    </body>
 </html>
+
+
+</div>
+

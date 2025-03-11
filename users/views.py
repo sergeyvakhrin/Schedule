@@ -38,9 +38,10 @@ class RegisterView(CreateView):
         token = secrets.token_hex(16)
         user.token = token
         # Присваиваем пользователю группу Пользователи
-        user.groups.add(Group.objects.get(name='usersmailing'))
+        # user.groups.add(Group.objects.get(name='usersmailing'))
         user.save()
-        host = self.request.get_host()
+        # host = self.request.get_host()
+        host = 'localhost.parlamentsv.keenetic.link'
         url = f'http://{host}/users/email-confirm/{token}/'
         send_mail(
             subject="Подтверждение почты",

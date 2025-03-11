@@ -89,3 +89,17 @@ class Attempt(models.Model):
         verbose_name = "Попытка"
         verbose_name_plural = "Попытки"
         ordering = ("status",)
+
+
+class GroupStudents(models.Model):
+    """ Класс для модели Группы учащихся """
+    name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Введите имя клиента", **NULLABLE)
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.name}"
+
+    class Meta:
+        verbose_name = "Группа"
+        verbose_name_plural = "Группы"
+        ordering = ("name",)

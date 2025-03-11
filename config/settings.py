@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django_apscheduler',
     'users',
     'blog',
+    'sass_processor',
 ]
 
 MIDDLEWARE = [
@@ -155,14 +156,23 @@ SERVER_EMAIL = EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
-CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
+# CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
+#
+# if CACHE_ENABLED:
+#     CACHES = {
+#         'default': {
+#             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+#             'LOCATION': os.getenv('CACHE_LOCATION'),
+#             'TIMEOUT': 300,
+#         }
+#     }
 
-if CACHE_ENABLED:
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-            'LOCATION': os.getenv('CACHE_LOCATION'),
-            'TIMEOUT': 300,
-        }
-    }
 
+STATICFILES_FINDERS = [
+    'django.contrib.staticfiles.finders.FileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+    'sass_processor.finders.CssFinder',
+]
+
+STATIC_ROOT = BASE_DIR / 'statis'
+SASS_PROCESSOR_ROOT = STATIC_ROOT
