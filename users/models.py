@@ -7,10 +7,11 @@ NULLABLE = {"null": True, "blank": True}
 class User(AbstractUser):
     """ Класс для модели пользователей """
     username = None
-    email = models.EmailField(unique=True, verbose_name="Почта", help_text="Для подтверждения почтового ящика Вам будет отправлено письмо с ссылкой для подтверждения.")
+    email = models.EmailField(unique=True, verbose_name="Почта", help_text="Для подтверждения почтового ящика Вам будет отправлено письмо со ссылкой для подтверждения.")
 
-    avatar = models.ImageField(upload_to="users/avatars/", verbose_name="Фото", **NULLABLE, help_text="Загрузите фото")
-    phone = models.CharField(max_length=35, verbose_name="Телефон", help_text="Введите номер телефона", **NULLABLE)
+    avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
+    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
+    date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
     country = models.CharField(max_length=50, verbose_name="Страна", help_text="Введите страну", **NULLABLE)
 
     token = models.CharField(max_length=100, verbose_name="Токен", **NULLABLE)

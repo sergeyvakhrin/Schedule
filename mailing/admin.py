@@ -1,31 +1,38 @@
 from django.contrib import admin
 
-from mailing.models import Message, Mailing, Client, Attempt
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, General, DataSchedule
 
 
-@admin.register(Message)
-class MessageAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'message', 'created_at', 'update_at', 'owner',)
-    list_filter = ('created_at', 'update_at',)
-    search_fields = ('title', 'message',)
+@admin.register(StaffPerson)
+class StaffPersonAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
 
 
-@admin.register(Mailing)
-class MailingAdmin(admin.ModelAdmin):
-    list_display = ('id', 'date_of_first_dispatch', 'periodicity', 'status', 'created_at', 'update_at', 'message_id', 'owner', Mailing.get_clients)
-    list_filter = ('message_id', 'status')
-    search_fields = ('periodicity',)
+@admin.register(Discipline)
+class DisciplineAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'description', 'price', 'is_active')
 
 
-@admin.register(Client)
-class ClientAdmin(admin.ModelAdmin):
-    list_display = ('id', 'email', 'name', 'comment', 'owner', )
-    list_filter = ('name', 'email',)
-    search_fields = ('name', 'email', 'comment',)
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
 
 
-@admin.register(Attempt)
-class AttemptAdmin(admin.ModelAdmin):
-    list_display = ('id', 'date_last_attempt', 'status', 'server_response', 'mailing_id', 'owner')
-    list_filter = ('status',)
-    search_fields = ('date_last_attempt', 'server_response',)
+@admin.register(GroupStudents)
+class GroupStudentsAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+
+
+@admin.register(Audience)
+class AudienceAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'is_active')
+
+
+@admin.register(General)
+class GeneralAdmin(admin.ModelAdmin):
+    list_display = ('id', 'date_time', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
+
+
+@admin.register(DataSchedule)
+class DataSchedule(admin.ModelAdmin):
+    list_display = ('id', 'date_schedule', 'time_schedule', 'general')

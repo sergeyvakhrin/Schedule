@@ -1,6 +1,5 @@
 import random
 
-
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
@@ -10,11 +9,85 @@ from django.urls import reverse_lazy, reverse
 
 from blog.models import Blog
 from config import settings
-from mailing.forms import MailingForm, MessageForm, ClientForm, MailingManagerForm
-from mailing.models import Mailing, Message, Client, Attempt, GroupStudents
+from mailing.models import General, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from users.models import User
+
+
+def home(request):
+
+    # # Низкоуровневое кеширование данных на Главной странице
+    # if settings.CACHE_ENABLED:
+    #     key_blogs = f'key_blogs_{Blog.objects.filter(is_published=True)}'
+    #     key_mailings = f'key_mailings_{Mailing.objects.all()}'
+    #     key_mailings_is_published = f'key_mailings_is_published_{Mailing.objects.filter(is_published=True)}'
+    #     key_clients = f'key_clients_{Client.objects.values('email').distinct()}'
+    #
+    #     # Получаем данные по ключу
+    #     blogs = cache.get(key_blogs)
+    #     mailings = cache.get(key_mailings)
+    #     mailings_is_published = cache.get(key_mailings_is_published)
+    #     clients = cache.get(key_clients)
+    #
+    #     if blogs is None or mailings is None or mailings_is_published is None or clients is None:
+    #         blogs = Blog.objects.filter(is_published=True)
+    #         mailings = Mailing.objects.all()
+    #         mailings_is_published = Mailing.objects.filter(is_published=True)
+    #         clients = Client.objects.values('email').distinct()
+    #
+    #         # Записываем данные с ключем
+    #         cache.set(key_blogs, blogs)
+    #         cache.set(key_mailings, mailings)
+    #         cache.set(key_mailings_is_published, mailings_is_published)
+    #         cache.set(key_clients, clients)
+    #
+    # else:
+    #     # Если кеширование выключено, получаем данные с базы
+    #     blogs = Blog.objects.filter(is_published=True)
+    #     mailings = Mailing.objects.all()
+    #     mailings_is_published = Mailing.objects.filter(is_published=True)
+    #     clients = Client.objects.values('email').distinct()
+
+    blogs = Blog.objects.filter(is_published=True)
+    # mailings = Mailing.objects.all()
+    # mailings_is_published = Mailing.objects.filter(is_published=True)
+    # clients = Client.objects.values('email').distinct()
+    context = {
+        'blog_list': blogs.order_by('?')[:3],
+        # 'mailings_list': mailings,
+        # 'mailings_is_published': mailings_is_published,
+        # 'clients_list': clients
+        }
+    return render(request, 'mailing/home.html', context)
+
+
+class GeneralListView(ListView):
+    model = General
+
+
+class StaffPersonListView(ListView):
+    model = StaffPerson
+
+
+class DisciplinesListView(ListView):
+    model = Discipline
+
+
+class AudienceListView(ListView):
+    model = Audience
+
+
+class StudentListView(ListView):
+    model = Student
+
+
+class GroupStudentsListView(ListView):
+    model = GroupStudents
+
+
+class DateScheduleListView(ListView):
+    model = DateSchedule
 
 
 # class MailingListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -88,77 +161,6 @@ from users.models import User
 #     permission_required = 'mailing.view_mailing'
 
 ###################################################
-
-def home(request):
-
-    # # Низкоуровневое кеширование данных на Главной странице
-    # if settings.CACHE_ENABLED:
-    #     key_blogs = f'key_blogs_{Blog.objects.filter(is_published=True)}'
-    #     key_mailings = f'key_mailings_{Mailing.objects.all()}'
-    #     key_mailings_is_published = f'key_mailings_is_published_{Mailing.objects.filter(is_published=True)}'
-    #     key_clients = f'key_clients_{Client.objects.values('email').distinct()}'
-    #
-    #     # Получаем данные по ключу
-    #     blogs = cache.get(key_blogs)
-    #     mailings = cache.get(key_mailings)
-    #     mailings_is_published = cache.get(key_mailings_is_published)
-    #     clients = cache.get(key_clients)
-    #
-    #     if blogs is None or mailings is None or mailings_is_published is None or clients is None:
-    #         blogs = Blog.objects.filter(is_published=True)
-    #         mailings = Mailing.objects.all()
-    #         mailings_is_published = Mailing.objects.filter(is_published=True)
-    #         clients = Client.objects.values('email').distinct()
-    #
-    #         # Записываем данные с ключем
-    #         cache.set(key_blogs, blogs)
-    #         cache.set(key_mailings, mailings)
-    #         cache.set(key_mailings_is_published, mailings_is_published)
-    #         cache.set(key_clients, clients)
-    #
-    # else:
-    #     # Если кеширование выключено, получаем данные с базы
-    #     blogs = Blog.objects.filter(is_published=True)
-    #     mailings = Mailing.objects.all()
-    #     mailings_is_published = Mailing.objects.filter(is_published=True)
-    #     clients = Client.objects.values('email').distinct()
-
-    blogs = Blog.objects.filter(is_published=True)
-    mailings = Mailing.objects.all()
-    mailings_is_published = Mailing.objects.filter(is_published=True)
-    clients = Client.objects.values('email').distinct()
-    context = {
-        'blog_list': blogs.order_by('?')[:3],
-        'mailings_list': mailings,
-        'mailings_is_published': mailings_is_published,
-        'clients_list': clients
-        }
-    return render(request, 'mailing/home.html', context)
-
-
-class GeneralListView(ListView):
-    model = Mailing
-
-
-class TeacherListView(ListView):
-    model = Message
-
-
-class DisciplinesListView(ListView):
-    model = Client
-
-
-class AudienceListView(ListView):
-    model = Attempt
-
-
-class StudentListView(ListView):
-    model = User
-
-
-class GroupStudentsListView(ListView):
-    model = GroupStudents
-
 
 # class MessageListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 #     model = Message

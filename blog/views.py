@@ -20,6 +20,10 @@ class BlogCreateView(CreateView):
     fields = ("title", "post", "image",)
     success_url = reverse_lazy('blog:blog_list', )
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
 
 class BlogUpdateView(UpdateView):
     model = Blog

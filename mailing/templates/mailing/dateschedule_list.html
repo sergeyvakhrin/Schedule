@@ -1,0 +1,132 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+<head>
+    <style>
+
+    </style>
+</head>
+
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+        <h1 class="display-4 text-center">Расписание на 13.03.2025</h1>
+
+            <div class="table-responsive">
+            <table class="table caption-top">
+                <thead>
+                <tr class="text-center">
+                    <th scope="col">Кабинет</th>
+                    <th scope="col">Контент</th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">08:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">09:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">10:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">11:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">12:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">13:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">14:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">15:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">16:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">17:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">18:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">19:00</a></th>
+                    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">20:00</a></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="table-danger">
+                    <th scope="row">Красный</th>
+                    <td class="">Дисциплина<br>Преподаватель<br>Ученик</td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор<br>Смирнова О.В.<br>Ученик 1</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                </tr>
+                <tr class="table-warning">
+                    <th scope="row">Желтый</th>
+                    <td class="">Дисциплина<br>Преподаватель<br>Ученик</td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                </tr>
+                <tr class="table-info">
+                    <th scope="row">Голубой</th>
+                    <td class="">Дисциплина<br>Преподаватель<br>Ученик</td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                </tr>
+                <tr class="table-success">
+                    <th scope="row">Зеленый</th>
+                    <td class="">Дисциплина<br>Преподаватель<br>Ученик</td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                </tr>
+                <tr class="table-primary">
+                    <th scope="row">Синий</th>
+                    <td class="">Дисциплина<br>Преподаватель<br>Ученик</td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">-</a></td>
+                    <td class=""><a href="#">Хор</a></td>
+                    <td class=""><a href="#">-</a></td>
+                </tr>
+
+                </tbody>
+            </table>
+            </div>
+        <p>Кликнув на ячейку можно будет менять расписание и записываться на уроки.</p>
+        <p>Цветом отображены аудитории.</p>
+
+        </div>
+    </div>
+
+{% endblock %}

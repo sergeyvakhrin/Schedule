@@ -1,99 +1,71 @@
 from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
+from decimal import Decimal
 
 from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
+PERCENTAGE_VALIDATOR = [MinValueValidator(0), MaxValueValidator(100)]
 
 
-class Message(models.Model):
-    """ Класс для модели Сообщения """
-    title = models.CharField(max_length=100, default="Рассылка", verbose_name="Заголовок", help_text="Введите заголовок")
-    message = models.TextField(verbose_name="Сообщение", help_text="Введите текс")
-    image = models.ImageField(upload_to="blog/", verbose_name="Фото", **NULLABLE, help_text="Загрузите фото")
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
-    owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
-                              on_delete=models.SET_NULL)
+class StaffPerson(models.Model):
+    """ Класс для модели Работника Школы """
+    name = models.ForeignKey(User, verbose_name='Персонал', on_delete=models.CASCADE)
+    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    salary = models.FloatField(verbose_name='Зарплата за урок', default=0)
+    is_active = models.BooleanField(default=True, verbose_name="Работает")
+
+    def __str__(self):
+        return f'{self.name}'
+
+    class Meta:
+        verbose_name = "Работник"
+        verbose_name_plural = "Работники"
+
+
+class Discipline(models.Model):
+    """ Класс для модели вида урока """
+    name = models.CharField(max_length=50, verbose_name="Наименование дисциплины")
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0)
+    is_active = models.BooleanField(default=True, verbose_name="Преподается")
+
+    def __str__(self):
+        return f'{self.name}'
+
+    class Meta:
+        verbose_name = "Дисциплина"
+        verbose_name_plural = "Дисциплины"
+
+
+class Student(models.Model):
+    """ Класс для модели учащихся """
+    name = models.OneToOneField(User, verbose_name='Студент', on_delete=models.CASCADE)
+    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR)
+    is_active = models.BooleanField(default=True, verbose_name="Учится")
 
     def __str__(self):
         """ Строковое представление данных """
-        return f"{self.title}"
+        return f"{self.name}"
 
     class Meta:
-        verbose_name = "Сообщение"
-        verbose_name_plural = "Сообщения"
-        ordering = ("title",)
-
-
-class Client(models.Model):
-    """ Класс для модели Клиент """
-    email = models.CharField(max_length=100, verbose_name="Почта для рассылки", help_text='Заполните почту для рассылки')
-    name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Введите имя клиента", **NULLABLE)
-    comment = models.TextField(verbose_name="Комментарий", help_text="Добавьте комментарий", **NULLABLE)
-    owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
-                              on_delete=models.SET_NULL)
-
-    def __str__(self):
-        """ Строковое представление данных """
-        return f"{self.name} {self.email}"
-
-    class Meta:
-        verbose_name = "Клиент"
-        verbose_name_plural = "Клиенты"
+        verbose_name = "Студент"
+        verbose_name_plural = "Студенты"
         ordering = ("name",)
-
-
-class Mailing(models.Model):
-    """ Класс для модели Рассылки """
-    date_of_first_dispatch = models.DateTimeField(verbose_name="Дата первой отправки", **NULLABLE)
-    periodicity = models.CharField(max_length=1, choices={"D": "Раз в день", "W": "Раз в неделю", "M": "Раз в месяц"}, verbose_name="Периодичность отправки", help_text="Выберите периодичность отправки", **NULLABLE)
-    status = models.CharField(max_length=20, choices={"C": "Создана", "W": "Запущена", "F": "Завершена"}, verbose_name="Статус рассылки")
-    created_at = models.DateTimeField(verbose_name="Дата создания рассылки", auto_now_add=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения рассылки", auto_now=True)
-    message_id = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name="Сообщение", help_text="Выберите сообщение", related_name='Mailing')
-    client_list = models.ManyToManyField(Client, verbose_name='Клиенты', help_text='Выберите клиентов для рассылки', related_name='client')
-    owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
-                              on_delete=models.SET_NULL)
-    is_published = models.BooleanField(default=True, verbose_name="Опубликовано", help_text="Отметьте для активации")
-
-    def __str__(self):
-        """ Строковое представление данных """
-        return f"{self.message_id.title}"
-
-    def get_clients(self):
-        """ Метод для вывода списка ManyToManyField client_list в admin панели """
-        return ", ".join([client.email for client in self.client_list.all()])
-
-    class Meta:
-        verbose_name = "Рассылка"
-        verbose_name_plural = "Рассылки"
-        ordering = ("status",)
-        permissions = [
-            ("Can_is_published", "Can is published"),
-        ]
-
-class Attempt(models.Model):
-    """ Класс для модели Попытки """
-    date_last_attempt = models.DateTimeField(verbose_name="Дата попытки", auto_now=True)
-    status = models.BooleanField(verbose_name="Статус рассылки")
-    server_response = models.CharField(max_length=50, verbose_name="Ответ сервера")
-    mailing_id = models.ForeignKey(Mailing, on_delete=models.CASCADE, verbose_name="Рассылка", help_text="Выберите рассылку", related_name='Attempt')
-    owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
-                              on_delete=models.SET_NULL)
-
-    def __str__(self):
-        """ Строковое представление данных """
-        return f"{self.date_last_attempt}"
-
-    class Meta:
-        verbose_name = "Попытка"
-        verbose_name_plural = "Попытки"
-        ordering = ("status",)
 
 
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
-    name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Введите имя клиента", **NULLABLE)
+    name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа')
+    users = models.ManyToManyField(User, verbose_name='Группа')
+    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
+                                   validators=PERCENTAGE_VALIDATOR)
+    is_active = models.BooleanField(default=True, verbose_name="Учится")
 
     def __str__(self):
         """ Строковое представление данных """
@@ -103,3 +75,154 @@ class GroupStudents(models.Model):
         verbose_name = "Группа"
         verbose_name_plural = "Группы"
         ordering = ("name",)
+
+
+class Audience(models.Model):
+    """ Класс для модели Аудитории """
+    name = models.CharField(max_length=50, verbose_name='Аудитория')
+    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    is_active = models.BooleanField(default=True, verbose_name="Доступна")
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.name}"
+
+    class Meta:
+        verbose_name = "Аудитория"
+        verbose_name_plural = "Аудитории"
+        ordering = ("name",)
+
+
+class General(models.Model):
+    """ Класс для модели Главного расписания """
+    date_time = models.DateTimeField(verbose_name="Дата и время урока", default=None)
+    discipline = models.ForeignKey('Discipline', verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    staffPerson = models.ForeignKey('StaffPerson', verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
+    audience = models.ForeignKey('Audience', verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
+    student = models.ForeignKey('Student', verbose_name="Студент", on_delete=models.SET_NULL, **NULLABLE)
+    groupstudents = models.ForeignKey('GroupStudents', verbose_name="Группа", on_delete=models.SET_NULL, **NULLABLE)
+    price = models.FloatField(verbose_name='Цена за данный урок', default=0)
+    is_active = models.BooleanField(default=True, verbose_name="Доступен")
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.discipline}"
+
+    class Meta:
+        verbose_name = "Урок в расписании"
+        verbose_name_plural = "Уроки в расписании"
+
+
+class DataSchedule(models.Model):
+    """ Класс для модели Даты для расписания """
+    date_schedule = models.DateField(verbose_name="Дата", default=None)
+    time_schedule = models.TimeField(verbose_name='Время', default=None)
+    general = models.ForeignKey('General', verbose_name="Урок", on_delete=models.SET_NULL, **NULLABLE)
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.date_schedule}"
+
+    class Meta:
+        verbose_name = "Расписание"
+        verbose_name_plural = "Расписания"
+
+
+class DateSchedule(models.Model):
+    """ Класс для модели расписания дня """
+    name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Введите имя клиента", **NULLABLE)
+
+    class Meta:
+        verbose_name = "День"
+        verbose_name_plural = "Дни"
+
+
+# class Message(models.Model):
+#     """ Класс для модели Сообщения """
+#     title = models.CharField(max_length=100, default="Рассылка", verbose_name="Заголовок", help_text="Введите заголовок")
+#     message = models.TextField(verbose_name="Сообщение", help_text="Введите текс")
+#     image = models.ImageField(upload_to="blog/", verbose_name="Фото", **NULLABLE, help_text="Загрузите фото")
+#     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
+#     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
+#     owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
+#                               on_delete=models.SET_NULL)
+#
+#     def __str__(self):
+#         """ Строковое представление данных """
+#         return f"{self.title}"
+#
+#     class Meta:
+#         verbose_name = "Сообщение"
+#         verbose_name_plural = "Сообщения"
+#         ordering = ("title",)
+
+
+# class Client(models.Model):
+#     """ Класс для модели Клиент """
+#     email = models.CharField(max_length=100, verbose_name="Почта для рассылки", help_text='Заполните почту для рассылки')
+#     name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Введите имя клиента", **NULLABLE)
+#     comment = models.TextField(verbose_name="Комментарий", help_text="Добавьте комментарий", **NULLABLE)
+#     owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
+#                               on_delete=models.SET_NULL)
+#
+#     def __str__(self):
+#         """ Строковое представление данных """
+#         return f"{self.name} {self.email}"
+#
+#     class Meta:
+#         verbose_name = "Клиент"
+#         verbose_name_plural = "Клиенты"
+#         ordering = ("name",)
+
+
+# class Mailing(models.Model):
+#     """ Класс для модели Рассылки """
+#     date_of_first_dispatch = models.DateTimeField(verbose_name="Дата первой отправки", **NULLABLE)
+#     periodicity = models.CharField(max_length=1, choices={"D": "Раз в день", "W": "Раз в неделю", "M": "Раз в месяц"}, verbose_name="Периодичность отправки", help_text="Выберите периодичность отправки", **NULLABLE)
+#     status = models.CharField(max_length=20, choices={"C": "Создана", "W": "Запущена", "F": "Завершена"}, verbose_name="Статус рассылки")
+#     created_at = models.DateTimeField(verbose_name="Дата создания рассылки", auto_now_add=True)
+#     update_at = models.DateTimeField(verbose_name="Дата изменения рассылки", auto_now=True)
+#     message_id = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name="Сообщение", help_text="Выберите сообщение", related_name='Mailing')
+#     client_list = models.ManyToManyField(Client, verbose_name='Клиенты', help_text='Выберите клиентов для рассылки', related_name='client')
+#     owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
+#                               on_delete=models.SET_NULL)
+#     is_published = models.BooleanField(default=True, verbose_name="Опубликовано", help_text="Отметьте для активации")
+#
+#     def __str__(self):
+#         """ Строковое представление данных """
+#         return f"{self.message_id.title}"
+#
+#     def get_clients(self):
+#         """ Метод для вывода списка ManyToManyField client_list в admin панели """
+#         return ", ".join([client.email for client in self.client_list.all()])
+#
+#     class Meta:
+#         verbose_name = "Рассылка"
+#         verbose_name_plural = "Рассылки"
+#         ordering = ("status",)
+#         permissions = [
+#             ("Can_is_published", "Can is published"),
+#         ]
+
+# class Attempt(models.Model):
+#     """ Класс для модели Попытки """
+#     date_last_attempt = models.DateTimeField(verbose_name="Дата попытки", auto_now=True)
+#     status = models.BooleanField(verbose_name="Статус рассылки")
+#     server_response = models.CharField(max_length=50, verbose_name="Ответ сервера")
+#     mailing_id = models.ForeignKey(Mailing, on_delete=models.CASCADE, verbose_name="Рассылка", help_text="Выберите рассылку", related_name='Attempt')
+#     owner = models.ForeignKey(User, **NULLABLE, verbose_name='Владелец', help_text='Введите владельца',
+#                               on_delete=models.SET_NULL)
+#
+#     def __str__(self):
+#         """ Строковое представление данных """
+#         return f"{self.date_last_attempt}"
+#
+#     class Meta:
+#         verbose_name = "Попытка"
+#         verbose_name_plural = "Попытки"
+#         ordering = ("status",)
+
+
+

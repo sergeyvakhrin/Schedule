@@ -16,6 +16,7 @@
                         <p class="card-text">{{ object.post }}</p>
                         <p class="card-text">Просмотры: {{ object.views_count }}</p>
                         <p class="card-text">Дата публикации: {{ object.updated_at }}</p>
+                        <p class="card-text">Автор: {{ object.owner }}</p>
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="btn-group">
                                 <a class="btn btn-primary" href="{% url 'blog:blog_list' %}" role="button">Вернуться</a>

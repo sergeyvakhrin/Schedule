@@ -39,7 +39,9 @@ class RegisterView(CreateView):
         user.token = token
         # Присваиваем пользователю группу Пользователи
         # user.groups.add(Group.objects.get(name='usersmailing'))
+        user.email = user.email.lower()
         user.save()
+        print(user.email)
         # host = self.request.get_host()
         host = 'localhost.parlamentsv.keenetic.link'
         url = f'http://{host}/users/email-confirm/{token}/'
@@ -60,10 +62,13 @@ def email_verification(request, token):
 
 def recovery_password(request):
     if request.method == "POST":
-        email = request.POST.get('email')
+        email = request.POST.get('email').lower()
         token = secrets.token_hex(8)
 
-        user_recovery_password = get_object_or_404(User, email=email)
+        try:
+            user_recovery_password = get_object_or_404(User, email=email)
+        except:
+            return render(request, 'users/recovery_password_form.html')
         user_recovery_password.password = make_password(token)
         user_recovery_password.save()
         send_mail(
