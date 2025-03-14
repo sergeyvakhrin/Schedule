@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, General, DataSchedule
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, DateSchedule
 
 
 @admin.register(StaffPerson)
@@ -28,11 +28,12 @@ class AudienceAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'is_active')
 
 
-@admin.register(General)
-class GeneralAdmin(admin.ModelAdmin):
-    list_display = ('id', 'date_time', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
+@admin.register(Lesson)
+class LessonAdmin(admin.ModelAdmin):
+    list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
 
 
-@admin.register(DataSchedule)
-class DataSchedule(admin.ModelAdmin):
-    list_display = ('id', 'date_schedule', 'time_schedule', 'general')
+@admin.register(DateSchedule)
+class DateSchedule(admin.ModelAdmin):
+    list_display = ('id', 'date_schedule', 'time_schedule', DateSchedule.get_lesson)
+    ordering = ('-date_schedule', '-time_schedule')

@@ -2,7 +2,7 @@ from django.urls import path
 from django.views.decorators.cache import cache_page
 
 from mailing.apps import MailingConfig
-from mailing.views import home, GeneralListView, StaffPersonListView, DisciplinesListView, AudienceListView, \
+from mailing.views import home, LessonListView, StaffPersonListView, DisciplinesListView, AudienceListView, \
     StudentListView, GroupStudentsListView, DateScheduleListView
 
 app_name = MailingConfig.name
@@ -15,7 +15,7 @@ urlpatterns = [
     # path('mailing<int:pk>/delete/', MailingDeleteView.as_view(), name="mailing_delete"),
 
     path('', home, name='home'),
-    path('general/', GeneralListView.as_view(), name='general_schedule'),
+    path('lesson/', LessonListView.as_view(), name='lesson_schedule'),
     path('teacher/1/', StaffPersonListView.as_view(), name='teacher_schedule'),
     path('disciplines/1/', DisciplinesListView.as_view(), name='disciplines_schedule'),
     path('audience/1/', AudienceListView.as_view(), name='audience_schedule'),

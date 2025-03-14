@@ -1,4 +1,6 @@
+import datetime
 import random
+from itertools import chain
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.cache import cache
@@ -9,9 +11,10 @@ from django.urls import reverse_lazy, reverse
 
 from blog.models import Blog
 from config import settings
-from mailing.models import General, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
+from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
+from mailing.services import create_general_schedule
 from users.models import User
 
 
@@ -49,7 +52,10 @@ def home(request):
     #     mailings_is_published = Mailing.objects.filter(is_published=True)
     #     clients = Client.objects.values('email').distinct()
 
+
+
     blogs = Blog.objects.filter(is_published=True)
+    create_general_schedule()
     # mailings = Mailing.objects.all()
     # mailings_is_published = Mailing.objects.filter(is_published=True)
     # clients = Client.objects.values('email').distinct()
@@ -62,8 +68,22 @@ def home(request):
     return render(request, 'mailing/home.html', context)
 
 
-class GeneralListView(ListView):
-    model = General
+class LessonListView(ListView):
+    model = Lesson
+
+    # def get_queryset(self, *args, **kwargs):
+    #     """ Формируем данные для передачи в форму """
+    #     queryset = super().get_queryset(*args, **kwargs)
+    #     none_qs = Lesson.objects.none()
+    #
+    #     result_list = list(queryset)
+    #     result_list.append(none_qs)
+    #
+    #     print(result_list, len(result_list))
+    #
+    #     date_now = datetime.datetime.now().date()
+    #
+    #     return queryset
 
 
 class StaffPersonListView(ListView):

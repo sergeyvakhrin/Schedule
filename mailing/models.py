@@ -94,9 +94,10 @@ class Audience(models.Model):
         ordering = ("name",)
 
 
-class General(models.Model):
+class Lesson(models.Model):
     """ Класс для модели Главного расписания """
-    date_time = models.DateTimeField(verbose_name="Дата и время урока", default=None)
+    date_lesson = models.DateField(verbose_name="Дата урока", default=None)
+    time_lesson = models.TimeField(verbose_name="Время урока", default=None)
     discipline = models.ForeignKey('Discipline', verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     staffPerson = models.ForeignKey('StaffPerson', verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
@@ -115,28 +116,25 @@ class General(models.Model):
         verbose_name_plural = "Уроки в расписании"
 
 
-class DataSchedule(models.Model):
+class DateSchedule(models.Model):
     """ Класс для модели Даты для расписания """
     date_schedule = models.DateField(verbose_name="Дата", default=None)
     time_schedule = models.TimeField(verbose_name='Время', default=None)
-    general = models.ForeignKey('General', verbose_name="Урок", on_delete=models.SET_NULL, **NULLABLE)
+    lesson_list = models.ManyToManyField(Lesson, verbose_name="Урок", **NULLABLE, related_name='lesson')
 
     def __str__(self):
         """ Строковое представление данных """
-        return f"{self.date_schedule}"
+        return f"{self.date_schedule} {self.time_schedule}"
+
+    def get_lesson(self):
+        """ Метод для вывода списка ManyToManyField lesson_list в admin панели  """
+        return ", ".join([lesson.discipline.name for lesson in self.lesson_list.all()])
 
     class Meta:
         verbose_name = "Расписание"
         verbose_name_plural = "Расписания"
 
 
-class DateSchedule(models.Model):
-    """ Класс для модели расписания дня """
-    name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Введите имя клиента", **NULLABLE)
-
-    class Meta:
-        verbose_name = "День"
-        verbose_name_plural = "Дни"
 
 
 # class Message(models.Model):

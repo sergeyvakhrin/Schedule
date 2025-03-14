@@ -11,6 +11,7 @@ class User(AbstractUser):
 
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
     phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
+    tg_name = models.CharField(max_length=20, verbose_name='Имя в Телеграм @', **NULLABLE)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
     country = models.CharField(max_length=50, verbose_name="Страна", help_text="Введите страну", **NULLABLE)
 

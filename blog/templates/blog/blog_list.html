@@ -8,7 +8,7 @@
         <div class="form-control text-center"> Блог </div>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
-            {% for object in blog_list %}
+            {% for object in object_list %}
 
             <a class="btn" href="{% url 'blog:blog_detail' object.pk %}">
             <div class="col">
