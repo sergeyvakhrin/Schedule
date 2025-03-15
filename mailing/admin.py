@@ -35,5 +35,17 @@ class LessonAdmin(admin.ModelAdmin):
 
 @admin.register(DateSchedule)
 class DateSchedule(admin.ModelAdmin):
-    list_display = ('id', 'date_schedule', 'time_schedule', DateSchedule.get_lesson)
+    list_display = ('id', 'date_schedule', 'time_schedule', 'is_active', DateSchedule.get_lesson)
     ordering = ('-date_schedule', '-time_schedule')
+
+    def delete_queryset(self, request, queryset):
+        """ Делаем Слое не активным при попытке его удаления """
+        queryset.update(is_active=False)
+
+    def get_readonly_fields(self, request, obj=None):
+        """ Делаем поля только для чтения, если просмотр """
+        if obj:
+            return self.readonly_fields + ('id', 'date_schedule', 'time_schedule')
+        return self.readonly_fields
+
+    # TODO: Добавить запрет на создание слота. Убрать кнопку.

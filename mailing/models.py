@@ -121,6 +121,7 @@ class DateSchedule(models.Model):
     date_schedule = models.DateField(verbose_name="Дата", default=None)
     time_schedule = models.TimeField(verbose_name='Время', default=None)
     lesson_list = models.ManyToManyField(Lesson, verbose_name="Урок", **NULLABLE, related_name='lesson')
+    is_active = models.BooleanField(default=True, verbose_name="Доступен")
 
     def __str__(self):
         """ Строковое представление данных """
@@ -131,8 +132,8 @@ class DateSchedule(models.Model):
         return ", ".join([lesson.discipline.name for lesson in self.lesson_list.all()])
 
     class Meta:
-        verbose_name = "Расписание"
-        verbose_name_plural = "Расписания"
+        verbose_name = "Слот расписания"
+        verbose_name_plural = "Слоты расписания"
 
 
 

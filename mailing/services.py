@@ -8,7 +8,65 @@ from django.core.mail import send_mail
 
 from config.settings import EMAIL_HOST_USER
 from mailing.models import DateSchedule
+from tttt import finish_datetime
 from users.models import User
+
+
+def verification_slots_schedule():
+    """
+    Проверяем пропущенные слоты в расписании.
+    Ищем уроки, которые должны быть в этом слоте. TODO: НЕ СДАЛАН ПОИСК
+    Создаем потерянный слот.
+    """
+    date_now = datetime.now()
+    date_now_date = date_now.date()
+    date_now_time = date_now.time()
+    print(date_now)
+    new_schedule = []
+
+    if DateSchedule.objects.all().exists():
+        print("В базе есть слоты расписания")
+
+        first_schedule = DateSchedule.objects.order_by('date_schedule', 'time_schedule')
+        first_date_schedule = first_schedule[0].date_schedule
+        first_time_schedule = first_schedule[0].time_schedule
+        date_str = f'{first_date_schedule} {first_time_schedule}'
+        first_datetime_schedule = datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S')
+
+        last_schedule = DateSchedule.objects.order_by('-date_schedule', '-time_schedule')
+        last_date_schedule = last_schedule[0].date_schedule
+        last_time_schedule = last_schedule[0].time_schedule
+        date_str = f'{last_date_schedule} {last_time_schedule}'
+        last_datetime_schedule = datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S')
+
+        print(first_datetime_schedule, '/', last_datetime_schedule)
+
+        first_year = first_datetime_schedule.year
+        start_datetime = f'{first_year}-01-01 08:00'
+        start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+        last_year = last_datetime_schedule.year
+        finish_datetime = f'{last_year}-12-31 20:00'
+        finish_datetime = datetime.strptime(finish_datetime, '%Y-%m-%d %H:%M')
+
+        schedule_v2 = DateSchedule.objects.all()
+
+        while start_datetime < finish_datetime:
+            start_date = start_datetime.date()
+            start_time = start_datetime.time()
+            cell_schedule = schedule_v2.filter(date_schedule=start_date).filter(time_schedule=start_time).exists()
+            if not cell_schedule:
+                # TODO: Добавить поиск Уроков, которые должны быть в этом слоте. И создать слот с уроками!!!!!
+                new_schedule.append(DateSchedule(date_schedule=start_date, time_schedule=start_time))
+            start_datetime = start_datetime + timedelta(hours=1)
+
+            if_date = start_datetime.date()
+            if_time = start_datetime.time()
+            if str(if_time) == '21:00:00':
+                start_datetime = f'{if_date} 08:00'
+                start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+                start_datetime = start_datetime + timedelta(days=1)
+
+        DateSchedule.objects.bulk_create(new_schedule)
 
 
 def create_general_schedule():
@@ -21,51 +79,74 @@ def create_general_schedule():
     date_now_date = date_now.date()
     date_now_time = date_now.time()
     print(date_now)
+    new_schedule = []
 
-    schedule = DateSchedule.objects.order_by('-date_schedule', '-time_schedule')
-    last_date_schedule = schedule[0].date_schedule
-    last_time_schedule = schedule[0].time_schedule
-    date_str = f'{last_date_schedule} {last_time_schedule}'
-    last_datetime_schedule = datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S')
-    print(last_datetime_schedule)
+    if DateSchedule.objects.all().exists():
+        print("В базе есть слоты расписания")
 
-    if last_datetime_schedule  < date_now + timedelta(days=365):
-        print(11111111111111, last_datetime_schedule, '<', timedelta(days=365) + date_now)
 
-        new_schedule = []
-
-        schedule_v2 = DateSchedule.objects.all()
-        # for item in schedule_v2:
-        #     print(item.date_schedule, item.time_schedule)
-
-        start_datetime = datetime.strptime('2025-03-01 8:00', '%Y-%m-%d %H:%M')
-        # if last_datetime_schedule - date_now < timedelta(days=100):
-        #     finish_datetime = last_datetime_schedule + timedelta(days=365)
+        #
+        # if last_datetime_schedule  < date_now + timedelta(days=365):
+        #     print(11111111111111, last_datetime_schedule, '<', timedelta(days=365) + date_now)
+        #
+        #
+        #
+        #     schedule_v2 = DateSchedule.objects.all()
+        #     # for item in schedule_v2:
+        #     #     print(item.date_schedule, item.time_schedule)
+        #
+        #
+        #     start_datetime = datetime.strptime('2025-03-01 8:00', '%Y-%m-%d %H:%M')
+        #     # if last_datetime_schedule - date_now < timedelta(days=100):
+        #     #     finish_datetime = last_datetime_schedule + timedelta(days=365)
+        #     # else:
+        #     #     finish_datetime = last_datetime_schedule + timedelta(days=1)
+        #     finish_datetime = date_now + timedelta(days=365)
+        #
+        #     while start_datetime < finish_datetime:
+        #         start_date = start_datetime.date()
+        #         start_time = start_datetime.time()
+        #         cell_schedule = schedule_v2.filter(date_schedule=start_date).filter(time_schedule=start_time).exists()
+        #         if not cell_schedule:
+        #             # print(start_date, '/', start_time)
+        #             # print(schedule_v2.filter(date_schedule=start_date).filter(time_schedule=start_time))
+        #             new_schedule.append(DateSchedule(date_schedule=start_date, time_schedule=start_time))
+        #         start_datetime = start_datetime + timedelta(hours=1)
+        #
+        #         if_date = start_datetime.date()
+        #         if_time = start_datetime.time()
+        #         if str(if_time) == '21:00:00':
+        #             start_datetime = f'{if_date} 08:00'
+        #             start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+        #             start_datetime = start_datetime + timedelta(days=1)
+        #
+        #     DateSchedule.objects.bulk_create(new_schedule)
         # else:
-        #     finish_datetime = last_datetime_schedule + timedelta(days=1)
-        finish_datetime = date_now + timedelta(days=365)
+        #     print(222222222222222222, last_datetime_schedule, '>=', timedelta(days=365) + date_now)
 
-        while start_datetime < finish_datetime:
+    else:
+        print("В базе НЕТ слотов расписания")
+        date_year = date_now.year
+        start_datetime = f'{date_year}-01-01 08:00'
+        start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+        finish_datetime = f'{date_year}-12-31 20:00'
+        finish_datetime = datetime.strptime(finish_datetime, '%Y-%m-%d %H:%M')
+        print(start_datetime, '/', finish_datetime)
+
+        while start_datetime <= finish_datetime:
             start_date = start_datetime.date()
             start_time = start_datetime.time()
-            cell_schedule = schedule_v2.filter(date_schedule=start_date).filter(time_schedule=start_time).exists()
-            if not cell_schedule:
-                # print(start_date, '/', start_time)
-                # print(schedule_v2.filter(date_schedule=start_date).filter(time_schedule=start_time))
-                new_schedule.append(DateSchedule(date_schedule=start_date, time_schedule=start_time))
+            new_schedule.append(DateSchedule(date_schedule=start_date, time_schedule=start_time))
             start_datetime = start_datetime + timedelta(hours=1)
+
             if_date = start_datetime.date()
             if_time = start_datetime.time()
-
             if str(if_time) == '21:00:00':
                 start_datetime = f'{if_date} 08:00'
                 start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
                 start_datetime = start_datetime + timedelta(days=1)
 
         DateSchedule.objects.bulk_create(new_schedule)
-    else:
-        print(222222222222222222, last_datetime_schedule, '>=', timedelta(days=365) + date_now)
-
 
 
 # def start():
