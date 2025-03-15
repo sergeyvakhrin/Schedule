@@ -128,20 +128,26 @@ def change_slot(lesson, new_lesson_date, new_lesson_time, old_lesson_date, old_l
 
     old_slot_schedule = DateSchedule.objects.filter(date_schedule=old_lesson_date, time_schedule=old_lesson_time).exists()
     if old_slot_schedule:
+        # Слот существует - меняем lesson_list
         old_slot = DateSchedule.objects.filter(date_schedule=old_lesson_date, time_schedule=old_lesson_time)
         print(old_slot[0].pk)
         if len(old_slot) == 1:
             old_lesson_list = old_slot[0].lesson_list
+            print(type(old_lesson_list))
+            print(old_lesson_list)
 
         else:
             print("Необходимо реализовать метод удаления ДУБЛИКАТОВ!!! слотов расписания!!!")
-        print(type(old_lesson_list))
-        print()
-        print(old_lesson_list)
+    else:
+        print("Слот не существует - ни чего не делаем, слот создастся при обращении к расписанию create_slots()")
+        lesson_list = Lesson.objects.filter(pk=lesson.pk)
+        new_slot = DateSchedule.objects.create(date_schedule=new_lesson_date, time_schedule=new_lesson_time)
+        new_slot.lesson_list.set(lesson_list)
 
-    new_slot_schedule = DateSchedule.objects.filter(date_schedule=new_lesson_date, time_schedule=new_lesson_time).exists()
-    if new_slot_schedule:
-        old_slot = DateSchedule.objects.filter(date_schedule=new_lesson_date, time_schedule=new_lesson_time)
+
+    # new_slot_schedule = DateSchedule.objects.filter(date_schedule=new_lesson_date, time_schedule=new_lesson_time).exists()
+    # if new_slot_schedule:
+    #     old_slot = DateSchedule.objects.filter(date_schedule=new_lesson_date, time_schedule=new_lesson_time)
 
 
 

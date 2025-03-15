@@ -40,22 +40,18 @@ class LessonAdmin(admin.ModelAdmin):
         """
         new_lesson_date = obj.date_lesson
         new_lesson_time = obj.time_lesson
-        if "date_lesson" in form.changed_data:
-            old_lesson_date = form.initial['date_lesson']
-        if "time_lesson" in form.changed_data:
-            old_lesson_time = form.initial['time_lesson']
 
-        if old_lesson_date is None:
+        if "date_lesson" in form.changed_data or "time_lesson" in form.changed_data:
             old_lesson_date = new_lesson_date
-        if old_lesson_time is None:
             old_lesson_time = new_lesson_time
+            if "date_lesson" in form.changed_data:
+                old_lesson_date = form.initial.get('date_lesson')
+            if "time_lesson" in form.changed_data:
+                old_lesson_time = form.initial.get('time_lesson')
+            change_slot(obj, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time)
+            return super().save_model(request, obj, form, change)
 
-        change_slot(obj, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time)
-
-
-
-
-        super().save_model(request, obj, form, change)
+        return super().save_model(request, obj, form, change)
 
 
 @admin.register(DateSchedule)
