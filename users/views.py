@@ -42,8 +42,8 @@ class RegisterView(CreateView):
         user.email = user.email.lower()
         user.save()
         print(user.email)
-        # host = self.request.get_host()
-        host = 'localhost.parlamentsv.keenetic.link'
+        host = self.request.get_host()
+        # host = 'localhost.parlamentsv.keenetic.link'
         url = f'http://{host}/users/email-confirm/{token}/'
         send_mail(
             subject="Подтверждение почты",

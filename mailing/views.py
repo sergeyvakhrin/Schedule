@@ -14,7 +14,7 @@ from config import settings
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from mailing.services import create_general_schedule
+from mailing.services import create_slots
 from users.models import User
 
 
@@ -55,7 +55,7 @@ def home(request):
 
 
     blogs = Blog.objects.filter(is_published=True)
-    create_general_schedule()
+
     # mailings = Mailing.objects.all()
     # mailings_is_published = Mailing.objects.filter(is_published=True)
     # clients = Client.objects.values('email').distinct()
@@ -71,19 +71,10 @@ def home(request):
 class LessonListView(ListView):
     model = Lesson
 
-    # def get_queryset(self, *args, **kwargs):
-    #     """ Формируем данные для передачи в форму """
-    #     queryset = super().get_queryset(*args, **kwargs)
-    #     none_qs = Lesson.objects.none()
-    #
-    #     result_list = list(queryset)
-    #     result_list.append(none_qs)
-    #
-    #     print(result_list, len(result_list))
-    #
-    #     date_now = datetime.datetime.now().date()
-    #
-    #     return queryset
+    def dispatch(self, request, *args, **kwargs):
+        """ Для запуска бизнес логики """
+        create_slots()
+        return super().dispatch(request, *args, **kwargs)
 
 
 class StaffPersonListView(ListView):
@@ -108,6 +99,12 @@ class GroupStudentsListView(ListView):
 
 class DateScheduleListView(ListView):
     model = DateSchedule
+
+
+
+
+
+
 
 
 # class MailingListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):

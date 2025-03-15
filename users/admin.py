@@ -1,5 +1,25 @@
+import secrets
+
 from django.contrib import admin
 
 from users.models import User
 
-admin.site.register(User)
+
+@admin.register(User)
+class UserAdmin(admin.ModelAdmin):
+    """ Выводим в админ панель таблицу пользователей """
+    list_display = ['id', 'email']
+
+    def save_model(self, request, obj, form, change):
+        """
+        Действия при изменении данных пользователя в админке:
+        - Хэшируем пароль
+        - Задаем токен для подтверждения регистрации
+        - TODO при смене почты, отправлять на новую почту подтверждение почты и только после подтверждения менять данные почты
+        """
+        if "password" in form.changed_data:
+            obj.set_password(obj.password)
+        token = secrets.token_hex(16)
+        obj.token = token
+        super().save_model(request, obj, form, change)
+
