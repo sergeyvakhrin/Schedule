@@ -80,9 +80,10 @@ class GroupStudents(models.Model):
 
 class Audience(models.Model):
     """ Класс для модели Аудитории """
-    # CHOICES_AUDIENCE = {"СИНИЙ": "Синий", "БЕЛЫЙ": "Белый", "ЗЕЛЁНЫЙ": "Зеленый", "ОЛИВКОВЫЙ": "Оливковый",
-    #                     "КРАСНЫЙ": "Красный"}
+    CHOICES_AUDIENCE = {"primary": "Синий", "light": "Белый", "success": "Зеленый", "secondary": "Серый",
+                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", "dark": "Черный"}
     name = models.CharField(max_length=50, verbose_name='Аудитория', unique=True)
+    color = models.CharField(max_length=20, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info')
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     is_active = models.BooleanField(default=True, verbose_name="Доступна")

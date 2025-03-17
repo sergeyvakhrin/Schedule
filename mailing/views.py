@@ -3,6 +3,7 @@ import random
 from calendar import Calendar
 from itertools import chain
 
+from click import style
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
@@ -79,6 +80,7 @@ class LessonListView(ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
+        style_btn = ''
         date_now = datetime.now()
         month = date_now.month
         year = date_now.year
@@ -102,20 +104,20 @@ class LessonListView(ListView):
                     if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
                         lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
 
-                        lessons_list_name = [f'<a href="/lesson/{lesson.pk}/update/">{lesson.discipline.name}</a>' for lesson in lesson_in_date_timeslot]
+                        lessons_list_name = [f'<a {style_btn} type="button" class="btn btn-{lesson.audience.color} btn-sm" href="/lesson/{lesson.pk}/update/">{lesson.discipline.name}</a>' for lesson in lesson_in_date_timeslot]
 
                         if count > lesson_in_date_timeslot.count():
-                            lessons_list_name.append(f'<a href="/lesson/create/">Добавить</a>')
+                            lessons_list_name.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
 
                         temp_list.append('\n'.join(lessons_list_name))
                     else:
-                        temp_list.append('Пусто')
+                        temp_list.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
                 context['time_slot'].append(temp_list)
         else:
             for time_slot in CHOICES_TIME_LESSON:
                 temp_list = [time_slot]
                 for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-                    temp_list.append('Пусто')
+                    temp_list.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
                 context['time_slot'].append(temp_list)
 
         return context

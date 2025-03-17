@@ -25,7 +25,7 @@
                         {% for items in time_slot %}
                             <tr>
                                 {% for item in items %}
-                                    <td class="table-primary"><a href="{% url 'mailing:lesson_create' %}">{{ item | safe }}</a></td>
+                                    <td class="">{{ item | safe }}</td>
                                 {% endfor %}
                             </tr>
                         {% endfor %}
