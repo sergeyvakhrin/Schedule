@@ -1,6 +1,10 @@
+from datetime import datetime
+
 from django.db import models
 from django.forms import BooleanField, ModelForm
 from django import forms
+
+from mailing.models import Lesson, Audience
 
 
 class StyleMixin:
@@ -11,8 +15,46 @@ class StyleMixin:
                 fild.widget.attrs['class'] = 'form-check-input'
             else:
                 fild.widget.attrs['class'] = 'form-control'
-#
-#
+
+
+class LessonForm(StyleMixin, ModelForm):
+    """ Форма для создания урока """
+    class Meta:
+        model = Lesson
+        fields = '__all__'
+
+    # Добавляем отображение календаря при указании даты
+    date_lesson = forms.DateTimeField(widget=forms.DateTimeInput(attrs={
+        'type': 'datetime-local',         # TODO: Убрать отображение времени
+        'class': 'form-control'}),
+        label='Дата',
+        required=True,
+        input_formats=['%Y-%m-%d']
+    )
+
+    def clean_time_lesson(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['time_lesson']
+        count = Audience.objects.all().count()
+        date_control = self.cleaned_data['date_lesson']
+        # date_control = datetime.strptime(date_control, '%Y-%m-%d')
+        time_control = self.cleaned_data['time_lesson']
+        lesson_count = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control).count()
+        if count == lesson_count:
+            raise forms.ValidationError("Все аудитории заняты! Выберите другое время.")
+        return cleaned_data
+
+    def clean_discipline(self):
+        """ Контроль выбора урока """
+        cleaned_data = self.cleaned_data['discipline']
+        if self.cleaned_data['discipline'] is None:
+            raise forms.ValidationError("Выберите дисциплину.")
+        return cleaned_data
+
+
+
+
+
 # class CustomModelMultipleChoiceField(forms.ModelMultipleChoiceField):
 #     """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
 #     https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""

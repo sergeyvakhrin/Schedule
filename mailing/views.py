@@ -1,20 +1,24 @@
-import datetime
+from datetime import datetime, timedelta
 import random
+from calendar import Calendar
 from itertools import chain
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.forms import inlineformset_factory
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.urls import reverse_lazy, reverse
+from redis.commands.search.reducers import count
 
 from blog.models import Blog
 from config import settings
+from config.settings import CHOICES_TIME_LESSON
+from mailing.forms import LessonForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from mailing.services import create_slots
 from users.models import User
 
 
@@ -69,12 +73,88 @@ def home(request):
 
 
 class LessonListView(ListView):
+    """ Вывод всех уроков """
     model = Lesson
 
-    def dispatch(self, request, *args, **kwargs):
-        """ Для запуска бизнес логики """
-        create_slots()
-        return super().dispatch(request, *args, **kwargs)
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+        date_now = datetime.now()
+        month = date_now.month
+        year = date_now.year
+        count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
+        c = Calendar()
+        # Формируем данные для шаблона.
+        context['head_table'] = ['Время']
+        context['time_slot'] = []
+        # Формируем шапку таблицы
+        for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+            context['head_table'].append(day_month.strftime('%d.%m.%Y'))
+        # Формируем строки таблицы по временнЫм слотам.
+        if Lesson.objects.filter(date_lesson__month=month).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month)
+            for time_slots in CHOICES_TIME_LESSON:
+                time_slot = time_slots[1]
+                if time_slot == '------':
+                    continue
+                temp_list = [time_slot]
+                for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+                    if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
+                        lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
+
+                        lessons_list_name = [f'<a href="/lesson/{lesson.pk}/update/">{lesson.discipline.name}</a>' for lesson in lesson_in_date_timeslot]
+
+                        if count > lesson_in_date_timeslot.count():
+                            lessons_list_name.append(f'<a href="/lesson/create/">Добавить</a>')
+
+                        temp_list.append('\n'.join(lessons_list_name))
+                    else:
+                        temp_list.append('Пусто')
+                context['time_slot'].append(temp_list)
+        else:
+            for time_slot in CHOICES_TIME_LESSON:
+                temp_list = [time_slot]
+                for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+                    temp_list.append('Пусто')
+                context['time_slot'].append(temp_list)
+
+        return context
+
+
+    # def dispatch(self, request, *args, **kwargs):
+    #     """ Для запуска бизнес логики """
+    #     create_slots()
+    #     return super().dispatch(request, *args, **kwargs)
+
+
+class LessonCreateView(CreateView):
+    """ Создание урока """
+    model = Lesson
+    form_class = LessonForm
+    success_url = reverse_lazy('mailing:lesson_schedule',)
+
+    # TODO реализовать def get_queryset передача в форму доступных слотов времени
+
+
+class LessonDetailView(DetailView):
+    """ Просмотр урока """
+    model = Lesson
+
+
+class LessonUpdateView(UpdateView):
+    """ Изменение урока """
+    model = Lesson
+    form_class = LessonForm
+    success_url = reverse_lazy('mailing:lesson_schedule',)
+
+
+class LessonDeleteView(DeleteView):
+    """ Удаление урока """
+    model = Lesson
+    success_url = reverse_lazy('mailing:lesson_schedule', )
+
+
+########################################################
 
 
 class StaffPersonListView(ListView):

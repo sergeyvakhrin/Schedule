@@ -7,6 +7,7 @@ NULLABLE = {"null": True, "blank": True}
 class User(AbstractUser):
     """ Класс для модели пользователей """
     username = None
+
     email = models.EmailField(unique=True, verbose_name="Почта", help_text="Для подтверждения почтового ящика Вам будет отправлено письмо со ссылкой для подтверждения.")
 
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
@@ -14,7 +15,7 @@ class User(AbstractUser):
     tg_name = models.CharField(max_length=20, verbose_name='Имя в Телеграм @', **NULLABLE)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
     country = models.CharField(max_length=50, verbose_name="Страна", help_text="Введите страну", **NULLABLE)
-
+    # TODO: добавить статусы (студент, учитель) и автоматическое создание Студента или Работника
     token = models.CharField(max_length=100, verbose_name="Токен", **NULLABLE)
 
     is_active = models.BooleanField(default=True, verbose_name="Активация", help_text="Активируйте пользователя")

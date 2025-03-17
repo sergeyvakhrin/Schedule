@@ -2,6 +2,7 @@ from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from decimal import Decimal
 
+from config.settings import CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON
 from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
@@ -10,7 +11,7 @@ PERCENTAGE_VALIDATOR = [MinValueValidator(0), MaxValueValidator(100)]
 
 class StaffPerson(models.Model):
     """ Класс для модели Работника Школы """
-    name = models.ForeignKey(User, verbose_name='Персонал', on_delete=models.CASCADE)
+    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     salary = models.FloatField(verbose_name='Зарплата за урок', default=0)
@@ -26,7 +27,7 @@ class StaffPerson(models.Model):
 
 class Discipline(models.Model):
     """ Класс для модели вида урока """
-    name = models.CharField(max_length=50, verbose_name="Наименование дисциплины")
+    name = models.CharField(max_length=50, verbose_name="Наименование дисциплины", unique=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0)
     is_active = models.BooleanField(default=True, verbose_name="Преподается")
@@ -59,7 +60,7 @@ class Student(models.Model):
 
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
-    name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа')
+    name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True)
     users = models.ManyToManyField(User, verbose_name='Группа')
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
@@ -79,7 +80,9 @@ class GroupStudents(models.Model):
 
 class Audience(models.Model):
     """ Класс для модели Аудитории """
-    name = models.CharField(max_length=50, verbose_name='Аудитория')
+    # CHOICES_AUDIENCE = {"СИНИЙ": "Синий", "БЕЛЫЙ": "Белый", "ЗЕЛЁНЫЙ": "Зеленый", "ОЛИВКОВЫЙ": "Оливковый",
+    #                     "КРАСНЫЙ": "Красный"}
+    name = models.CharField(max_length=50, verbose_name='Аудитория', unique=True)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     is_active = models.BooleanField(default=True, verbose_name="Доступна")
@@ -96,8 +99,9 @@ class Audience(models.Model):
 
 class Lesson(models.Model):
     """ Класс для модели Главного расписания """
-    date_lesson = models.DateField(verbose_name="Дата урока", default=None)
-    time_lesson = models.TimeField(verbose_name="Время урока", default=None)
+    date_lesson = models.DateField(verbose_name="Дата урока")
+    time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
+    period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
     discipline = models.ForeignKey('Discipline', verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     staffPerson = models.ForeignKey('StaffPerson', verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
@@ -127,9 +131,9 @@ class DateSchedule(models.Model):
         """ Строковое представление данных """
         return f"{self.date_schedule} {self.time_schedule}"
 
-    def get_lesson(self):
-        """ Метод для вывода списка ManyToManyField lesson_list в admin панели  """
-        return ", ".join([lesson.discipline.name for lesson in self.lesson_list.all()])
+    # def get_lesson(self):
+    #     """ Метод для вывода списка ManyToManyField lesson_list в admin панели  """
+    #     return ", ".join([lesson.discipline.name for lesson in self.lesson_list.all()])
 
     class Meta:
         verbose_name = "Слот расписания"

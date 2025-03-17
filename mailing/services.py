@@ -12,137 +12,137 @@ from mailing.models import DateSchedule, Lesson
 from users.models import User
 
 
-def create_slots():
-    """
-    Применяется для создания сетки Слотов расписания на год вперед.
-    Создаются объекты и далее передаются в форму для заполнения расписания
-    Для очистки пустых Слотов: DateSchedule.objects.filter(lesson_list=None).delete()
-    """
-    date_now = datetime.now()
-    new_schedule = []
-
-    schedule_exists = DateSchedule.objects.all().exists()
-    if schedule_exists:
-        schedule = DateSchedule.objects.all()
-
-    lessons_exists = Lesson.objects.all().exists()
-    if lessons_exists:
-        lessons = Lesson.objects.all()
-
-    if schedule_exists:
-        print("В базе есть слоты расписания")
-        last_schedule = schedule.order_by('-date_schedule', '-time_schedule')
-        last_date_schedule = last_schedule[0].date_schedule
-        last_time_schedule = last_schedule[0].time_schedule
-        date_str = f'{last_date_schedule} {last_time_schedule}'
-        last_datetime_schedule = datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S')
-
-        start_datetime = last_datetime_schedule
-        finish_datetime = date_now + timedelta(days=365)
-        print(start_datetime, '/', finish_datetime)
-        while start_datetime <= finish_datetime:
-            print(start_datetime)
-            slot_date = start_datetime.date()
-            slot_time = start_datetime.time()
-            slot_schedule = schedule.filter(date_schedule=slot_date).filter(time_schedule=slot_time).exists()
-
-            if not slot_schedule:
-
-                if lessons_exists and lessons.filter(date_lesson=slot_date, time_lesson=slot_time):
-                    print("В базе со слотами есть уроки 1")
-                    print("Добавляем уроки в создаваемые слоты 1")
-                    # Получаю список уроков на конкретный день и время
-                    lesson_list = lessons.filter(date_lesson=slot_date, time_lesson=slot_time)
-                    # Создаю новый слот в расписании
-                    new_slot_schedule = DateSchedule.objects.create(date_schedule=slot_date, time_schedule=slot_time)
-                    # Добавляю в новый слот полученные уроки
-                    new_slot_schedule.lesson_list.set(lesson_list)
-                else:
-                    new_schedule.append(DateSchedule(date_schedule=slot_date, time_schedule=slot_time))
-            else:
-                if lessons_exists and lessons.filter(date_lesson=slot_date, time_lesson=slot_time):
-                    print("В базе со слотами есть уроки 2")
-                    print("Добавляем уроки в создаваемые слоты 2")
-                    DateSchedule.objects.filter(date_schedule=slot_date, time_schedule=slot_time).delete()
-                    # Получаю список уроков на конкретный день и время
-                    lesson_list = lessons.filter(date_lesson=slot_date, time_lesson=slot_time)
-                    # Получаем текущий слот в расписании
-                    new_slot_schedule = DateSchedule.objects.create(date_schedule=slot_date, time_schedule=slot_time)
-                    # Добавляю в новый слот полученные уроки
-                    new_slot_schedule.lesson_list.set(lesson_list)
-
-            start_datetime = start_datetime + timedelta(hours=1)
-
-            if_date = start_datetime.date()
-            if_time = start_datetime.time()
-            if str(if_time) == '21:00:00':
-                start_datetime = f'{if_date} 08:00'
-                start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
-                start_datetime = start_datetime + timedelta(days=1)
-
-        DateSchedule.objects.bulk_create(new_schedule)
-
-    else:
-        print("В базе НЕТ слотов расписания")
-        print(f"Создание слотов на текущий {date_now.year} год...")
-        date_year = date_now.year
-        start_datetime = f'{date_year}-01-01 08:00'
-        start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
-        finish_datetime = f'{date_year}-12-31 20:00'
-        finish_datetime = datetime.strptime(finish_datetime, '%Y-%m-%d %H:%M')
-        print(start_datetime, '/', finish_datetime)
-
-        while start_datetime <= finish_datetime:
-            slot_date = start_datetime.date()
-            slot_time = start_datetime.time()
-
-            if lessons_exists and lessons.filter(date_lesson=slot_date, time_lesson=slot_time):
-                print("В базе со слотами есть уроки 1")
-                print("Добавляем уроки в создаваемые слоты 1")
-                # Получаю список уроков на конкретный день и время
-                lesson_list = lessons.filter(date_lesson=slot_date, time_lesson=slot_time)
-                # Создаю новый слот в расписании
-                new_slot_schedule = DateSchedule.objects.create(date_schedule=slot_date, time_schedule=slot_time)
-                # Добавляю в новый слот полученные уроки
-                new_slot_schedule.lesson_list.set(lesson_list)
-            else:
-                new_schedule.append(DateSchedule(date_schedule=slot_date, time_schedule=slot_time))
-
-            start_datetime = start_datetime + timedelta(hours=1)
-
-            if_date = start_datetime.date()
-            if_time = start_datetime.time()
-            if str(if_time) == '21:00:00':
-                start_datetime = f'{if_date} 08:00'
-                start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
-                start_datetime = start_datetime + timedelta(days=1)
-
-        DateSchedule.objects.bulk_create(new_schedule)
-
-
-def change_slot(lesson, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time):
-    """ При изменении даты или времени Урока, меняется старый слот и новый слот расписания """
-
-    print('OLD:', old_lesson_date, '/', old_lesson_time)
-    print('NEW:', new_lesson_date, '/', new_lesson_time)
-
-    old_slot_schedule = DateSchedule.objects.filter(date_schedule=old_lesson_date, time_schedule=old_lesson_time).exists()
-    if old_slot_schedule:
-        # Слот существует - меняем lesson_list
-        old_slot = DateSchedule.objects.filter(date_schedule=old_lesson_date, time_schedule=old_lesson_time)
-        print(old_slot[0].pk)
-        if len(old_slot) == 1:
-            old_lesson_list = old_slot[0].lesson_list
-            print(type(old_lesson_list))
-            print(old_lesson_list)
-
-        else:
-            print("Необходимо реализовать метод удаления ДУБЛИКАТОВ!!! слотов расписания!!!")
-    else:
-        print("Слот не существует - ни чего не делаем, слот создастся при обращении к расписанию create_slots()")
-        lesson_list = Lesson.objects.filter(pk=lesson.pk)
-        new_slot = DateSchedule.objects.create(date_schedule=new_lesson_date, time_schedule=new_lesson_time)
-        new_slot.lesson_list.set(lesson_list)
+# def create_slots():
+#     """
+#     Применяется для создания сетки Слотов расписания на год вперед.
+#     Создаются объекты и далее передаются в форму для заполнения расписания
+#     Для очистки пустых Слотов: DateSchedule.objects.filter(lesson_list=None).delete()
+#     """
+#     date_now = datetime.now()
+#     new_schedule = []
+#
+#     schedule_exists = DateSchedule.objects.all().exists()
+#     if schedule_exists:
+#         schedule = DateSchedule.objects.all()
+#
+#     lessons_exists = Lesson.objects.all().exists()
+#     if lessons_exists:
+#         lessons = Lesson.objects.all()
+#
+#     if schedule_exists:
+#         print("В базе есть слоты расписания")
+#         last_schedule = schedule.order_by('-date_schedule', '-time_schedule')
+#         last_date_schedule = last_schedule[0].date_schedule
+#         last_time_schedule = last_schedule[0].time_schedule
+#         date_str = f'{last_date_schedule} {last_time_schedule}'
+#         last_datetime_schedule = datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S')
+#
+#         start_datetime = last_datetime_schedule
+#         finish_datetime = date_now + timedelta(days=365)
+#         print(start_datetime, '/', finish_datetime)
+#         while start_datetime <= finish_datetime:
+#             print(start_datetime)
+#             slot_date = start_datetime.date()
+#             slot_time = start_datetime.time()
+#             slot_schedule = schedule.filter(date_schedule=slot_date).filter(time_schedule=slot_time).exists()
+#
+#             if not slot_schedule:
+#
+#                 if lessons_exists and lessons.filter(date_lesson=slot_date, time_lesson=slot_time):
+#                     print("В базе со слотами есть уроки 1")
+#                     print("Добавляем уроки в создаваемые слоты 1")
+#                     # Получаю список уроков на конкретный день и время
+#                     lesson_list = lessons.filter(date_lesson=slot_date, time_lesson=slot_time)
+#                     # Создаю новый слот в расписании
+#                     new_slot_schedule = DateSchedule.objects.create(date_schedule=slot_date, time_schedule=slot_time)
+#                     # Добавляю в новый слот полученные уроки
+#                     new_slot_schedule.lesson_list.set(lesson_list)
+#                 else:
+#                     new_schedule.append(DateSchedule(date_schedule=slot_date, time_schedule=slot_time))
+#             else:
+#                 if lessons_exists and lessons.filter(date_lesson=slot_date, time_lesson=slot_time):
+#                     print("В базе со слотами есть уроки 2")
+#                     print("Добавляем уроки в создаваемые слоты 2")
+#                     DateSchedule.objects.filter(date_schedule=slot_date, time_schedule=slot_time).delete()
+#                     # Получаю список уроков на конкретный день и время
+#                     lesson_list = lessons.filter(date_lesson=slot_date, time_lesson=slot_time)
+#                     # Получаем текущий слот в расписании
+#                     new_slot_schedule = DateSchedule.objects.create(date_schedule=slot_date, time_schedule=slot_time)
+#                     # Добавляю в новый слот полученные уроки
+#                     new_slot_schedule.lesson_list.set(lesson_list)
+#
+#             start_datetime = start_datetime + timedelta(hours=1)
+#
+#             if_date = start_datetime.date()
+#             if_time = start_datetime.time()
+#             if str(if_time) == '21:00:00':
+#                 start_datetime = f'{if_date} 08:00'
+#                 start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+#                 start_datetime = start_datetime + timedelta(days=1)
+#
+#         DateSchedule.objects.bulk_create(new_schedule)
+#
+#     else:
+#         print("В базе НЕТ слотов расписания")
+#         print(f"Создание слотов на текущий {date_now.year} год...")
+#         date_year = date_now.year
+#         start_datetime = f'{date_year}-01-01 08:00'
+#         start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+#         finish_datetime = f'{date_year}-12-31 20:00'
+#         finish_datetime = datetime.strptime(finish_datetime, '%Y-%m-%d %H:%M')
+#         print(start_datetime, '/', finish_datetime)
+#
+#         while start_datetime <= finish_datetime:
+#             slot_date = start_datetime.date()
+#             slot_time = start_datetime.time()
+#
+#             if lessons_exists and lessons.filter(date_lesson=slot_date, time_lesson=slot_time):
+#                 print("В базе со слотами есть уроки 1")
+#                 print("Добавляем уроки в создаваемые слоты 1")
+#                 # Получаю список уроков на конкретный день и время
+#                 lesson_list = lessons.filter(date_lesson=slot_date, time_lesson=slot_time)
+#                 # Создаю новый слот в расписании
+#                 new_slot_schedule = DateSchedule.objects.create(date_schedule=slot_date, time_schedule=slot_time)
+#                 # Добавляю в новый слот полученные уроки
+#                 new_slot_schedule.lesson_list.set(lesson_list)
+#             else:
+#                 new_schedule.append(DateSchedule(date_schedule=slot_date, time_schedule=slot_time))
+#
+#             start_datetime = start_datetime + timedelta(hours=1)
+#
+#             if_date = start_datetime.date()
+#             if_time = start_datetime.time()
+#             if str(if_time) == '21:00:00':
+#                 start_datetime = f'{if_date} 08:00'
+#                 start_datetime = datetime.strptime(start_datetime, '%Y-%m-%d %H:%M')
+#                 start_datetime = start_datetime + timedelta(days=1)
+#
+#         DateSchedule.objects.bulk_create(new_schedule)
+#
+#
+# def change_slot(lesson, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time):
+#     """ При изменении даты или времени Урока, меняется старый слот и новый слот расписания """
+#
+#     print('OLD:', old_lesson_date, '/', old_lesson_time)
+#     print('NEW:', new_lesson_date, '/', new_lesson_time)
+#
+#     old_slot_schedule = DateSchedule.objects.filter(date_schedule=old_lesson_date, time_schedule=old_lesson_time).exists()
+#     if old_slot_schedule:
+#         # Слот существует - меняем lesson_list
+#         old_slot = DateSchedule.objects.filter(date_schedule=old_lesson_date, time_schedule=old_lesson_time)
+#         print(old_slot[0].pk)
+#         if len(old_slot) == 1:
+#             old_lesson_list = old_slot[0].lesson_list
+#             print(type(old_lesson_list))
+#             print(old_lesson_list)
+#
+#         else:
+#             print("Необходимо реализовать метод удаления ДУБЛИКАТОВ!!! слотов расписания!!!")
+#     else:
+#         print("Слот не существует - ни чего не делаем, слот создастся при обращении к расписанию create_slots()")
+#         lesson_list = Lesson.objects.filter(pk=lesson.pk)
+#         new_slot = DateSchedule.objects.create(date_schedule=new_lesson_date, time_schedule=new_lesson_time)
+#         new_slot.lesson_list.set(lesson_list)
 
 
     # new_slot_schedule = DateSchedule.objects.filter(date_schedule=new_lesson_date, time_schedule=new_lesson_time).exists()

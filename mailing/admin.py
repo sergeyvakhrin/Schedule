@@ -1,7 +1,6 @@
 from django.contrib import admin
 
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, DateSchedule
-from mailing.services import change_slot
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson
 
 
 @admin.register(StaffPerson)
@@ -34,44 +33,46 @@ class LessonAdmin(admin.ModelAdmin):
     list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
     ordering = ('-date_lesson', '-time_lesson')
 
-    def save_model(self, request, obj, form, change):
-        """
-        При создании урока или обновлении даты и времени, обновляется слот расписания
-        """
-        new_lesson_date = obj.date_lesson
-        new_lesson_time = obj.time_lesson
+    # TODO: Добавить обработку что бы нельзя было в одно время и даты создать уроков больше чем  есть аудиторий
 
-        if "date_lesson" in form.changed_data or "time_lesson" in form.changed_data:
-            old_lesson_date = new_lesson_date
-            old_lesson_time = new_lesson_time
-            if "date_lesson" in form.changed_data:
-                old_lesson_date = form.initial.get('date_lesson')
-            if "time_lesson" in form.changed_data:
-                old_lesson_time = form.initial.get('time_lesson')
-            change_slot(obj, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time)
-            return super().save_model(request, obj, form, change)
+    # def save_model(self, request, obj, form, change):
+    #     """
+    #     При создании урока или обновлении даты и времени, обновляется слот расписания
+    #     """
+    #     new_lesson_date = obj.date_lesson
+    #     new_lesson_time = obj.time_lesson
+    #
+    #     if "date_lesson" in form.changed_data or "time_lesson" in form.changed_data:
+    #         old_lesson_date = new_lesson_date
+    #         old_lesson_time = new_lesson_time
+    #         if "date_lesson" in form.changed_data:
+    #             old_lesson_date = form.initial.get('date_lesson')
+    #         if "time_lesson" in form.changed_data:
+    #             old_lesson_time = form.initial.get('time_lesson')
+    #         change_slot(obj, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time)
+    #         return super().save_model(request, obj, form, change)
+    #
+    #     return super().save_model(request, obj, form, change)
 
-        return super().save_model(request, obj, form, change)
 
-
-@admin.register(DateSchedule)
-class DateSchedule(admin.ModelAdmin):
-    list_display = ('id', 'date_schedule', 'time_schedule', 'is_active', DateSchedule.get_lesson)
-    ordering = ('-date_schedule', '-time_schedule')
-    # filter_horizontal = ['lesson_list']
-
-    def delete_queryset(self, request, queryset):
-        """ Делаем Слое не активным при попытке его удаления """
-        queryset.update(is_active=False)
-
-    def get_readonly_fields(self, request, obj=None):
-        """ Делаем поля только для чтения, если просмотр """
-        if obj:
-            return self.readonly_fields + ('id', 'date_schedule', 'time_schedule', 'lesson_list')
-        return self.readonly_fields
-
-    def has_add_permission(self, request, obj=None):
-        """ Запрет добавления Слота """
-        return False
-
-    # TODO: Добавить запрет на создание слота. Убрать кнопку.
+# @admin.register(DateSchedule)
+# class DateSchedule(admin.ModelAdmin):
+#     list_display = ('id', 'date_schedule', 'time_schedule', 'is_active', DateSchedule.get_lesson)
+#     ordering = ('-date_schedule', '-time_schedule')
+#     # filter_horizontal = ['lesson_list']
+#
+#     def delete_queryset(self, request, queryset):
+#         """ Делаем Слое не активным при попытке его удаления """
+#         queryset.update(is_active=False)
+#
+#     def get_readonly_fields(self, request, obj=None):
+#         """ Делаем поля только для чтения, если просмотр """
+#         if obj:
+#             return self.readonly_fields + ('id', 'date_schedule', 'time_schedule', 'lesson_list')
+#         return self.readonly_fields
+#
+#     def has_add_permission(self, request, obj=None):
+#         """ Запрет добавления Слота """
+#         return False
+#
+#     # TODO: Добавить запрет на создание слота. Убрать кнопку.

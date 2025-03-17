@@ -1,32 +1,6 @@
-<th scope="col">Время</th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">01.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">02.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">03.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">04.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">05.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">06.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">07.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">08.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">09.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">10.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">11.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">12.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">13.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">14.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">15.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">16.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">17.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">18.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">19.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">20.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">21.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">22.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">23.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">24.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">25.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">26.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">27.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">28.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">29.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">30.03.2025</a></th>
-<th scope="col"><a href="{% url 'mailing:date_schedule' %}">31.03.2025</a></th>
+{% for item in head_table %}
+
+<th scope="col"><a href="{% url 'mailing:date_schedule' %}">{{ item }}</a></th>
+
+{% endfor %}
+
