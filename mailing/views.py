@@ -20,6 +20,7 @@ from mailing.forms import LessonForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
+from mailing.services import get_month_year
 from users.models import User
 
 
@@ -57,18 +58,9 @@ def home(request):
     #     mailings_is_published = Mailing.objects.filter(is_published=True)
     #     clients = Client.objects.values('email').distinct()
 
-
-
     blogs = Blog.objects.filter(is_published=True)
-
-    # mailings = Mailing.objects.all()
-    # mailings_is_published = Mailing.objects.filter(is_published=True)
-    # clients = Client.objects.values('email').distinct()
     context = {
         'blog_list': blogs.order_by('?')[:3],
-        # 'mailings_list': mailings,
-        # 'mailings_is_published': mailings_is_published,
-        # 'clients_list': clients
         }
     return render(request, 'mailing/home.html', context)
 
@@ -80,15 +72,18 @@ class LessonListView(ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
-        style_btn = ''
-        date_now = datetime.now()
-        month = date_now.month
-        year = date_now.year
-        count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
-        c = Calendar()
-        # Формируем данные для шаблона.
+        date_form = self.request.GET.get('datepicker')
+
+        month, year = get_month_year(date_form)
+
         context['head_table'] = ['Время']
         context['time_slot'] = []
+
+        style_btn = 'style="height:30px;width:80px"'
+        count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
+        c = Calendar()
+
+
         # Формируем шапку таблицы
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             context['head_table'].append(day_month.strftime('%d.%m.%Y'))
@@ -104,7 +99,11 @@ class LessonListView(ListView):
                     if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
                         lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
 
-                        lessons_list_name = [f'<a {style_btn} type="button" class="btn btn-{lesson.audience.color} btn-sm" href="/lesson/{lesson.pk}/update/">{lesson.discipline.name}</a>' for lesson in lesson_in_date_timeslot]
+                        lessons_list_name = []
+                        for lesson in lesson_in_date_timeslot:
+                            color = lesson.audience.color if lesson.audience else 'dark'
+                            slot = f'<a {style_btn} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name}</a>'
+                            lessons_list_name.append(slot)
 
                         if count > lesson_in_date_timeslot.count():
                             lessons_list_name.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
@@ -115,6 +114,9 @@ class LessonListView(ListView):
                 context['time_slot'].append(temp_list)
         else:
             for time_slot in CHOICES_TIME_LESSON:
+                time_slot = time_slot[1]
+                if time_slot == '------':
+                    continue
                 temp_list = [time_slot]
                 for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
                     temp_list.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
@@ -160,7 +162,29 @@ class LessonDeleteView(DeleteView):
 
 
 class StaffPersonListView(ListView):
+    """ Вывод уроков преподавателя """
     model = StaffPerson
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+        date_form = self.request.GET.get('datepicker')
+
+        month, year = get_month_year(date_form)
+
+
+
+
+
+
+
+
+        return context
+
+
+
+#######################################################
+
 
 
 class DisciplinesListView(ListView):

@@ -52,6 +52,37 @@ class LessonForm(StyleMixin, ModelForm):
         return cleaned_data
 
 
+class AdminLessonForm(ModelForm):
+    """ Форма для создания урока """
+    class Meta:
+        model = Lesson
+        fields = '__all__'
+
+    def clean_time_lesson(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['time_lesson']
+        count = Audience.objects.all().count()
+        date_control = self.cleaned_data['date_lesson']
+        # date_control = datetime.strptime(date_control, '%Y-%m-%d')
+        time_control = self.cleaned_data['time_lesson']
+        lesson_count = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control).count()
+        if count == lesson_count:
+            raise forms.ValidationError("Все аудитории заняты! Выберите другое время.")
+        return cleaned_data
+
+    def clean_discipline(self):
+        """ Контроль выбора урока """
+        cleaned_data = self.cleaned_data['discipline']
+        if self.cleaned_data['discipline'] is None:
+            raise forms.ValidationError("Выберите дисциплину.")
+        return cleaned_data
+
+
+
+
+
+
+
 
 
 

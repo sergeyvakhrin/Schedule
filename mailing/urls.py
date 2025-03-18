@@ -23,7 +23,8 @@ urlpatterns = [
     path('lesson/<int:pk>/update/', LessonUpdateView.as_view(), name="lesson_update"),
     path('lesson<int:pk>/delete/', LessonDeleteView.as_view(), name="lesson_delete"),
 
-    path('teacher/1/', StaffPersonListView.as_view(), name='teacher_schedule'),
+    path('teacher/', StaffPersonListView.as_view(), name='teacher_schedule'),
+
     path('disciplines/1/', DisciplinesListView.as_view(), name='disciplines_schedule'),
     path('audience/1/', AudienceListView.as_view(), name='audience_schedule'),
     path('student/1/', StudentListView.as_view(), name='student_schedule'),

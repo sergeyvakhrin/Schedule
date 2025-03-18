@@ -1,0 +1,42 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+                <p class="card-text">Дата: {{ object.date_lesson }}</p>
+                <p class="card-text">Время: {{ object.time_lesson }}</p>
+                <p class="card-text">Периодичность: {{ object.period }}</p>
+                <p class="card-text">Дисциплина: {{ object.discipline.name }}</p>
+                <p class="card-text">Описание: {{ object.description }}</p>
+                <p class="card-text">Преподаватель: {{ object.staffPerson.name }}</p>
+                <p class="card-text">Аудитория: {{ object.audience.name }}</p>
+                <p class="card-text">Учащийся: {{ object.student.name }}</p>
+                <p class="card-text">Группа: {{ object.groupstudents.name }}</p>
+                <p class="card-text">Стоимость: {{ object.price }}</p>
+                <p class="card-text">Доступен:{{ object.is_active }}</p>
+                <p></p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="btn-group">
+                        <a class="btn btn-primary" href="{% url 'mailing:lesson_schedule' %}" role="button">Вернуться</a>
+                        {% if perms.mailing.change_mailing %}
+                            <a class="btn btn-primary" href="{% url 'mailing:lesson_update' object.pk %}" role="button">Изменить</a>
+                        {% endif %}
+                        {% if perms.mailing.delete_mailing %}
+                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
+                        {% endif %}
+                    </div>
+
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

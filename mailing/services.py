@@ -7,9 +7,43 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from django.core.mail import send_mail
 
 from config.settings import EMAIL_HOST_USER
-from mailing.models import DateSchedule, Lesson
+from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline
 
 from users.models import User
+
+
+def get_month_year(date_form):
+    """ Получаем месяц и год для расписания """
+    if date_form:
+        date_form = date_form.replace(' ', '')
+        date_now = datetime.strptime(date_form, '%d%m%Y')
+    else:
+        date_now = datetime.now()
+    month = date_now.month
+    year = date_now.year
+    return month, year
+
+
+def get_content_schedule(month, year, content=None):
+    """ Получаем данные для заполнения расписания. """
+    pass
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#################### СТАРОЕ ################################
+
 
 
 # def create_slots():

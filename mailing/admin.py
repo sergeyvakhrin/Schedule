@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from mailing.forms import AdminLessonForm
 from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson
 
 
@@ -27,13 +28,40 @@ class GroupStudentsAdmin(admin.ModelAdmin):
 class AudienceAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'is_active')
 
+    def delete_queryset(self, request, queryset):
+        """ Делаем не активным при попытке удаления """
+        queryset.update(is_active=False)
+
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
+    form = AdminLessonForm
     list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
     ordering = ('-date_lesson', '-time_lesson')
 
-    # TODO: Добавить обработку что бы нельзя было в одно время и даты создать уроков больше чем  есть аудиторий
+    # TODO: Добавить обработку что бы нельзя было в одно время и даты создать уроков больше чем есть аудиторий
+
+    def delete_queryset(self, request, queryset):
+        """ Делаем не активным при попытке удаления """
+        queryset.update(is_active=False)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+################# СТАРОЕ #########################
 
     # def save_model(self, request, obj, form, change):
     #     """
@@ -75,4 +103,3 @@ class LessonAdmin(admin.ModelAdmin):
 #         """ Запрет добавления Слота """
 #         return False
 #
-#     # TODO: Добавить запрет на создание слота. Убрать кнопку.

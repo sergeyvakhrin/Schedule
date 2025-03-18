@@ -17,11 +17,9 @@
                                     Преподаватели
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink1">
-                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Преподаватели 1</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Преподаватели 2</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Преподаватели 3</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Петрова А.Ю.</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">Смирнова Ф.П.</a></li>
+                                    {% for item in staffpersons %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' %}">{{ item.name }}</a></li>
+                                    {% endfor %}
                                 </ul>
                             </li>
 
@@ -31,12 +29,9 @@
                                     Дисциплины
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink2">
-                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Дисциплины 1</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Дисциплины 2</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Дисциплины 3</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Хор</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Вокал</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">Гитара</a></li>
+                                    {% for item in disciplines %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' %}">{{ item.name }}</a></li>
+                                    {% endfor %}
                                 </ul>
                             </li>
 
@@ -46,12 +41,9 @@
                                     Аудитории
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink3">
-                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Аудитории 1</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Аудитории 2</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Аудитории 3</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Синяя</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Зеленая</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">Фиалковая</a></li>
+                                    {% for item in audiences %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' %}">{{ item.name }}</a></li>
+                                    {% endfor %}
                                 </ul>
                             </li>
 
@@ -61,12 +53,9 @@
                                     Учащиеся
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink4">
-                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Учащиеся 1</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Учащиеся 2</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Учащиеся 3</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Краснов Ваня</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Круглова Аня</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">Федоров Андрей</a></li>
+                                    {% for item in students %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' %}">{{ item.name }}</a></li>
+                                    {% endfor %}
                                 </ul>
                             </li>
 
@@ -76,12 +65,9 @@
                                     Группы
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink5">
-                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа 1</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа 2</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа 3</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа Самоцветы</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа Гитаристов</a></li>
-                                    <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">Группа Фокусников</a></li>
+                                    {% for item in groupstudents %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' %}">{{ item.name }}</a></li>
+                                    {% endfor %}
                                 </ul>
                             </li>
                         </ul>
