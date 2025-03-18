@@ -1,3 +1,4 @@
+from calendar import Calendar
 from datetime import datetime
 import smtplib
 from datetime import timedelta
@@ -6,7 +7,7 @@ import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.core.mail import send_mail
 
-from config.settings import EMAIL_HOST_USER
+from config.settings import EMAIL_HOST_USER, CHOICES_TIME_LESSON, STYLE_BTN
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline
 
 from users.models import User
@@ -24,14 +25,62 @@ def get_month_year(date_form):
     return month, year
 
 
-def get_content_schedule(month, year, content=None):
-    """ Получаем данные для заполнения расписания. """
-    pass
+def get_head_get_context_data(self, context):
+    """ Получаем вводные данные для get_context_data(self, *, object_list=None, **kwargs) """
+    date_form = self.request.GET.get('datepicker')
+    month, year = get_month_year(date_form)
+    context['head_table'] = ['Время']
+    context['time_slot'] = []
+    return context, month, year
 
 
+def get_content_if(context, month, year, queryset_db):
+    """ Формируем строки таблицы по временнЫм слотам. """
+    count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
+    c = Calendar()
+    for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+        context['head_table'].append(day_month.strftime('%d.%m.%Y'))
+
+    for time_slots in CHOICES_TIME_LESSON:
+        time_slot = time_slots[1]
+        if time_slot == '------':
+            continue
+        temp_list = [time_slot]
+        for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+            if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
+                lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
+
+                lessons_list_name = []
+                for lesson in lesson_in_date_timeslot:
+                    color = lesson.audience.color if lesson.audience else 'dark'
+                    slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name}</a>'
+                    lessons_list_name.append(slot)
+
+                if count > lesson_in_date_timeslot.count():
+                    lessons_list_name.append(
+                        f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
+
+                temp_list.append('\n'.join(lessons_list_name))
+            else:
+                temp_list.append(
+                    f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
+        context['time_slot'].append(temp_list)
+    return context
 
 
-
+def get_content_else(context, month, year):
+    """ Формируем пустое расписание """
+    for time_slot in CHOICES_TIME_LESSON:
+        time_slot = time_slot[1]
+        if time_slot == '------':
+            continue
+        temp_list = [time_slot]
+        c = Calendar()
+        for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+            temp_list.append(
+                f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
+        context['time_slot'].append(temp_list)
+    return context
 
 
 

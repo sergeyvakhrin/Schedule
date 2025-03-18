@@ -23,13 +23,20 @@ urlpatterns = [
     path('lesson/<int:pk>/update/', LessonUpdateView.as_view(), name="lesson_update"),
     path('lesson<int:pk>/delete/', LessonDeleteView.as_view(), name="lesson_delete"),
 
-    path('teacher/', StaffPersonListView.as_view(), name='teacher_schedule'),
+    path('teacher/<int:pk>/', StaffPersonListView.as_view(), name='teacher_schedule'),
 
-    path('disciplines/1/', DisciplinesListView.as_view(), name='disciplines_schedule'),
-    path('audience/1/', AudienceListView.as_view(), name='audience_schedule'),
-    path('student/1/', StudentListView.as_view(), name='student_schedule'),
-    path('groupstudents/1/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
-    path('dateschedule/1/', DateScheduleListView.as_view(), name='date_schedule'),
+    path('disciplines/<int:pk>/', DisciplinesListView.as_view(), name='disciplines_schedule'),
+
+    path('audience/<int:pk>/', AudienceListView.as_view(), name='audience_schedule'),
+
+    path('student/<int:pk>/', StudentListView.as_view(), name='student_schedule'),
+
+    path('groupstudents/<int:pk>/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
+
+
+
+
+    path('dateschedule/', DateScheduleListView.as_view(), name='date_schedule'),
 
 
 

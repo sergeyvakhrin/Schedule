@@ -20,7 +20,7 @@ from mailing.forms import LessonForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from mailing.services import get_month_year
+from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data
 from users.models import User
 
 
@@ -76,14 +76,12 @@ class LessonListView(ListView):
 
         month, year = get_month_year(date_form)
 
-        context['head_table'] = ['Время']
-        context['time_slot'] = []
-
         style_btn = 'style="height:30px;width:80px"'
         count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
         c = Calendar()
-
-
+        # Формируем данные для шаблона.
+        context['head_table'] = ['Время']
+        context['time_slot'] = []
         # Формируем шапку таблицы
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             context['head_table'].append(day_month.strftime('%d.%m.%Y'))
@@ -162,24 +160,25 @@ class LessonDeleteView(DeleteView):
 
 
 class StaffPersonListView(ListView):
-    """ Вывод уроков преподавателя """
+    """ Вывод уроков в расписание преподавателя """
     model = StaffPerson
 
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
-        date_form = self.request.GET.get('datepicker')
 
-        month, year = get_month_year(date_form)
+        staffperson = self.object_list.get(pk=self.kwargs.get('pk'))
 
+        context, month, year = get_head_get_context_data(self, context)
 
-
-
-
-
-
-
+        # Формируем строки таблицы по временнЫм слотам.
+        if Lesson.objects.filter(date_lesson__month=month, staffPerson=staffperson).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=staffperson)
+            context = get_content_if(context, month, year, queryset_db)
+        else:
+            context = get_content_else(context, month, year)
         return context
+
 
 
 
