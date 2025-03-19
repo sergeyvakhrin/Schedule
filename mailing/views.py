@@ -77,7 +77,7 @@ class LessonListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=True)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -155,7 +155,7 @@ class DisciplinesListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, discipline=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, discipline=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=True)
         else:
             context = get_content_else(context, month, year)
         return context

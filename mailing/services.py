@@ -61,9 +61,9 @@ def get_head_get_context_data(self, context, object_content):
     return context, month, year
 
 
-def get_content_if(context, month, year, queryset_db):
+def get_content_if(context, month, year, queryset_db, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
-    count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
+    count_audience = Audience.objects.all().count() if Audience.objects.all().exists() else 0
     c = Calendar()
     for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
         context['head_table'].append(day_month.strftime('%d.%m.%Y'))
@@ -83,14 +83,20 @@ def get_content_if(context, month, year, queryset_db):
                     slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name}</a>'
                     lessons_list_name.append(slot)
 
-                if count > lesson_in_date_timeslot.count():
-                    lessons_list_name.append(
-                        f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
+                if btn_add:
+                    lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot)
+                    if count_audience > lesson_list_slot.count():
+                        lessons_list_name.append(
+                            f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
 
                 temp_list.append('\n'.join(lessons_list_name))
             else:
-                temp_list.append(
-                    f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
+                if count_audience <= Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count():
+                    temp_list.append(f'<button {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" disabled>Пусто</button>')
+                else:
+                    temp_list.append(
+                        f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
+
         context['time_slot'].append(temp_list)
     return context
 
