@@ -5,6 +5,7 @@ from django.forms import BooleanField, ModelForm
 from django import forms
 
 from mailing.models import Lesson, Audience
+from mailing.services import clean_lessonform
 
 
 class StyleMixin:
@@ -32,17 +33,12 @@ class LessonForm(StyleMixin, ModelForm):
         input_formats=['%Y-%m-%d']
     )
 
-    def clean_time_lesson(self):
+    def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
-        cleaned_data = self.cleaned_data['time_lesson']
-        count = Audience.objects.all().count()
-        date_control = self.cleaned_data['date_lesson']
-        # date_control = datetime.strptime(date_control, '%Y-%m-%d')
-        time_control = self.cleaned_data['time_lesson']
-        lesson_count = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control).count()
-        if count == lesson_count:
-            raise forms.ValidationError("Все аудитории заняты! Выберите другое время.")
-        return cleaned_data
+        res = clean_lessonform(self)
+        if not res[0]:
+            raise forms.ValidationError(res[1])
+        return self.cleaned_data
 
     def clean_discipline(self):
         """ Контроль выбора урока """
@@ -58,17 +54,12 @@ class AdminLessonForm(ModelForm):
         model = Lesson
         fields = '__all__'
 
-    def clean_time_lesson(self):
+    def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
-        cleaned_data = self.cleaned_data['time_lesson']
-        count = Audience.objects.all().count()
-        date_control = self.cleaned_data['date_lesson']
-        # date_control = datetime.strptime(date_control, '%Y-%m-%d')
-        time_control = self.cleaned_data['time_lesson']
-        lesson_count = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control).count()
-        if count == lesson_count:
-            raise forms.ValidationError("Все аудитории заняты! Выберите другое время.")
-        return cleaned_data
+        res = clean_lessonform(self)
+        if not res[0]:
+            raise forms.ValidationError(res[1])
+        return self.cleaned_data
 
     def clean_discipline(self):
         """ Контроль выбора урока """

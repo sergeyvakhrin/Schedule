@@ -167,13 +167,13 @@ class StaffPersonListView(ListView):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
 
-        staffperson = self.object_list.get(pk=self.kwargs.get('pk'))
+        object_content = self.object_list.get(pk=self.kwargs.get('pk'))
 
-        context, month, year = get_head_get_context_data(self, context)
+        context, month, year = get_head_get_context_data(self, context, object_content)
 
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month, staffPerson=staffperson).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=staffperson)
+        if Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
             context = get_content_if(context, month, year, queryset_db)
         else:
             context = get_content_else(context, month, year)
@@ -185,26 +185,102 @@ class StaffPersonListView(ListView):
 #######################################################
 
 
-
 class DisciplinesListView(ListView):
     model = Discipline
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        object_content = self.object_list.get(pk=self.kwargs.get('pk'))
+
+        context, month, year = get_head_get_context_data(self, context, object_content)
+
+        # Формируем строки таблицы по временнЫм слотам.
+        if Lesson.objects.filter(date_lesson__month=month, discipline=object_content).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month, discipline=object_content)
+            context = get_content_if(context, month, year, queryset_db)
+        else:
+            context = get_content_else(context, month, year)
+        return context
+
+
+#######################################################
 
 
 class AudienceListView(ListView):
     model = Audience
 
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        object_content = self.object_list.get(pk=self.kwargs.get('pk'))
+
+        context, month, year = get_head_get_context_data(self, context, object_content)
+
+        # Формируем строки таблицы по временнЫм слотам.
+        if Lesson.objects.filter(date_lesson__month=month, audience=object_content).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month, audience=object_content)
+            context = get_content_if(context, month, year, queryset_db)
+        else:
+            context = get_content_else(context, month, year)
+        return context
+
+
+#######################################################
+
 
 class StudentListView(ListView):
     model = Student
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        object_content = self.object_list.get(pk=self.kwargs.get('pk'))
+
+        context, month, year = get_head_get_context_data(self, context, object_content)
+
+        # Формируем строки таблицы по временнЫм слотам.
+        if Lesson.objects.filter(date_lesson__month=month, student=object_content).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month, student=object_content)
+            context = get_content_if(context, month, year, queryset_db)
+        else:
+            context = get_content_else(context, month, year)
+        return context
+
+
+#######################################################
 
 
 class GroupStudentsListView(ListView):
     model = GroupStudents
 
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        object_content = self.object_list.get(pk=self.kwargs.get('pk'))
+
+        context, month, year = get_head_get_context_data(self, context, object_content)
+
+        # Формируем строки таблицы по временнЫм слотам.
+        if Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content).exists():
+            queryset_db = Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content)
+            context = get_content_if(context, month, year, queryset_db)
+        else:
+            context = get_content_else(context, month, year)
+        return context
+
+#######################################################
+
 
 class DateScheduleListView(ListView):
     model = DateSchedule
 
+
+#######################################################
 
 
 

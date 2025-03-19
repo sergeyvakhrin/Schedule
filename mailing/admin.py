@@ -39,8 +39,6 @@ class LessonAdmin(admin.ModelAdmin):
     list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
     ordering = ('-date_lesson', '-time_lesson')
 
-    # TODO: Добавить обработку что бы нельзя было в одно время и даты создать уроков больше чем есть аудиторий
-
     def delete_queryset(self, request, queryset):
         """ Делаем не активным при попытке удаления """
         queryset.update(is_active=False)
@@ -61,10 +59,11 @@ class LessonAdmin(admin.ModelAdmin):
 
 
 
+
 ################# СТАРОЕ #########################
 
-    # def save_model(self, request, obj, form, change):
-    #     """
+# def save_model(self, request, obj, form, change):
+#     """
     #     При создании урока или обновлении даты и времени, обновляется слот расписания
     #     """
     #     new_lesson_date = obj.date_lesson
