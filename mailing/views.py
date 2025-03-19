@@ -72,54 +72,14 @@ class LessonListView(ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
-        date_form = self.request.GET.get('datepicker')
-
-        month, year = get_month_year(date_form)
-
-        style_btn = 'style="height:30px;width:80px"'
-        count = Audience.objects.all().count() if Audience.objects.all().exists() else 0
-        c = Calendar()
-        # Формируем данные для шаблона.
-        context['head_table'] = ['Время']
-        context['time_slot'] = []
-        # Формируем шапку таблицы
-        for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-            context['head_table'].append(day_month.strftime('%d.%m.%Y'))
+        object_content = ''
+        context, month, year = get_head_get_context_data(self, context, object_content)
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month)
-            for time_slots in CHOICES_TIME_LESSON:
-                time_slot = time_slots[1]
-                if time_slot == '------':
-                    continue
-                temp_list = [time_slot]
-                for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-                    if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
-                        lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
-
-                        lessons_list_name = []
-                        for lesson in lesson_in_date_timeslot:
-                            color = lesson.audience.color if lesson.audience else 'dark'
-                            slot = f'<a {style_btn} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name}</a>'
-                            lessons_list_name.append(slot)
-
-                        if count > lesson_in_date_timeslot.count():
-                            lessons_list_name.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
-
-                        temp_list.append('\n'.join(lessons_list_name))
-                    else:
-                        temp_list.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
-                context['time_slot'].append(temp_list)
+            context = get_content_if(context, month, year, queryset_db)
         else:
-            for time_slot in CHOICES_TIME_LESSON:
-                time_slot = time_slot[1]
-                if time_slot == '------':
-                    continue
-                temp_list = [time_slot]
-                for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-                    temp_list.append(f'<a {style_btn} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
-                context['time_slot'].append(temp_list)
-
+            context = get_content_else(context, month, year)
         return context
 
 
@@ -168,9 +128,7 @@ class StaffPersonListView(ListView):
         context = super().get_context_data(**kwargs)
 
         object_content = self.object_list.get(pk=self.kwargs.get('pk'))
-
         context, month, year = get_head_get_context_data(self, context, object_content)
-
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
@@ -193,9 +151,7 @@ class DisciplinesListView(ListView):
         context = super().get_context_data(**kwargs)
 
         object_content = self.object_list.get(pk=self.kwargs.get('pk'))
-
         context, month, year = get_head_get_context_data(self, context, object_content)
-
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, discipline=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, discipline=object_content)
@@ -216,9 +172,7 @@ class AudienceListView(ListView):
         context = super().get_context_data(**kwargs)
 
         object_content = self.object_list.get(pk=self.kwargs.get('pk'))
-
         context, month, year = get_head_get_context_data(self, context, object_content)
-
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, audience=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, audience=object_content)
@@ -239,9 +193,7 @@ class StudentListView(ListView):
         context = super().get_context_data(**kwargs)
 
         object_content = self.object_list.get(pk=self.kwargs.get('pk'))
-
         context, month, year = get_head_get_context_data(self, context, object_content)
-
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, student=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, student=object_content)
@@ -262,9 +214,7 @@ class GroupStudentsListView(ListView):
         context = super().get_context_data(**kwargs)
 
         object_content = self.object_list.get(pk=self.kwargs.get('pk'))
-
         context, month, year = get_head_get_context_data(self, context, object_content)
-
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content)
