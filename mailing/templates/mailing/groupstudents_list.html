@@ -33,13 +33,14 @@
     <div class="container">
         <div class="row">
             <div class="col">
-                <form method="get"  action="{% url 'mailing:groupstudents_schedule' head_content.pk %}" class="form-floating" >
+                <form method="get"  action="{% url 'mailing:groupstudents_schedule' head_content.pk %}" class="form-floating m-1">
                     {% csrf_token %}
-                    <div id="datepicker" data-coreui-locale="ru-RU" class="input-group date" data-date-format="dd mm yyyy">
-                        <input name="datepicker" class="form-control" type="text" readonly/>
-                        <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
-
-                        <button type="submit" class="btn btn-lg btn-block btn-outline-primary">Показать</button>
+                     <div class="d-flex justify-content-start">
+                        <div id="datepicker" data-coreui-locale="ru-RU" class="input-group input-group-sm date me-1" data-date-format="dd mm yyyy">
+                            <input name="datepicker" class="form-control" type="text" readonly/>
+                            <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-block btn-outline-primary">Показать</button>
                     </div>
                 </form>
             </div>

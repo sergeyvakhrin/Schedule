@@ -27,23 +27,20 @@
       #datepicker{width:180px;}
       #datepicker > span:hover{cursor: pointer;}
     </style>
- </head>
+</head>
 
 <body>
     <div class="container">
-        <div class="row">
-            <div class="col">
-                <form method="get"  action="{% url 'mailing:lesson_schedule' %}" class="form-floating" >
+                <form method="get"  action="{% url 'mailing:lesson_schedule' %}" class="form-floating m-1" >
                     {% csrf_token %}
-                    <div id="datepicker" data-coreui-locale="ru-RU" class="input-group date" data-date-format="dd mm yyyy">
-                        <input name="datepicker" class="form-control" type="text" readonly/>
-                        <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
-
-                        <button type="submit" class="btn btn-lg btn-block btn-outline-primary">Показать</button>
+                    <div class="d-flex justify-content-start">
+                        <div id="datepicker" data-coreui-locale="ru-RU" class="input-group input-group-sm date me-1" data-date-format="dd mm yyyy">
+                            <input name="datepicker" class="form-control" type="text" readonly/>
+                            <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-block btn-outline-primary">Показать</button>
                     </div>
                 </form>
-            </div>
-        </div>
     </div>
 
     <script src="https://code.jquery.com/jquery-3.6.1.min.js" integrity="sha256-o88AwQnZB+VDvE9tvIXrMQaPlFFSUTR+nldQm1LuPXQ=" crossorigin="anonymous"></script>
@@ -73,7 +70,7 @@
             <div class="table-responsive">
                 <table class="table caption-top">
                     <thead>
-                    <tr>
+                    <tr class="text-center">
                         {% include 'mailing/includes/head_table.html' %}
                     </tr>
                     </thead>

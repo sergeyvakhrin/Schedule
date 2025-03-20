@@ -231,12 +231,17 @@ class DateScheduleListView(ListView):
 
     def get_context_data(self, *, object_list=None, **kwargs):
         """  """
-        audience_db = Audience.objects.all() if Audience.objects.all().exists() else []
-
         context = super().get_context_data(**kwargs)
+
+        audience_db = Audience.objects.all() if Audience.objects.all().exists() else []
         date_form = self.request.GET.get('datepicker')
-        day_date, month, year = get_month_year(date_form)
-        day_slot = datetime.strptime(date_form, '%d.%m.%Y')
+        date_form = date_form.replace(' ', '.')
+        if date_form == '' or date_form == "Время":
+            day_slot = datetime.now()
+        else:
+            day_slot = datetime.strptime(date_form, '%d.%m.%Y')
+        context['date_for_date'] = day_slot
+        day_slot = day_slot.date()
         context['head_table'] = ['Кабинет', 'Время']
         context['time_slot'] = []
         for time_slots in CHOICES_TIME_LESSON:
@@ -257,14 +262,13 @@ class DateScheduleListView(ListView):
                     if lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot).exists():
                         lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
                         color = lesson.audience.color if lesson.audience else 'dark'
-                        slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name}</a>'
+                        slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}<br>{lesson.student}</a>'
                         temp_list.append(slot)
                     else:
                         temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
                 context['time_slot'].append(temp_list)
 
         else:
-            print("Если уроков в этот день нету, то заполняем пустое расписание.")
             for audience_slot in audience_db:
                 temp_list = [audience_slot.name]
                 if len(temp_list) == 1:

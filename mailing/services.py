@@ -24,13 +24,13 @@ def clean_lessonform(self):
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
     lesson_count = lesson_list.count()
 
-    if count == lesson_count:
+    if count < lesson_count:
         if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
             return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
         return (False, "Все аудитории заняты! Выберите другое время.")
 
-    if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
-        return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
+    # if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
+    #     return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
 
     if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
         return (False, f"Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время.")
@@ -50,7 +50,7 @@ def clean_lessonform(self):
 
 def get_month_year(date_form):
     """ Получаем месяц и год для расписания """
-    if date_form:
+    if date_form and date_form != 'Время':
         date_form = date_form.replace(' ', '')
         date_form = date_form.replace('.', '')
         date_now = datetime.strptime(date_form, '%d%m%Y')

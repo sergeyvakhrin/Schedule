@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.contrib.admin.widgets import AdminDateWidget
 from django.db import models
 from django.forms import BooleanField, ModelForm
 from django import forms
@@ -25,9 +26,10 @@ class LessonForm(StyleMixin, ModelForm):
         fields = '__all__'
 
     # Добавляем отображение календаря при указании даты
-    date_lesson = forms.DateTimeField(widget=forms.DateTimeInput(attrs={
-        'type': 'datetime-local',         # TODO: Убрать отображение времени
-        'class': 'form-control'}),
+    date_lesson = forms.DateField(widget=forms.DateInput(attrs={
+        'type': 'date',
+        'class': 'form-control',
+    }),
         label='Дата',
         required=True,
         input_formats=['%Y-%m-%d']
