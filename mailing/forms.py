@@ -77,6 +77,8 @@ class AdminLessonForm(ModelForm):
 
 
 
+
+
 # class CustomModelMultipleChoiceField(forms.ModelMultipleChoiceField):
 #     """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
 #     https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""

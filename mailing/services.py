@@ -23,19 +23,28 @@ def clean_lessonform(self):
     count = Audience.objects.all().count()
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
     lesson_count = lesson_list.count()
+
     if count == lesson_count:
+        if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
+            return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
         return (False, "Все аудитории заняты! Выберите другое время.")
+
     if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
         return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
+
     if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
         return (False, f"Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время.")
+
     # TODO: Уточнить у заказчика, могут ли студенты объединяться с группой. И могут ли студенты и группы объединяться в группы ManyToMany.
     # if student and groupstudents:
     #     return (False, "Выбирайте либо студентов, либо группу!")
+
     if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists() and student:
         return (False, f"Ученик {student.name} в это время уже учится! Выберите другое время.")
+
     if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=groupstudents).exists() and groupstudents:
         return (False, f"Группа {groupstudents.name} в это время уже учится! Выберите другое время.")
+
     return (True, self.cleaned_data)
 
 
@@ -43,18 +52,20 @@ def get_month_year(date_form):
     """ Получаем месяц и год для расписания """
     if date_form:
         date_form = date_form.replace(' ', '')
+        date_form = date_form.replace('.', '')
         date_now = datetime.strptime(date_form, '%d%m%Y')
     else:
         date_now = datetime.now()
+    day_date = date_now.day
     month = date_now.month
     year = date_now.year
-    return month, year
+    return day_date, month, year
 
 
 def get_head_get_context_data(self, context, object_content):
     """ Получаем вводные данные для get_context_data(self, *, object_list=None, **kwargs) """
     date_form = self.request.GET.get('datepicker')
-    month, year = get_month_year(date_form)
+    _, month, year = get_month_year(date_form)
     context['head_table'] = ['Время']
     context['time_slot'] = []
     context['head_content'] = object_content

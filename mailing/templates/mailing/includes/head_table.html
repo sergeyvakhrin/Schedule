@@ -1,4 +1,18 @@
-{% for item in head_table %}
-    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">{{ item }}</a></th>
-{% endfor %}
+<!--{% for item in head_table %}-->
+<!--    <th scope="col"><a href="{% url 'mailing:date_schedule' %}">{{ item }}</a></th>-->
+<!--{% endfor %}-->
 
+
+
+
+{% for item in head_table %}
+    <th>
+        <form method="get"  action="{% url 'mailing:date_schedule' %}" class="form-floating" >
+            {% csrf_token %}
+                <input name="datepicker" class="form-control" value="{{ item }}" type="hidden" readonly/>
+                <button type="submit" class="btn btn-sm btn-block btn-outline-primary">{{ item }}</button>
+
+        </form>
+
+    </th>
+{% endfor %}
