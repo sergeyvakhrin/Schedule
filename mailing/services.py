@@ -58,6 +58,9 @@ def get_head_get_context_data(self, context, object_content):
     context['head_table'] = ['Время']
     context['time_slot'] = []
     context['head_content'] = object_content
+    c = Calendar()
+    for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+        context['head_table'].append(day_month.strftime('%d.%m.%Y'))
     return context, month, year
 
 
@@ -65,9 +68,6 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
     count_audience = Audience.objects.all().count() if Audience.objects.all().exists() else 0
     c = Calendar()
-    for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-        context['head_table'].append(day_month.strftime('%d.%m.%Y'))
-
     for time_slots in CHOICES_TIME_LESSON:
         time_slot = time_slots[1]
         if time_slot == '------':
@@ -103,12 +103,12 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
 
 def get_content_else(context, month, year):
     """ Формируем пустое расписание """
+    c = Calendar()
     for time_slot in CHOICES_TIME_LESSON:
         time_slot = time_slot[1]
         if time_slot == '------':
             continue
         temp_list = [time_slot]
-        c = Calendar()
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             temp_list.append(
                 f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
