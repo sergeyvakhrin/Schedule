@@ -107,8 +107,8 @@ class Lesson(models.Model):
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     staffPerson = models.ForeignKey('StaffPerson', verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
     audience = models.ForeignKey('Audience', verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
-    student = models.ForeignKey('Student', verbose_name="Студент", on_delete=models.SET_NULL, **NULLABLE)
-    groupstudents = models.ForeignKey('GroupStudents', verbose_name="Группа", on_delete=models.SET_NULL, **NULLABLE)
+    student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
+    groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
     price = models.FloatField(verbose_name='Цена за данный урок', default=0)
     is_active = models.BooleanField(default=True, verbose_name="Доступен")
 

@@ -13,37 +13,31 @@ from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student,
 from users.models import User
 
 
-def clean_lessonform(self):
+def clean_lessonform_create(self):
     date_control = self.cleaned_data['date_lesson']
     time_control = self.cleaned_data['time_lesson']
     audience_control = self.cleaned_data['audience']
     staffPerson = self.cleaned_data['staffPerson']
-    student = self.cleaned_data['student']
-    groupstudents = self.cleaned_data['groupstudents']
-    count = Audience.objects.all().count()
+    student_list = self.cleaned_data['student']
+    group_list = self.cleaned_data['groupstudents']
+    audience_count = Audience.objects.all().count()
+    # audience_count_free = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=None).count()
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
     lesson_count = lesson_list.count()
 
-    if count < lesson_count:
-        if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
-            return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
-        return (False, "Все аудитории заняты! Выберите другое время.")
+    if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
+        return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
 
-    # if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
-    #     return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
-
-    if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
+    if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
         return (False, f"Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время.")
 
-    # TODO: Уточнить у заказчика, могут ли студенты объединяться с группой. И могут ли студенты и группы объединяться в группы ManyToMany.
-    # if student and groupstudents:
-    #     return (False, "Выбирайте либо студентов, либо группу!")
+    for student in student_list:
+        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
+            return (False, f"Ученик {student.name} в это время уже учится! Выберите другое время.")
 
-    if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists() and student:
-        return (False, f"Ученик {student.name} в это время уже учится! Выберите другое время.")
-
-    if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=groupstudents).exists() and groupstudents:
-        return (False, f"Группа {groupstudents.name} в это время уже учится! Выберите другое время.")
+    for group in group_list:
+        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
+            return (False, f"Группа {group.name} в это время уже учится! Выберите другое время.")
 
     return (True, self.cleaned_data)
 

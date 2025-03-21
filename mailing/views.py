@@ -16,7 +16,7 @@ from redis.commands.search.reducers import count
 from blog.models import Blog
 from config import settings
 from config.settings import CHOICES_TIME_LESSON, STYLE_BTN
-from mailing.forms import LessonForm
+from mailing.forms import LessonFormCreate, LessonFormUpdate
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -92,7 +92,7 @@ class LessonListView(ListView):
 class LessonCreateView(CreateView):
     """ Создание урока """
     model = Lesson
-    form_class = LessonForm
+    form_class = LessonFormCreate
     success_url = reverse_lazy('mailing:lesson_schedule',)
 
     # TODO реализовать def get_queryset передача в форму доступных слотов времени
@@ -106,7 +106,7 @@ class LessonDetailView(DetailView):
 class LessonUpdateView(UpdateView):
     """ Изменение урока """
     model = Lesson
-    form_class = LessonForm
+    form_class = LessonFormUpdate
     success_url = reverse_lazy('mailing:lesson_schedule',)
 
 

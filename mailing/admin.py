@@ -35,9 +35,10 @@ class AudienceAdmin(admin.ModelAdmin):
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
-    form = AdminLessonForm
-    list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price', 'is_active')
+    form = AdminLessonForm # TODO: разделить на AdminLessonFormCreate и AdminLessonFormUpdate что бы не было конфликта создания и редактирования при валидации полей
+    list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'price', 'is_active') # TODO: добавить вывод списков ManyToMany 'student', 'groupstudents'
     ordering = ('-date_lesson', '-time_lesson')
+    filter_horizontal = ['student', 'groupstudents']
 
     def delete_queryset(self, request, queryset):
         """ Делаем не активным при попытке удаления """

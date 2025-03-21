@@ -2,11 +2,11 @@ from datetime import datetime
 
 from django.contrib.admin.widgets import AdminDateWidget
 from django.db import models
-from django.forms import BooleanField, ModelForm
+from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 
 from mailing.models import Lesson, Audience
-from mailing.services import clean_lessonform
+from mailing.services import clean_lessonform_create
 
 
 class StyleMixin:
@@ -19,28 +19,93 @@ class StyleMixin:
                 fild.widget.attrs['class'] = 'form-control'
 
 
-class LessonForm(StyleMixin, ModelForm):
+class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
     class Meta:
         model = Lesson
         fields = '__all__'
 
     # Добавляем отображение календаря при указании даты
-    date_lesson = forms.DateField(widget=forms.DateInput(attrs={
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
         'type': 'date',
-        'class': 'form-control',
     }),
         label='Дата',
-        required=True,
-        input_formats=['%Y-%m-%d']
     )
 
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
-        res = clean_lessonform(self)
+        res = clean_lessonform_create(self)
         if not res[0]:
             raise forms.ValidationError(res[1])
         return self.cleaned_data
+
+    def clean_discipline(self):
+        """ Контроль выбора урока """
+        cleaned_data = self.cleaned_data['discipline']
+        if self.cleaned_data['discipline'] is None:
+            raise forms.ValidationError("Выберите дисциплину.")
+        return cleaned_data
+
+
+class LessonFormUpdate(StyleMixin, ModelForm):
+    """ Форма для обновления урока """
+    class Meta:
+        model = Lesson
+        fields = '__all__'
+
+    # Добавляем отображение календаря при указании даты
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Дата')
+
+
+    def clean_staffPerson(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['staffPerson']
+        if 'staffPerson' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            staffPerson_control = self.cleaned_data['staffPerson']
+            if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson_control).exists():
+                raise forms.ValidationError(f"Преподаватель {staffPerson_control.name} в это время занят! Выберите другого преподавателя или другое время.")
+        return cleaned_data
+
+    def clean_audience(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['audience']
+        if 'audience' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            audience_control = self.cleaned_data['audience']
+            if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists():
+                raise forms.ValidationError(f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
+        return cleaned_data
+
+    def clean_student(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['student']
+        if 'student' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            student_list = self.cleaned_data['student']
+            for student in student_list:
+                if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
+                    raise forms.ValidationError(f"Ученик {student.name} в это время уже учится! Выберите другое время.")
+        return cleaned_data
+
+    def clean_groupstudents(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['groupstudents']
+        if 'groupstudents' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            group_list = self.cleaned_data['groupstudents']
+            for group in group_list:
+                if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
+                    raise forms.ValidationError(f"Ученик {group.name} в это время уже учится! Выберите другое время.")
+        return cleaned_data
 
     def clean_discipline(self):
         """ Контроль выбора урока """
