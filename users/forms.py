@@ -24,7 +24,7 @@ class UserManagerForm(ModelForm):
     """ Прописываем форму для кастомных прав доступа """
     class Meta:
         model = User
-        fields = ('is_active',)
+        fields = ('email', 'first_name', 'last_name', 'phone', 'avatar', 'is_active')
 
 
 class UserProfileForm(UserChangeForm):

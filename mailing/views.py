@@ -263,6 +263,7 @@ class DateScheduleListView(ListView):
                         lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
                         color = lesson.audience.color if lesson.audience else 'dark'
                         slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}<br>{lesson.student}</a>'
+                        # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                         temp_list.append(slot)
                     else:
                         temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')

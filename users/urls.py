@@ -19,7 +19,7 @@ urlpatterns = [
     path('recovery/', recovery_password, name='recovery'),
 
     path('users/', UserListView.as_view(), name='user_list'),
-    path('users/<int:pk>/view', UserDetailView.as_view(), name='user_detail'),
+    path('users/<int:pk>/', UserDetailView.as_view(), name='user_detail'),
     path('users/<int:pk>/update/', UserUpdateView.as_view(), name='user_update'),
     path('users/<int:pk>/delete/', UserDeleteView.as_view(), name='user_delete'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
