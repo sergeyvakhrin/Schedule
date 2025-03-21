@@ -123,7 +123,7 @@ class AdminLessonForm(ModelForm):
 
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
-        res = clean_lessonform(self)
+        res = clean_lessonform_create(self) # TODO: Валидация только на создание. На обновление не работает!!!
         if not res[0]:
             raise forms.ValidationError(res[1])
         return self.cleaned_data

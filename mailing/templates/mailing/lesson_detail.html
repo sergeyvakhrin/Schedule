@@ -16,8 +16,16 @@
                 <p class="card-text">Описание: {{ object.description }}</p>
                 <p class="card-text">Преподаватель: {{ object.staffPerson.name }}</p>
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
-                <p class="card-text">Учащийся: {{ object.student.name }}</p>
-                <p class="card-text">Группа: {{ object.groupstudents.name }}</p>
+                <p class="card-text">Учащийся:<br>
+                                            {% for student in object.student.all %}
+                                            {{ student.name }}<br>
+                                            {% endfor %}
+                </p>
+                <p class="card-text">Группа:<br>
+                                            {% for group in object.groupstudents.all %}
+                                            {{ group.name }}<br>
+                                            {% endfor %}
+                </p>
                 <p class="card-text">Стоимость: {{ object.price }}</p>
                 <p class="card-text">Доступен:{{ object.is_active }}</p>
                 <p></p>
