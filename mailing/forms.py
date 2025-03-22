@@ -5,8 +5,9 @@ from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 
+from config.settings import CHOICES_TIME_LESSON
 from mailing.models import Lesson, Audience
-from mailing.services import clean_lessonform_create
+from mailing.services import clean_lessonform_create, get_date_time_for_form_create
 
 
 class StyleMixin:
@@ -25,13 +26,24 @@ class LessonFormCreate(StyleMixin, ModelForm):
         model = Lesson
         fields = '__all__'
 
-    # Добавляем отображение календаря при указании даты
-    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
-        'class': 'datepicker',
-        'type': 'date',
-    }),
-        label='Дата',
-    )
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(LessonFormCreate, self).__init__(*args, **kwargs)
+        # user = self.request.user
+        date_time_slot = list(self.request.GET.keys())[0]
+        self.date_slot, self.time_slot = get_date_time_for_form_create(date_time_slot)
+
+        # Добавляем отображение календаря при указании даты
+        self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
+            'class': 'datepicker form-control',
+            'type': 'date',
+        }),
+            initial=self.date_slot,
+            label='Дата',
+        )
+        self.fields['time_lesson'].initial = self.time_slot
 
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """

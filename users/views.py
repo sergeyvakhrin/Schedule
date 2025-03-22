@@ -85,7 +85,7 @@ def recovery_password(request):
             user_recovery_password = get_object_or_404(User, email=email)
             user_recovery_password.is_active = False
         except:
-            context = {'user_email_not_exists': f'Пользователь с почтой {email} не зарегистрирован'}
+            context = {'user_email_not_exists': f'Пользователь с почтой {email} не зарегистрирован!'}
             return render(request, 'users/login.html', context=context)
         user_recovery_password.password = make_password(token)
         user_recovery_password.save()

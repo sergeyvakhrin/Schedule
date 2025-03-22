@@ -11,6 +11,7 @@ from django.forms import inlineformset_factory
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.urls import reverse_lazy, reverse
+from django.utils.dateparse import parse_time
 from redis.commands.search.reducers import count
 
 from blog.models import Blog
@@ -97,6 +98,12 @@ class LessonCreateView(CreateView):
 
     # TODO реализовать def get_queryset передача в форму доступных слотов времени
 
+    def get_form_kwargs(self):
+        """ Передаем request в forms """
+        kwargs = super(LessonCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
 
 class LessonDetailView(DetailView):
     """ Просмотр урока """
@@ -114,6 +121,8 @@ class LessonDeleteView(DeleteView):
     """ Удаление урока """
     model = Lesson
     success_url = reverse_lazy('mailing:lesson_schedule', )
+
+    # TODO: добавить запрет удаления. Переводить в is_active = False
 
 
 ########################################################
@@ -230,56 +239,56 @@ class DateScheduleListView(ListView):
     model = DateSchedule
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        """  """
+        """ Формируем данные для расписания """
         context = super().get_context_data(**kwargs)
-
         audience_db = Audience.objects.all() if Audience.objects.all().exists() else []
-        date_form = self.request.GET.get('datepicker')
-        date_form = date_form.replace(' ', '.')
-        if date_form == '' or date_form == "Время":
-            day_slot = datetime.now()
-        else:
-            day_slot = datetime.strptime(date_form, '%d.%m.%Y')
-        context['date_for_date'] = day_slot
-        day_slot = day_slot.date()
-        context['head_table'] = ['Кабинет', 'Время']
-        context['time_slot'] = []
-        for time_slots in CHOICES_TIME_LESSON:
-            time_slot = time_slots[1]
-            if time_slot == '------':
-                continue
-            context['head_table'].append(time_slot)
-        if Lesson.objects.filter(date_lesson=day_slot).exists():
-            lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
-            for audience_slot in audience_db:
-                temp_list = [audience_slot.name]
-                if len(temp_list) == 1:
-                    temp_list.append('Дисциплина\nПреподаватель\nУченик')
-                for time_slots in CHOICES_TIME_LESSON:
-                    time_slot = time_slots[1]
-                    if time_slot == '------':
-                        continue
-                    if lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot).exists():
-                        lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
-                        color = lesson.audience.color if lesson.audience else 'dark'
-                        slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}<br>{lesson.student}</a>'
-                        # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
-                        temp_list.append(slot)
-                    else:
-                        temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
-                context['time_slot'].append(temp_list)
+        if self.request.GET.get('datepicker'):
+            date_form = self.request.GET.get('datepicker')
+            date_form = date_form.replace(' ', '.')
+            if date_form == '' or date_form == "Время":
+                day_slot = datetime.now()
+            else:
+                day_slot = datetime.strptime(date_form, '%d.%m.%Y')
+            context['date_for_date'] = day_slot
+            day_slot = day_slot.date()
+            context['head_table'] = ['Кабинет', 'Время']
+            context['time_slot'] = []
+            for time_slots in CHOICES_TIME_LESSON:
+                time_slot = time_slots[1]
+                if time_slot == '------':
+                    continue
+                context['head_table'].append(time_slot)
+            if Lesson.objects.filter(date_lesson=day_slot).exists():
+                lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
+                for audience_slot in audience_db:
+                    temp_list = [audience_slot.name]
+                    if len(temp_list) == 1:
+                        temp_list.append('Дисциплина\nПреподаватель\nУченик')
+                    for time_slots in CHOICES_TIME_LESSON:
+                        time_slot = time_slots[1]
+                        if time_slot == '------':
+                            continue
+                        if lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot).exists():
+                            lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
+                            color = lesson.audience.color if lesson.audience else 'dark'
+                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}<br>{lesson.student}</a>'
+                            # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
+                            temp_list.append(slot)
+                        else:
+                            temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                    context['time_slot'].append(temp_list)
 
-        else:
-            for audience_slot in audience_db:
-                temp_list = [audience_slot.name]
-                if len(temp_list) == 1:
-                    temp_list.append('Дисциплина\nПреподаватель\nУченик')
-                for time_slots in CHOICES_TIME_LESSON:
-                    time_slot = time_slots[1]
-                    if time_slot == '------':
-                        continue
-                    temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
-                context['time_slot'].append(temp_list)
+            else:
+                for audience_slot in audience_db:
+                    temp_list = [audience_slot.name]
+                    if len(temp_list) == 1:
+                        temp_list.append('Дисциплина\nПреподаватель\nУченик')
+                    for time_slots in CHOICES_TIME_LESSON:
+                        time_slot = time_slots[1]
+                        if time_slot == '------':
+                            continue
+                        temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                    context['time_slot'].append(temp_list)
         return context
 
 #######################################################

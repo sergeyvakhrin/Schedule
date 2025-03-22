@@ -92,15 +92,20 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot)
                     if count_audience > lesson_list_slot.count():
                         lessons_list_name.append(
-                            f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</a>')
+                            # f'<button {STYLE_BTN} type="submit" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</button>'
+                            f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_month}?{time_slot}">Добавить</a>'
+                        )
 
                 temp_list.append('\n'.join(lessons_list_name))
             else:
                 if count_audience <= Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count():
-                    temp_list.append(f'<button {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" disabled>Пусто</button>')
+                    temp_list.append(
+                        f'<button {STYLE_BTN} type="submit" class="btn btn-outline-info btn-sm" disabled>Пусто</button>'
+                    )
                 else:
                     temp_list.append(
-                        f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
+                        f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_month}?{time_slot}">Пусто</a>'
+                    )
 
         context['time_slot'].append(temp_list)
     return context
@@ -116,13 +121,20 @@ def get_content_else(context, month, year):
         temp_list = [time_slot]
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             temp_list.append(
-                f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/">Пусто</a>')
+                f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_month}?{time_slot}">Пусто</a>'
+            )
         context['time_slot'].append(temp_list)
     return context
 
 
-
-
+def get_date_time_for_form_create(date_time_slot):
+    """ Получаем дату и время из переданных параметров из html для создания урока """
+    date_slot, time_slot = date_time_slot.split('?')
+    date_time_slot = f'{date_slot} {time_slot}'
+    date_time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M')
+    date_slot = date_time_slot.date()
+    time_slot = date_time_slot.time()
+    return date_slot, time_slot
 
 
 
