@@ -9,6 +9,9 @@ class User(AbstractUser):
     username = None
 
     email = models.EmailField(unique=True, verbose_name="Почта", help_text="Для подтверждения почтового ящика Вам будет отправлено письмо со ссылкой для подтверждения.")
+    email_confirm = models.BooleanField(default=False, verbose_name='Проверка почты')
+    phone_confirm = models.BooleanField(default=False, verbose_name='Проверка телефона')
+    tg_confirm = models.BooleanField(default=False, verbose_name='Проверка телеграм')
 
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
     phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)

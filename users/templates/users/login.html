@@ -15,7 +15,12 @@
                 <div class="card-body">
                     {% csrf_token %}
                     {{ form.as_p }}
-                    <button type="submit" class="btn btn-success">Войти</button>
+                    {% if user_email_not_exists %}
+                        <p>{{ user_email_not_exists }}</p>
+                    {% endif %}
+                    {% if not user_email_not_exists %}
+                        <button type="submit" class="btn btn-success">Войти</button>
+                    {% endif %}
                     <a class="btn btn-primary" href="{% url 'users:recovery' %}" role="button">Забыли пароль</a>
                 </div>
                 <div class="card-footer"></div>

@@ -34,7 +34,10 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         user = form.save()
-        user.is_active = False
+        user.is_active = True
+        user.email_confirm = False
+        user.phone_confirm = False
+        user.tg_confirm = False
         token = secrets.token_hex(16)
         user.token = token
         # Присваиваем пользователю группу Пользователи
@@ -42,7 +45,7 @@ class RegisterView(CreateView):
         user.email = user.email.lower()
         user.save()
         print(user.email)
-        # host = self.request.get_host()
+        # host = self.request.get_host() # TODO: включить на рабочем сервере
         host = 'localhost.parlamentsv.netcraze.link'
         url = f'http://{host}/users/email-confirm/{token}/'
         send_mail(
@@ -53,9 +56,23 @@ class RegisterView(CreateView):
         )
         return super().form_valid(form)
 
-def email_verification(request, token):
+def email_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию почты
     user = get_object_or_404(User, token=token)
-    user.is_active = True
+    user.email_confirm = True
+    user.save()
+    return redirect(reverse('users:login'))
+
+
+def phone_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию телефона по смс
+    user = get_object_or_404(User, token=token)
+    user.phone_confirm = True
+    user.save()
+    return redirect(reverse('users:login'))
+
+
+def tg_verification(request, token):  # TODO: добавить в личном кабинете ручную верификацию телеграм по сообщению
+    user = get_object_or_404(User, token=token)
+    user.tg_confirm = True
     user.save()
     return redirect(reverse('users:login'))
 
@@ -64,11 +81,12 @@ def recovery_password(request):
     if request.method == "POST":
         email = request.POST.get('email').lower()
         token = secrets.token_hex(8)
-
         try:
             user_recovery_password = get_object_or_404(User, email=email)
+            user_recovery_password.is_active = False
         except:
-            return render(request, 'users/recovery_password_form.html')
+            context = {'user_email_not_exists': f'Пользователь с почтой {email} не зарегистрирован'}
+            return render(request, 'users/login.html', context=context)
         user_recovery_password.password = make_password(token)
         user_recovery_password.save()
         send_mail(
@@ -77,6 +95,10 @@ def recovery_password(request):
                   from_email=EMAIL_HOST_USER,
                   recipient_list=[email]
                 )
+        if not user_recovery_password.is_active:
+            user_recovery_password.is_active = True
+            user_recovery_password.save()
+            return redirect(reverse('users:login'))
     return render(request, 'users/recovery_password_form.html')
 
 
