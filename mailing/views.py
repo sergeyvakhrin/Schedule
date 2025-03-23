@@ -19,7 +19,7 @@ from redis.commands.search.reducers import count
 from blog.models import Blog
 from config import settings
 from config.settings import CHOICES_TIME_LESSON, STYLE_BTN
-from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm
+from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -173,7 +173,7 @@ class StaffUpdateView(UpdateView):
     def get_context_data(self, **kwargs):
         """ Выводим в одном окне две формы моделей StaffPerson и User """
         context_data = super().get_context_data(**kwargs)
-        UserFormset = inlineformset_factory(User, StaffPerson, StaffForm, extra=1)
+        UserFormset = inlineformset_factory(User, StaffPerson, StaffForm, extra=1, can_delete=False)
         if self.request.method == "POST":
             context_data['formset'] = UserFormset(self.request.POST, instance=self.object)
         else:
@@ -256,6 +256,49 @@ class StudentListView(ListView):
         else:
             context = get_content_else(context, month, year)
         return context
+
+
+class StudListView(ListView):
+    """ Контроллер вывода всех учащихся. """
+    model = Student
+    template_name = 'mailing/stud_list.html'
+
+
+class StudDetailView(DetailView):
+    """ Контроллер деталей ученика """
+    model = Student
+    template_name = 'mailing/stud_detail.html'
+
+
+class StudUpdateView(UpdateView):
+    """ Контроллер обновления данных учащегося """
+    model = User
+    template_name = 'mailing/stud_form.html'
+    form_class = UserProfileForm
+    success_url = reverse_lazy('mailing:stud_list', )
+
+    def get_context_data(self, **kwargs):
+        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        context_data = super().get_context_data(**kwargs)
+        UserFormset = inlineformset_factory(User, Student, StudForm, extra=1, can_delete=False)
+        if self.request.method == "POST":
+            context_data['formset'] = UserFormset(self.request.POST, instance=self.object)
+        else:
+            context_data['formset'] = UserFormset(instance=self.object)
+        return context_data
+
+    def form_valid(self, form):
+        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        context_data = self.get_context_data()
+        formset = context_data['formset']
+        if form.is_valid() and formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return super().form_valid(form)
+        else:
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
 
 
 #######################################################

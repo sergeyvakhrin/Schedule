@@ -77,6 +77,11 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         model = User
         fields = ('avatar', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'email_confirm', 'phone_confirm', 'tg_confirm', 'cash_balance')
 
+    date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Дата')
+
     def __init__(self, *args, **kwargs):
         """ Что бы скрыть в форме "Пароль не задан" """
         super().__init__(*args, **kwargs)

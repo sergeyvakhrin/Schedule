@@ -31,9 +31,9 @@
                         {% if perms.mailing.change_mailing %}
                             <a class="btn btn-primary" href="{% url 'mailing:staff_update' object.pk %}" role="button">Изменить</a>
                         {% endif %}
-                        {% if perms.mailing.delete_mailing %}
-                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
-                        {% endif %}
+<!--                        {% if perms.mailing.delete_mailing %}-->
+<!--                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>-->
+<!--                        {% endif %}-->
                     </div>
 
 
