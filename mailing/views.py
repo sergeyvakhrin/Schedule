@@ -8,20 +8,24 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.forms import inlineformset_factory
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
+from django.template.response import TemplateResponse
 from django.urls import reverse_lazy, reverse
 from django.utils.dateparse import parse_time
+from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
 from blog.models import Blog
 from config import settings
 from config.settings import CHOICES_TIME_LESSON, STYLE_BTN
-from mailing.forms import LessonFormCreate, LessonFormUpdate
+from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data
+from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
+    get_student_group_list, get_staff_person
+from users.forms import UserProfileForm
 from users.models import User
 
 
@@ -141,10 +145,52 @@ class StaffPersonListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, object_content)
         else:
             context = get_content_else(context, month, year)
         return context
+
+
+class StaffListView(ListView):
+    """ Контроллер отображения всех работников. """
+    model = StaffPerson
+    template_name = 'mailing/staff_list.html'
+
+
+class StaffDetailView(DetailView):
+    """ Контроллер деталей работников """
+    model = StaffPerson
+    template_name = 'mailing/staff_detail.html'
+
+
+class StaffUpdateView(UpdateView):
+    """ Контроллер обновления работника """
+    model = User
+    template_name = 'mailing/staff_form.html'
+    form_class = UserProfileForm
+    success_url = reverse_lazy('mailing:staff_list', )
+
+    def get_context_data(self, **kwargs):
+        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        context_data = super().get_context_data(**kwargs)
+        UserFormset = inlineformset_factory(User, StaffPerson, StaffForm, extra=1)
+        if self.request.method == "POST":
+            context_data['formset'] = UserFormset(self.request.POST, instance=self.object)
+        else:
+            context_data['formset'] = UserFormset(instance=self.object)
+        return context_data
+
+    def form_valid(self, form):
+        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        context_data = self.get_context_data()
+        formset = context_data['formset']
+        if form.is_valid() and formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return super().form_valid(form)
+        else:
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
 
 
@@ -271,7 +317,9 @@ class DateScheduleListView(ListView):
                         if lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot).exists():
                             lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
                             color = lesson.audience.color if lesson.audience else 'dark'
-                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}<br>{lesson.student}</a>'
+                            student_group_list = get_student_group_list(lesson)
+                            staff_person = get_staff_person(lesson)
+                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{staff_person}<br>{student_group_list}</a>'
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:

@@ -6,8 +6,9 @@ from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 
 from config.settings import CHOICES_TIME_LESSON
-from mailing.models import Lesson, Audience
+from mailing.models import Lesson, Audience, StaffPerson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create
+from users.models import User
 
 
 class StyleMixin:
@@ -34,6 +35,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
         # user = self.request.user
         date_time_slot = list(self.request.GET.keys())[0]
         self.date_slot, self.time_slot = get_date_time_for_form_create(date_time_slot)
+
 
         # Добавляем отображение календаря при указании даты
         self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
@@ -148,8 +150,12 @@ class AdminLessonForm(ModelForm):
         return cleaned_data
 
 
+class StaffForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных работника. """
 
-
+    class Meta:
+        model = StaffPerson
+        fields = '__all__'
 
 
 

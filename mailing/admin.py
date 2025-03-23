@@ -8,29 +8,45 @@ from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audi
 class StaffPersonAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
 
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
+
 
 @admin.register(Discipline)
 class DisciplineAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'description', 'price', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
 
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
+
 
 @admin.register(GroupStudents)
 class GroupStudentsAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
 @admin.register(Audience)
 class AudienceAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'is_active')
 
-    def delete_queryset(self, request, queryset):
-        """ Делаем не активным при попытке удаления """
-        queryset.update(is_active=False)
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
 @admin.register(Lesson)
@@ -40,9 +56,9 @@ class LessonAdmin(admin.ModelAdmin):
     ordering = ('-date_lesson', '-time_lesson')
     filter_horizontal = ['student', 'groupstudents']
 
-    def delete_queryset(self, request, queryset):
-        """ Делаем не активным при попытке удаления """
-        queryset.update(is_active=False)
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
 

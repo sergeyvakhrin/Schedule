@@ -1,3 +1,4 @@
+import pytz
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -6,22 +7,27 @@ NULLABLE = {"null": True, "blank": True}
 
 class User(AbstractUser):
     """ Класс для модели пользователей """
+    CHOICES_USER = {
+        "student": "Ученик",
+        "staff": "Работник",
+        "moderator": "Директор",
+    }
+
     username = None
 
-    email = models.EmailField(unique=True, verbose_name="Почта", help_text="Для подтверждения почтового ящика Вам будет отправлено письмо со ссылкой для подтверждения.")
+    email = models.EmailField(unique=True, verbose_name="Почта")
+    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
+    tg_name = models.CharField(max_length=20, verbose_name='Имя в Телеграм @', **NULLABLE)
+    avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
+    date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
+    country = models.CharField(max_length=50, verbose_name="Страна", choices=pytz.country_names.items(), **NULLABLE)
+    status = models.CharField(max_length=20, verbose_name='Статус', choices=CHOICES_USER, default=CHOICES_USER.get('student'))
     email_confirm = models.BooleanField(default=False, verbose_name='Проверка почты')
     phone_confirm = models.BooleanField(default=False, verbose_name='Проверка телефона')
     tg_confirm = models.BooleanField(default=False, verbose_name='Проверка телеграм')
-
-    avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
-    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
-    tg_name = models.CharField(max_length=20, verbose_name='Имя в Телеграм @', **NULLABLE)
-    date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
-    country = models.CharField(max_length=50, verbose_name="Страна", help_text="Введите страну", **NULLABLE)
-    # TODO: добавить статусы (студент, учитель) и автоматическое создание Студента или Работника
-    token = models.CharField(max_length=100, verbose_name="Токен", **NULLABLE)
-
+    cash_balance = models.FloatField(verbose_name='Денег на балансе', default=0)
     is_active = models.BooleanField(default=True, verbose_name="Активация", help_text="Активируйте пользователя")
+    token = models.CharField(max_length=100, verbose_name="Токен", **NULLABLE)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

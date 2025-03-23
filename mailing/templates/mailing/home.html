@@ -23,21 +23,21 @@
         {% include 'mailing/includes/schedule.html' %}
 
 
-        <div class="pricing-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
-            {% if request.path == "/" %}
-                <h1 class="display-4">Расписание</h1>
-                <p class="lead">Сервис онлайн расписаний - это отличный вариант планирования ваших дел</p>
-                <p class="lead">Количество расписаний всего: {{ mailings_list.count }}, Kоличество пользователей: {{ mailings_is_published.count }}, Загруженность расписания: {{ clients_list.count }} </p>
-            {% endif %}
-            {% if user.is_authenticated %}
-        <!--       if perms.mailing.add_message -->
-                    <a class="btn btn-primary" href="#" role="button">Создать Событие</a>
-                    <a class="btn btn-primary" href="#" role="button">Создать Рассылку</a>
-                    <a class="btn btn-primary" href="#" role="button">Добавить Клиента</a>
-                    <a class="btn btn-primary" href="{% url 'blog:blog_create' %}" role="button">Добавить Статью</a>
-        <!--       endif -->
-            {% endif %}
-        </div>
+<!--        <div class="pricing-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">-->
+<!--            {% if request.path == "/" %}-->
+<!--                <h1 class="display-4">Расписание</h1>-->
+<!--                <p class="lead">Сервис онлайн расписаний - это отличный вариант планирования ваших дел</p>-->
+<!--                <p class="lead">Количество расписаний всего: {{ mailings_list.count }}, Kоличество пользователей: {{ mailings_is_published.count }}, Загруженность расписания: {{ clients_list.count }} </p>-->
+<!--            {% endif %}-->
+<!--            {% if user.is_authenticated %}-->
+<!--        &lt;!&ndash;       if perms.mailing.add_message &ndash;&gt;-->
+<!--                    <a class="btn btn-primary" href="#" role="button">Создать Событие</a>-->
+<!--                    <a class="btn btn-primary" href="#" role="button">Создать Рассылку</a>-->
+<!--                    <a class="btn btn-primary" href="#" role="button">Добавить Клиента</a>-->
+<!--                    <a class="btn btn-primary" href="{% url 'blog:blog_create' %}" role="button">Добавить Статью</a>-->
+<!--        &lt;!&ndash;       endif &ndash;&gt;-->
+<!--            {% endif %}-->
+<!--        </div>-->
 
     {% endif %}
 

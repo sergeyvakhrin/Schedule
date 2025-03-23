@@ -71,6 +71,7 @@ def get_head_get_context_data(self, context, object_content):
 
 def get_content_if(context, month, year, queryset_db, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
+    # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
     count_audience = Audience.objects.all().count() if Audience.objects.all().exists() else 0
     c = Calendar()
     for time_slots in CHOICES_TIME_LESSON:
@@ -136,6 +137,24 @@ def get_date_time_for_form_create(date_time_slot):
     time_slot = date_time_slot.time()
     return date_slot, time_slot
 
+
+def get_student_group_list(lesson):
+    """ Получает Урок. Отдает Первого учащегося для дневного расписания. Больше не лезет. """
+    student_list = lesson.student.all()
+    group_list = lesson.groupstudents.all()
+    student_list = [student.name.last_name for student in student_list]
+    group_list = [group.name for group in group_list]
+    study_list = student_list + group_list
+    if study_list:
+        return str(study_list[0])[:8]
+    return 'Нету'
+
+
+def get_staff_person(lesson):
+    """ Получает Урок. Отдает преподавателя для дневного расписания. """
+    if lesson.staffPerson:
+       return str(lesson.staffPerson)[:8]
+    return 'Нету'
 
 
 

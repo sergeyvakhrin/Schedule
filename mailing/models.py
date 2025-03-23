@@ -18,7 +18,7 @@ class StaffPerson(models.Model):
     is_active = models.BooleanField(default=True, verbose_name="Работает")
 
     def __str__(self):
-        return f'{self.name}'
+        return f'{self.name.last_name}'
 
     class Meta:
         verbose_name = "Работник"
@@ -50,7 +50,7 @@ class Student(models.Model):
 
     def __str__(self):
         """ Строковое представление данных """
-        return f"{self.name}"
+        return f"{self.name.last_name}"
 
     class Meta:
         verbose_name = "Студент"
@@ -105,7 +105,7 @@ class Lesson(models.Model):
     period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
     discipline = models.ForeignKey('Discipline', verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    staffPerson = models.ForeignKey('StaffPerson', verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
+    staffPerson = models.ForeignKey(StaffPerson, verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
     audience = models.ForeignKey('Audience', verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
     student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
     groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
@@ -125,7 +125,7 @@ class DateSchedule(models.Model):
     """ Класс для модели Даты для расписания """
     date_schedule = models.DateField(verbose_name="Дата", default=None)
     time_schedule = models.TimeField(verbose_name='Время', default=None)
-    lesson_list = models.ManyToManyField(Lesson, verbose_name="Урок", **NULLABLE, related_name='lesson')
+    # lesson_list = models.ManyToManyField(Lesson, verbose_name="Урок", **NULLABLE, related_name='lesson')
     is_active = models.BooleanField(default=True, verbose_name="Доступен")
 
     def __str__(self):

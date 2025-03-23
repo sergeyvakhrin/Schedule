@@ -18,7 +18,7 @@
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
                 <p class="card-text">Учащийся:<br>
                                             {% for student in object.student.all %}
-                                             <a href="{% url 'users:user_detail' student.pk %}">{{ student.name }}</a><br>
+                                             <a href="{% url 'users:user_detail' student.pk %}">{{ student }}</a><br>
                                             {% endfor %}
                 </p>
                 <p class="card-text">Группа:<br>
