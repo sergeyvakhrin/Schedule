@@ -4,7 +4,8 @@ from django.views.decorators.cache import cache_page
 from mailing.apps import MailingConfig
 from mailing.views import home, LessonListView, StaffPersonListView, DisciplinesListView, AudienceListView, \
     StudentListView, GroupStudentsListView, DateScheduleListView, LessonCreateView, LessonDetailView, LessonUpdateView, \
-    LessonDeleteView, StaffListView, StaffDetailView, StaffUpdateView, StudListView, StudDetailView, StudUpdateView
+    LessonDeleteView, StaffListView, StaffDetailView, StaffUpdateView, StudListView, StudDetailView, StudUpdateView, \
+    GroupListView, GroupDetailView, GroupUpdateView
 
 app_name = MailingConfig.name
 
@@ -38,9 +39,10 @@ urlpatterns = [
     path('student/detail/<int:pk>/', StudDetailView.as_view(), name='stud_detail'),
     path('student/update/<int:pk>/', StudUpdateView.as_view(), name='stud_update'),
 
+    path('group/', GroupListView.as_view(), name='group_list'),
+    path('group/detail/<int:pk>/', GroupDetailView.as_view(), name='group_detail'),
+    path('group/update/<int:pk>/', GroupUpdateView.as_view(), name='group_update'),
     path('groupstudents/<int:pk>/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
-
-
 
 
     path('dateschedule/', DateScheduleListView.as_view(), name='date_schedule'),

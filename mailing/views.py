@@ -305,6 +305,7 @@ class StudUpdateView(UpdateView):
 
 
 class GroupStudentsListView(ListView):
+    """ Контроллер вывода расписания по группам. """
     model = GroupStudents
 
     def get_context_data(self, *, object_list=None, **kwargs):
@@ -320,6 +321,51 @@ class GroupStudentsListView(ListView):
         else:
             context = get_content_else(context, month, year)
         return context
+
+
+class GroupListView(ListView):
+    """ Контроллер для вывода списка групп. """
+    model = GroupStudents
+    template_name = 'mailing/group_list.html'
+
+
+class GroupDetailView(DetailView):
+    """ Контроллер деталей группы. """
+    model = GroupStudents
+    template_name = 'mailing/group_detail.html' # TODO: заклинило!!! не видит упорото эту строчку
+
+
+
+class GroupUpdateView(UpdateView):
+    """ Контроллер обновления данных группы. """
+    model = User
+    template_name = 'mailing/group_form.html'
+    form_class = UserProfileForm
+    success_url = reverse_lazy('mailing:group_list', )
+
+    def get_context_data(self, **kwargs):
+        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        context_data = super().get_context_data(**kwargs)
+        UserFormset = inlineformset_factory(User, GroupStudents, StudForm, extra=1, can_delete=False)
+        if self.request.method == "POST":
+            context_data['formset'] = UserFormset(self.request.POST, instance=self.object)
+        else:
+            context_data['formset'] = UserFormset(instance=self.object)
+        return context_data
+
+    def form_valid(self, form):
+        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        context_data = self.get_context_data()
+        formset = context_data['formset']
+        if form.is_valid() and formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return super().form_valid(form)
+        else:
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+
 
 #######################################################
 

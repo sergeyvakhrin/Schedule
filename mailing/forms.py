@@ -174,6 +174,18 @@ class StudForm(StyleMixin, ModelForm):
         super(StudForm, self).__init__(*args, **kwargs)
 
 
+class GroupForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных учащегося. """
+
+    class Meta:
+        model = Student
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(GroupForm, self).__init__(*args, **kwargs)
+
+
 
 
 

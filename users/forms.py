@@ -51,11 +51,12 @@ class UserCreateForm(StyleMixin, UserCreationForm):
         """ Получаем доступ к request """
         super(UserCreateForm, self).__init__(*args, **kwargs)
 
-        self.fields['date_of_birth'] = forms.DateField(widget=forms.DateInput(attrs={
-            'class': 'form-control',
+        self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
+            'class': 'datepicker form-control',
             'type': 'date',
         }),
-           label='Дата рождения',
+            initial=self.fields['date_of_birth'],
+            label='Дата рождения',
         )
 
 # class UserForm(StyleMixin, ModelForm):
