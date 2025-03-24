@@ -1,9 +1,12 @@
 {% extends 'mailing/home.html' %}
 {% block content %}
+
+<div class="album py-5 bg-body-tertiary">
 <div class="container">
+    <div class="col-12">
     <form class="row" method="post" enctype="multipart/form-data">
         <div class="row">
-            <div class="col-6">
+            <div class="col-12">
                 <div class="card card-body">
                     {% if object %}
                     <p class="card-text">Редактирование аудитории</p>
@@ -32,4 +35,6 @@
         </div>
     </form>
 </div>
+    </div>
+    </div>
 {% endblock %}

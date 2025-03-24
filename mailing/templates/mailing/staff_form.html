@@ -3,12 +3,29 @@
 {% block content %}
 
 
-
+<div class="album py-5 bg-body-tertiary">
 <div class="container">
+    <div class="col-12">
     <form class="row" method="post" enctype="multipart/form-data">
         <div class="row">
 
-            <div class="col-6">
+            {% if object %}
+            <div class="col-12">
+                <div class="card">
+                    <p class="card-text"></p>
+                    <div class="card_body">
+                        {{ formset.management_form }}
+                        {% for form in formset.forms %}
+
+                                {{ form.as_p }}
+
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="col-12">
                 <div class="card">
                     {% if object %}
                     <p class="card-text">Профиль {{ object.instance.name.last_name }} {{ object.instance.name.first_name }}</p>
@@ -29,25 +46,11 @@
                 </div>
             </div>
 
-            {% if object %}
-            <div class="col-6">
-                <div class="card">
-                    <p class="card-text"></p>
-                    <div class="card_body">
-                        {{ formset.management_form }}
-                        {% for form in formset.forms %}
 
-                                {{ form.as_p }}
-
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-            {% endif %}
         </div>
     </form>
 </div>
-
+</div>
 
 
 

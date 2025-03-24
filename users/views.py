@@ -59,7 +59,7 @@ class RegisterView(CreateView):
             return HttpResponse(f"Такая почта не существует!\n{server_response}")
 
 
-class UserCreateListView(CreateView):
+class UserCreateView(CreateView):
     """ Контроллер создания пользователя вручную. """
     model = User
     form_class = UserCreateForm

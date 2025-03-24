@@ -7,7 +7,7 @@ from django.views.decorators.cache import cache_page
 
 from users.apps import UsersConfig
 from users.views import logout_view, RegisterView, ProfileView, email_verification, recovery_password, UserListView, \
-    UserDetailView, UserUpdateView, UserDeleteView, UserCreateListView
+    UserDetailView, UserUpdateView, UserDeleteView, UserCreateView
 
 app_name = UsersConfig.name
 
@@ -20,7 +20,7 @@ urlpatterns = [
     path('recovery/', recovery_password, name='recovery'),
 
     path('users/', UserListView.as_view(), name='user_list'),
-    path('users/create/', UserCreateListView.as_view(), name='user_create'),
+    path('users/create/', UserCreateView.as_view(), name='user_create'),
     path('users/<int:pk>/', UserDetailView.as_view(), name='user_detail'),
     path('users/<int:pk>/update/', UserUpdateView.as_view(), name='user_update'),
     path('users/<int:pk>/delete/', UserDeleteView.as_view(), name='user_delete'),
