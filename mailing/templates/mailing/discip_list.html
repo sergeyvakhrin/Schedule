@@ -1,0 +1,32 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+        <div class="form-control text-center"> Дисциплины школы </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+
+            {% for object in object_list %}
+
+            <a class="btn" href="{% url 'mailing:discip_detail' object.pk %}">
+            <div class="col">
+                <div class="card shadow-sm">
+
+                    <img src="{{ object.name.avatar | media_filter }}">
+
+                    <div class="card-body">
+                        <p class="card-text">Наименование: {{ object.name }}</p>
+                        <p class="card-text">Описание: {{ object.description }}</p>
+                        <p class="card-text">Стоимость: {{ object.price }}</p>
+                        <p class="card-text">Доступен:{{ object.is_active }}</p>
+                    </div>
+                </div>
+            </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

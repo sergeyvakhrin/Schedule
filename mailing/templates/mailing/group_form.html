@@ -28,22 +28,6 @@
                     </button>
                 </div>
             </div>
-
-            {% if object %}
-            <div class="col-6">
-                <div class="card">
-                    <p class="card-text"></p>
-                    <div class="card_body">
-                        {{ formset.management_form }}
-                        {% for form in formset.forms %}
-
-                                {{ form.as_p }}
-
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-            {% endif %}
         </div>
     </form>
 </div>

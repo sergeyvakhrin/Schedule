@@ -19,7 +19,7 @@ from redis.commands.search.reducers import count
 from blog.models import Blog
 from config import settings
 from config.settings import CHOICES_TIME_LESSON, STYLE_BTN
-from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm
+from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -64,8 +64,24 @@ def home(request):
     #     clients = Client.objects.values('email').distinct()
 
     blogs = Blog.objects.filter(is_published=True)
+
+    # staffpersons = StaffPerson.objects.filter(is_active=True).order_by() if StaffPerson.objects.filter(
+    #     is_active=True).exists() else None
+    # audiences = Audience.objects.filter(is_active=True) if Audience.objects.filter(is_active=True).exists() else None
+    # students = Student.objects.filter(is_active=True).order_by() if Student.objects.filter(
+    #     is_active=True).exists() else None
+    # groupstudents = GroupStudents.objects.filter(is_active=True).order_by() if GroupStudents.objects.filter(
+    #     is_active=True).exists() else None
+    # disciplines = Discipline.objects.filter(is_active=True).order_by() if Discipline.objects.filter(
+    #     is_active=True).exists() else None
+
     context = {
         'blog_list': blogs.order_by('?')[:3],
+        # 'staffpersons': staffpersons,
+        # 'audiences': audiences,
+        # 'students': students,
+        # 'groupstudents': groupstudents,
+        # 'disciplines': disciplines,
         }
     return render(request, 'mailing/home.html', context)
 
@@ -200,6 +216,7 @@ class StaffUpdateView(UpdateView):
 
 class DisciplinesListView(ListView):
     model = Discipline
+    template_name = 'mailing/discipline_list.html'
 
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для передачи в шаблон """
@@ -214,6 +231,28 @@ class DisciplinesListView(ListView):
         else:
             context = get_content_else(context, month, year)
         return context
+
+
+class DiscipListView(ListView):
+    """ Контроллер вывода всех дисциплин. """
+    model = Discipline
+    template_name = 'mailing/discip_list.html'
+
+
+class DiscipDetailView(DetailView):
+    """ Контроллер деталей дисциплин """
+    model = Discipline
+    template_name = 'mailing/discip_detail.html'
+
+    # TODO: Добавить в вывод формы список преподавателей дисциплины
+
+
+class DiscipUpdateView(UpdateView):
+    """ Контроллер обновления данных дисциплин """
+    model = Discipline
+    template_name = 'mailing/discip_form.html'
+    form_class = DiscipForm
+    success_url = reverse_lazy('mailing:discip_list', )
 
 
 #######################################################
@@ -307,6 +346,7 @@ class StudUpdateView(UpdateView):
 class GroupStudentsListView(ListView):
     """ Контроллер вывода расписания по группам. """
     model = GroupStudents
+    template_name = 'mailing/groupstudents_list.html'
 
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для передачи в шаблон """
@@ -332,38 +372,31 @@ class GroupListView(ListView):
 class GroupDetailView(DetailView):
     """ Контроллер деталей группы. """
     model = GroupStudents
-    template_name = 'mailing/group_detail.html' # TODO: заклинило!!! не видит упорото эту строчку
+    template_name = 'mailing/group_detail.html'
 
+    # TODO: Шаблон теряется переменную из contex_processor "groupstudents"
+
+    # TODO: Добавить отображение списка состава группы
+
+    # def get_context_data(self, *, object_list=None, **kwargs):
+    #     """ Формируем данные для передачи в шаблон """
+    #     context = super().get_context_data(**kwargs)
+    #
+    #     context['groupstudents'] = GroupStudents.objects.filter(is_active=True).order_by() if GroupStudents.objects.filter(is_active=True).exists() else None
+    #     return context
 
 
 class GroupUpdateView(UpdateView):
     """ Контроллер обновления данных группы. """
-    model = User
+    model = GroupStudents
     template_name = 'mailing/group_form.html'
-    form_class = UserProfileForm
+    form_class = GroupForm
     success_url = reverse_lazy('mailing:group_list', )
 
-    def get_context_data(self, **kwargs):
-        """ Выводим в одном окне две формы моделей StaffPerson и User """
-        context_data = super().get_context_data(**kwargs)
-        UserFormset = inlineformset_factory(User, GroupStudents, StudForm, extra=1, can_delete=False)
-        if self.request.method == "POST":
-            context_data['formset'] = UserFormset(self.request.POST, instance=self.object)
-        else:
-            context_data['formset'] = UserFormset(instance=self.object)
-        return context_data
+    # TODO: Шаблон теряется переменную из contex_processor "groupstudents"
 
-    def form_valid(self, form):
-        """ Выводим в одном окне две формы моделей StaffPerson и User """
-        context_data = self.get_context_data()
-        formset = context_data['formset']
-        if form.is_valid() and formset.is_valid():
-            self.object = form.save()
-            formset.instance = self.object
-            formset.save()
-            return super().form_valid(form)
-        else:
-            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+    # TODO: Добавить отображение списка состава группы только учащихся
+
 
 
 

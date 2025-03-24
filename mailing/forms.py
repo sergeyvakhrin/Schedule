@@ -6,7 +6,7 @@ from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 
 from config.settings import CHOICES_TIME_LESSON
-from mailing.models import Lesson, Audience, StaffPerson, Student
+from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create
 from users.models import User
 
@@ -178,7 +178,7 @@ class GroupForm(StyleMixin, ModelForm):
     """ Форма для изменения данных учащегося. """
 
     class Meta:
-        model = Student
+        model = GroupStudents
         fields = '__all__'
 
     def __init__(self, *args, **kwargs):
@@ -186,7 +186,16 @@ class GroupForm(StyleMixin, ModelForm):
         super(GroupForm, self).__init__(*args, **kwargs)
 
 
+class DiscipForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных дисциплины. """
 
+    class Meta:
+        model = Discipline
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(DiscipForm, self).__init__(*args, **kwargs)
 
 
 
