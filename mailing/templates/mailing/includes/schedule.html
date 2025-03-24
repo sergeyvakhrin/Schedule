@@ -65,7 +65,7 @@
                                     Группы
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink5">
-                                    {% for item in groupstudents %}
+                                    {% for item in groupstudent %}
                                         <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' item.pk %}">{{ item.name }}</a></li>
                                     {% endfor %}
                                 </ul>

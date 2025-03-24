@@ -5,7 +5,7 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        <div class="form-control text-center"> Дисциплины школы </div>
+        <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'mailing:discip_create' %}"> Дисциплины школы </a>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
             {% for object in object_list %}
@@ -14,11 +14,11 @@
             <div class="col">
                 <div class="card shadow-sm">
 
-                    <img src="{{ object.name.avatar | media_filter }}">
+                    <img src="{{ object.avatar | media_filter }}">
 
                     <div class="card-body">
                         <p class="card-text">Наименование: {{ object.name }}</p>
-                        <p class="card-text">Описание: {{ object.description }}</p>
+                        <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
                         <p class="card-text">Стоимость: {{ object.price }}</p>
                         <p class="card-text">Доступен:{{ object.is_active }}</p>
                     </div>

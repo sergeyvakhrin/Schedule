@@ -5,7 +5,7 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        <div class="form-control text-center"> Работники школы </div>
+        <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'users:user_create' %}"> Работники школы </a>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
             {% for object in object_list %}

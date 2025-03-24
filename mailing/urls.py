@@ -5,7 +5,8 @@ from mailing.apps import MailingConfig
 from mailing.views import home, LessonListView, StaffPersonListView, DisciplinesListView, AudienceListView, \
     StudentListView, GroupStudentsListView, DateScheduleListView, LessonCreateView, LessonDetailView, LessonUpdateView, \
     LessonDeleteView, StaffListView, StaffDetailView, StaffUpdateView, StudListView, StudDetailView, StudUpdateView, \
-    GroupListView, GroupDetailView, GroupUpdateView, DiscipListView, DiscipDetailView, DiscipUpdateView
+    GroupListView, GroupDetailView, GroupUpdateView, DiscipListView, DiscipDetailView, DiscipUpdateView, AudienListView, \
+    AudienDetailView, AudienUpdateView, DiscipCreateView, AudienCreateView, GroupCreateView
 
 app_name = MailingConfig.name
 
@@ -29,13 +30,17 @@ urlpatterns = [
     path('teacher/detail/<int:pk>/', StaffDetailView.as_view(), name='staff_detail'),
     path('teacher/update/<int:pk>/', StaffUpdateView.as_view(), name='staff_update'),
 
-
     path('disciplines/<int:pk>/', DisciplinesListView.as_view(), name='disciplines_schedule'),
     path('discip/', DiscipListView.as_view(), name='discip_list'),
     path('discip/detail/<int:pk>/', DiscipDetailView.as_view(), name='discip_detail'),
     path('discip/update/<int:pk>/', DiscipUpdateView.as_view(), name='discip_update'),
+    path('discip/create/', DiscipCreateView.as_view(), name='discip_create'),
 
     path('audience/<int:pk>/', AudienceListView.as_view(), name='audience_schedule'),
+    path('audien/', AudienListView.as_view(), name='audien_list'),
+    path('audien/detail/<int:pk>/', AudienDetailView.as_view(), name='audien_detail'),
+    path('audien/update/<int:pk>/', AudienUpdateView.as_view(), name='audien_update'),
+    path('audien/create/', AudienCreateView.as_view(), name='audien_create'),
 
     path('student/', StudListView.as_view(), name='stud_list'),
     path('student/<int:pk>/', StudentListView.as_view(), name='student_schedule'),
@@ -45,6 +50,7 @@ urlpatterns = [
     path('group/', GroupListView.as_view(), name='group_list'),
     path('group/detail/<int:pk>/', GroupDetailView.as_view(), name='group_detail'),
     path('group/update/<int:pk>/', GroupUpdateView.as_view(), name='group_update'),
+    path('group/create/', GroupCreateView.as_view(), name='group_create'),
     path('groupstudents/<int:pk>/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
 
 

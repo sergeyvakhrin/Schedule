@@ -174,18 +174,6 @@ class StudForm(StyleMixin, ModelForm):
         super(StudForm, self).__init__(*args, **kwargs)
 
 
-class GroupForm(StyleMixin, ModelForm):
-    """ Форма для изменения данных учащегося. """
-
-    class Meta:
-        model = GroupStudents
-        fields = '__all__'
-
-    def __init__(self, *args, **kwargs):
-        """ Получаем доступ к request """
-        super(GroupForm, self).__init__(*args, **kwargs)
-
-
 class DiscipForm(StyleMixin, ModelForm):
     """ Форма для изменения данных дисциплины. """
 
@@ -193,10 +181,22 @@ class DiscipForm(StyleMixin, ModelForm):
         model = Discipline
         fields = '__all__'
 
-    def __init__(self, *args, **kwargs):
-        """ Получаем доступ к request """
-        super(DiscipForm, self).__init__(*args, **kwargs)
 
+class AudienForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных дисциплины. """
+
+    class Meta:
+        model = Audience
+        fields = '__all__'
+        exclude = ('discipline',)
+
+
+class GroupForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных дисциплины. """
+
+    class Meta:
+        model = GroupStudents
+        fields = '__all__'
 
 
 

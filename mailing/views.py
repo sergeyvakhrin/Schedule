@@ -19,7 +19,7 @@ from redis.commands.search.reducers import count
 from blog.models import Blog
 from config import settings
 from config.settings import CHOICES_TIME_LESSON, STYLE_BTN
-from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm
+from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -255,6 +255,14 @@ class DiscipUpdateView(UpdateView):
     success_url = reverse_lazy('mailing:discip_list', )
 
 
+class DiscipCreateView(CreateView):
+    """ Создание дисциплины """
+    model = Discipline
+    form_class = DiscipForm
+    template_name = 'mailing/discip_form.html'
+    success_url = reverse_lazy('mailing:discip_list',)
+
+
 #######################################################
 
 
@@ -274,6 +282,36 @@ class AudienceListView(ListView):
         else:
             context = get_content_else(context, month, year)
         return context
+
+
+class AudienListView(ListView):
+    """ Контроллер вывода всех аудиторий. """
+    model = Audience
+    template_name = 'mailing/audien_list.html'
+
+
+class AudienDetailView(DetailView):
+    """ Контроллер деталей аудиторий """
+    model = Audience
+    template_name = 'mailing/audien_detail.html'
+
+    # TODO: Добавить в вывод формы список преподавателей дисциплины
+
+
+class AudienUpdateView(UpdateView):
+    """ Контроллер обновления данных аудиторий """
+    model = Audience
+    template_name = 'mailing/audien_form.html'
+    form_class = AudienForm
+    success_url = reverse_lazy('mailing:audien_list', )
+
+
+class AudienCreateView(CreateView):
+    """ Создание аудитории """
+    model = Audience
+    form_class = AudienForm
+    template_name = 'mailing/audien_form.html'
+    success_url = reverse_lazy('mailing:audien_list',)
 
 
 #######################################################
@@ -364,38 +402,35 @@ class GroupStudentsListView(ListView):
 
 
 class GroupListView(ListView):
-    """ Контроллер для вывода списка групп. """
+    """ Контроллер вывода всех групп. """
     model = GroupStudents
     template_name = 'mailing/group_list.html'
 
 
 class GroupDetailView(DetailView):
-    """ Контроллер деталей группы. """
+    """ Контроллер деталей групп. """
     model = GroupStudents
     template_name = 'mailing/group_detail.html'
 
-    # TODO: Шаблон теряется переменную из contex_processor "groupstudents"
-
     # TODO: Добавить отображение списка состава группы
-
-    # def get_context_data(self, *, object_list=None, **kwargs):
-    #     """ Формируем данные для передачи в шаблон """
-    #     context = super().get_context_data(**kwargs)
-    #
-    #     context['groupstudents'] = GroupStudents.objects.filter(is_active=True).order_by() if GroupStudents.objects.filter(is_active=True).exists() else None
-    #     return context
 
 
 class GroupUpdateView(UpdateView):
-    """ Контроллер обновления данных группы. """
+    """ Контроллер обновления данных групп. """
     model = GroupStudents
     template_name = 'mailing/group_form.html'
     form_class = GroupForm
     success_url = reverse_lazy('mailing:group_list', )
 
-    # TODO: Шаблон теряется переменную из contex_processor "groupstudents"
+    # TODO: Добавить отображение списка состава группы
 
-    # TODO: Добавить отображение списка состава группы только учащихся
+
+class GroupCreateView(CreateView):
+    """ Создание группы """
+    model = GroupStudents
+    form_class = GroupForm
+    template_name = 'mailing/group_form.html'
+    success_url = reverse_lazy('mailing:group_list',)
 
 
 
