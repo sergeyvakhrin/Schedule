@@ -78,7 +78,7 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
         time_slot = time_slots[1]
         if time_slot == '------':
             continue
-        temp_list = [time_slot]
+        temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
                 lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
@@ -93,7 +93,6 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot)
                     if count_audience > lesson_list_slot.count():
                         lessons_list_name.append(
-                            # f'<button {STYLE_BTN} type="submit" class="btn btn-outline-info btn-sm" href="/lesson/create/">Добавить</button>'
                             f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_month}?{time_slot}">Добавить</a>'
                         )
 
@@ -119,7 +118,7 @@ def get_content_else(context, month, year):
         time_slot = time_slot[1]
         if time_slot == '------':
             continue
-        temp_list = [time_slot]
+        temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             temp_list.append(
                 f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_month}?{time_slot}">Пусто</a>'

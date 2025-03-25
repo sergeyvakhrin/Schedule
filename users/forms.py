@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm, AuthenticationForm
 from django.core.mail import send_mail
 from django.forms import ModelForm
 from django.http import HttpResponse
@@ -11,6 +11,10 @@ from config.settings import EMAIL_HOST_USER
 from mailing.forms import StyleMixin
 from mailing.models import Student
 from users.models import User
+
+
+class MyAuthenticationForm(StyleMixin, AuthenticationForm):
+    """ Добавляем миксин стилей """
 
 
 class UserRegisterForm(StyleMixin, UserCreationForm):
@@ -76,17 +80,18 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'email_confirm', 'phone_confirm', 'tg_confirm', 'cash_balance')
+        fields = ('avatar', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'cash_balance')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
         'type': 'date',
-    }), label='Дата')
+    }), label='Дата рождения')
 
     def __init__(self, *args, **kwargs):
         """ Что бы скрыть в форме "Пароль не задан" """
         super().__init__(*args, **kwargs)
 
+        self.fields['cash_balance'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
         # user = kwargs['instance']
 

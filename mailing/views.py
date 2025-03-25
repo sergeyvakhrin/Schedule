@@ -172,6 +172,10 @@ class StaffListView(ListView):
     model = StaffPerson
     template_name = 'mailing/staff_list.html'
 
+    # def get_queryset(self):
+    #     """ Исключаем супер юзера """
+    #     return User.objects.filter(is_superuser=False, status='Работник')
+
 
 class StaffDetailView(DetailView):
     """ Контроллер деталей работников """

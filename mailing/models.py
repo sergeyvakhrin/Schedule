@@ -86,13 +86,13 @@ class Audience(models.Model):
     """ Класс для модели Аудитории """
     CHOICES_AUDIENCE = {"primary": "Синий", "light": "Белый", "success": "Зеленый", "secondary": "Серый",
                         "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", "dark": "Черный"}
-    avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
-                               **NULLABLE)
     name = models.CharField(max_length=50, verbose_name='Название аудитории', unique=True)
     color = models.CharField(max_length=20, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info')
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     is_active = models.BooleanField(default=True, verbose_name="Доступна")
+    avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+                               **NULLABLE)
 
     def __str__(self):
         """ Строковое представление данных """

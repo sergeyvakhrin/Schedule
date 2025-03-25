@@ -5,6 +5,7 @@ from django.contrib.auth import logout
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.models import Group
+from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.http import HttpResponse
@@ -14,7 +15,7 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, D
 
 from blog.models import Blog
 from config.settings import EMAIL_HOST_USER
-from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm
+from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User
 from users.services import create_users
 
@@ -27,6 +28,8 @@ class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class UserDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     model = User
     permission_required = 'users.view_user'
+
+    # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
 
 class RegisterView(CreateView):
@@ -121,8 +124,15 @@ class ProfileView(LoginRequiredMixin,UpdateView):
     # permission_required = 'users.change_profile'
     success_url = reverse_lazy('users:profile')
 
+    # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
+
     def get_object(self, queryset=None):
         return self.request.user
+
+
+class MyLoginView(LoginView):
+    model = User
+    form_class = MyAuthenticationForm
 
 
 def logout_view(request):
@@ -135,6 +145,8 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     form_class = UserManagerForm
     permission_required = 'users.change_user'
     success_url = reverse_lazy('users:user_list', )
+
+    # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
