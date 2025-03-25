@@ -1,5 +1,6 @@
 {% extends 'mailing/home.html' %}
 {% load my_tags %}
+{% load post_tags %}
 {% block content %}
 
 
@@ -13,10 +14,10 @@
                     {% endif %}
                     <div class="card-body">
                         <p class="card-text">{{ object.title }} </p>
-                        <p class="card-text">{{ object.post }}</p>
+                        <p class="card-text">{{ object.post | markdown }}</p>
                         <p class="card-text">Просмотры: {{ object.views_count }}</p>
                         <p class="card-text">Дата публикации: {{ object.updated_at }}</p>
-                        <p class="card-text">Автор: {{ object.owner }}</p>
+                        <p class="card-text">Автор: {{ object.owner.last_name }} {{ object.owner.first_name }} {{ object.owner.email }}</p>
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="btn-group">
                                 <a class="btn btn-primary" href="{% url 'blog:blog_list' %}" role="button">Вернуться</a>

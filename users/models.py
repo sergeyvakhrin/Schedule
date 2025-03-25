@@ -3,16 +3,16 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 NULLABLE = {"null": True, "blank": True}
-
-
-class User(AbstractUser):
-    """ Класс для модели пользователей """
-    CHOICES_USER = {
+CHOICES_USER = {
+        "None status": "Без статуса",
         "student": "Ученик",
         "staff": "Работник",
         "moderator": "Директор",
+        "admin": "admin"
     }
 
+class User(AbstractUser):
+    """ Класс для модели пользователей """
     username = None
 
     email = models.EmailField(unique=True, verbose_name="Почта")
@@ -34,7 +34,7 @@ class User(AbstractUser):
 
     def __str__(self):
         """ Строковое представление данных """
-        return f'{self.email}'
+        return f'{self.last_name} {self.first_name}'
 
     class Meta:
         verbose_name = 'Пользователь'

@@ -67,7 +67,7 @@ class UserCreateView(CreateView):
     model = User
     form_class = UserCreateForm
     template_name = 'users/register.html'
-    success_url = reverse_lazy('mailing:home')
+    # success_url = reverse_lazy('mailing:stud_list')
 
     def form_valid(self, form):
         user = form.save()
@@ -76,21 +76,30 @@ class UserCreateView(CreateView):
         # Присваиваем пользователю группу Пользователи
         # user.groups.add(Group.objects.get(name='usersmailing'))
         user.email = user.email.lower()
-        user.save()
-        create_users(user)
+        user.save() # TODO: ПЕРЕНЕСТИ в TRY
+        create_users(user) # TODO: ПЕРЕНЕСТИ в TRY
         # host = self.request.get_host() # TODO: включить на рабочем сервере
         host = 'localhost.parlamentsv.netcraze.link'
         url = f'http://{host}/users/email-confirm/{token}/'
-        try:
-            server_response = send_mail(
-                subject="Подтверждение почты",
-                message=f"Перейти по ссылке для подтвеждения почты: {url}",
-                from_email=EMAIL_HOST_USER,
-                recipient_list=[user.email]
-            )
-            return super().form_valid(form)
-        except smtplib.SMTPException as server_response:
-            return HttpResponse(f"Такая почта не существует!\n{server_response}")
+        # try:                                          # TODO: включить на рабочем сервере
+        #     server_response = send_mail(
+        #         subject="Подтверждение почты",
+        #         message=f"Перейти по ссылке для подтвеждения почты: {url}",
+        #         from_email=EMAIL_HOST_USER,
+        #         recipient_list=[user.email]
+        #     )
+        #     return super().form_valid(form)
+        # except smtplib.SMTPException as server_response:
+        #     return HttpResponse(f"Такая почта не существует!\n{server_response}")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        """ Выбираем урл в зависимости от создаваемого объекта """
+        obj = self.object
+        if obj.status == 'staff':
+            return reverse_lazy('mailing:staff_list')
+        if obj.status == 'student':
+            return reverse_lazy('mailing:stud_list')
 
 
 def recovery_password(request):

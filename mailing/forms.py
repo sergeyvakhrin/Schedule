@@ -8,7 +8,7 @@ from django import forms
 from config.settings import CHOICES_TIME_LESSON
 from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create
-from users.models import User
+from users.models import User, CHOICES_USER
 
 
 class StyleMixin:
@@ -104,9 +104,19 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             date_control = self.cleaned_data['date_lesson']
             time_control = self.cleaned_data['time_lesson']
             student_list = self.cleaned_data['student']
+
+            # Очищаем список студентов, что бы можно было изменять урок
+            lesson = self.instance
+            lesson.student.clear()
+
             for student in student_list:
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
                     raise forms.ValidationError(f"Ученик {student.name} в это время уже учится! Выберите другое время.")
+
+            # Возвращаем список студентов
+            lesson.student.set(student_list)
+
+
         return cleaned_data
 
     def clean_groupstudents(self):
@@ -116,9 +126,18 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             date_control = self.cleaned_data['date_lesson']
             time_control = self.cleaned_data['time_lesson']
             group_list = self.cleaned_data['groupstudents']
+
+            # Очищаем список групп, что бы можно было изменять урок
+            lesson = self.instance
+            lesson.groupstudents.clear()
+
             for group in group_list:
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
                     raise forms.ValidationError(f"Ученик {group.name} в это время уже учится! Выберите другое время.")
+
+            # Возвращаем список групп
+            lesson.groupstudents.set(group_list)
+
         return cleaned_data
 
     def clean_discipline(self):
@@ -197,6 +216,13 @@ class GroupForm(StyleMixin, ModelForm):
     class Meta:
         model = GroupStudents
         fields = '__all__'
+
+    # TODO: передавать в форму только учеников
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(GroupForm, self).__init__(*args, **kwargs)
+        self.fields['users'].queryset = User.objects.filter(status='student')
 
 
 

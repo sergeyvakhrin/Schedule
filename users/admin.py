@@ -8,7 +8,7 @@ from users.models import User
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу пользователей """
-    list_display = ['id', 'email']
+    list_display = ['id', 'email', 'last_name', 'first_name', 'status']
 
     def save_model(self, request, obj, form, change):
         """

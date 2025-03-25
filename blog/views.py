@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 
+from blog.forms import BlogForm
 from blog.models import Blog
 
 
@@ -17,7 +18,8 @@ class BlogListView(ListView):
 
 class BlogCreateView(CreateView):
     model = Blog
-    fields = ("title", "post", "image",)
+    form_class = BlogForm
+    # fields = ("title", "post", "image",)
     success_url = reverse_lazy('blog:blog_list', )
 
     def form_valid(self, form):
@@ -27,7 +29,8 @@ class BlogCreateView(CreateView):
 
 class BlogUpdateView(UpdateView):
     model = Blog
-    fields = ("title", "post", "image")
+    form_class = BlogForm
+    # fields = ("title", "post", "image")
     success_url = reverse_lazy('blog:blog_list')
 
 

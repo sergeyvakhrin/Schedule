@@ -12,7 +12,12 @@
 
             <div class="card-body">
                 <p class="card-text">Наименование: {{ object.name }}</p>
-                <p class="card-text">Учащиеся: </p>
+                <p class="card-text">Учащиеся:<br>
+                                            {% for user in object.users.all %}
+                                                <a href="{% url 'users:user_detail' user.pk %}">{{ user }}</a><br>
+                                            {% endfor %}
+
+                </p>
                 <p class="card-text">Дисциплина: {{ object.discipline }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
                 <p class="card-text">Доступен:{{ object.is_active }}</p>

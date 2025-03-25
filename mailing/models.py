@@ -18,7 +18,7 @@ class StaffPerson(models.Model):
     is_active = models.BooleanField(default=True, verbose_name="Работает")
 
     def __str__(self):
-        return f'{self.name.last_name}'
+        return f'{self.name.last_name} {self.name.first_name}'
 
     class Meta:
         verbose_name = "Работник"
@@ -52,7 +52,7 @@ class Student(models.Model):
 
     def __str__(self):
         """ Строковое представление данных """
-        return f"{self.name.last_name}"
+        return f"{self.name.last_name} {self.name.first_name}"
 
     class Meta:
         verbose_name = "Студент"
@@ -63,7 +63,7 @@ class Student(models.Model):
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
     name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True)
-    users = models.ManyToManyField(User, verbose_name='Группа')
+    users = models.ManyToManyField(User, verbose_name='Группа', related_name='users')
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
@@ -109,10 +109,10 @@ class Lesson(models.Model):
     date_lesson = models.DateField(verbose_name="Дата урока")
     time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
     period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
-    discipline = models.ForeignKey('Discipline', verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
+    discipline = models.ForeignKey(Discipline, verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     staffPerson = models.ForeignKey(StaffPerson, verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
-    audience = models.ForeignKey('Audience', verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
+    audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
     student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
     groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
     price = models.FloatField(verbose_name='Цена за данный урок', default=0)

@@ -17,14 +17,15 @@
                 <p class="card-text">Преподаватель: {{ object.staffPerson.name }}</p>
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
                 <p class="card-text">Учащийся:<br>
-                                            {% for student in object.student.all %}
-                                             <a href="{% url 'users:user_detail' student.pk %}">{{ student }}</a><br>
+                                            {% for user in object.student.all %}
+                                             <a href="{% url 'users:user_detail' user.name.pk %}">{{ user.name }}</a><br>
                                             {% endfor %}
                 </p>
                 <p class="card-text">Группа:<br>
                                             {% for group in object.groupstudents.all %}
-                                            <a href="{% url 'users:user_detail' group.pk %}">{{ group.name }}</a><br>
+                                            <a href="{% url 'mailing:group_detail' group.pk %}">{{ group.name }}</a><br>
                                             {% endfor %}
+
                 </p>
                 <p class="card-text">Стоимость: {{ object.price }}</p>
                 <p class="card-text">Доступен:{{ object.is_active }}</p>

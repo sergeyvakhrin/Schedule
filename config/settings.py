@@ -48,7 +48,9 @@ INSTALLED_APPS = [
     'django_apscheduler',
     'users',
     'blog',
+
     'sass_processor',
+
 ]
 
 MIDDLEWARE = [
@@ -123,7 +125,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-ru'
 
-TIME_ZONE = 'UTC' # Todo: установить местное время
+TIME_ZONE = 'Asia/Baku' # Todo: установить местное время
+# Московское - Europe/Istanbul
+# Самара - Asia/Baku
 
 USE_I18N = True
 

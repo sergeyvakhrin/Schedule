@@ -19,7 +19,7 @@ def clean_lessonform_create(self):
     audience_control = self.cleaned_data['audience']
     staffPerson = self.cleaned_data['staffPerson']
     student_list = self.cleaned_data['student']
-    group_list = self.cleaned_data['groupstudents']
+    group_list_in_cleaned_data = self.cleaned_data['groupstudents']
     audience_count = Audience.objects.all().count()
     # audience_count_free = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=None).count()
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
@@ -35,9 +35,16 @@ def clean_lessonform_create(self):
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
             return (False, f"Ученик {student.name} в это время уже учится! Выберите другое время.")
 
-    for group in group_list:
+    for group in group_list_in_cleaned_data:
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
             return (False, f"Группа {group.name} в это время уже учится! Выберите другое время.")
+
+    for lesson in lesson_list:
+        for group in lesson.groupstudents.all():
+            users = group.users.all()
+            for student in student_list:
+                if student.name in users:
+                    return (False, f"Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время.")
 
     return (True, self.cleaned_data)
 

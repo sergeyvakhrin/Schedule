@@ -5,8 +5,10 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        <div class="form-control text-center"> Блог </div>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+        {% if user.is_staff %}
+        <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'blog:blog_create' %}"> Добавить статью </a>
+        {% endif %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
             {% for object in object_list %}
 
