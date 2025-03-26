@@ -147,6 +147,29 @@ class DateSchedule(models.Model):
         verbose_name_plural = "Слоты расписания"
 
 
+class Organization(models.Model):
+    """ Данные организации """
+    name = models.CharField(max_length=100, verbose_name='Наименование организации')
+    details = models.TextField(verbose_name='Реквизиты организации', **NULLABLE)
+    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
+    email = models.EmailField(unique=True, verbose_name="Почта", **NULLABLE)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
+
+    EMAIL_HOST_Organization = models.CharField(max_length=100, verbose_name='Настройки почты HOST', **NULLABLE)
+    EMAIL_PORT_Organization = models.CharField(max_length=100, verbose_name='Настройки почты PORT', **NULLABLE)
+    EMAIL_HOST_USER_Organization = models.CharField(max_length=100, verbose_name='Настройки почты HOST_USER', **NULLABLE)
+    EMAIL_HOST_PASSWORD_Organization = models.CharField(max_length=100, verbose_name='Настройки почты HOST_PASSWORD', **NULLABLE)
+    EMAIL_USE_SSL_Organization = models.BooleanField(verbose_name='Настройки почты USE_SSL', default=True)
+
+    class Meta:
+        verbose_name = "Организация"
+        verbose_name_plural = "Организации"
+
+
+
+
 
 
 # class Message(models.Model):

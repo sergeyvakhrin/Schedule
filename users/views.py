@@ -40,12 +40,6 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         user = form.save()
-        user.is_active = True
-        user.is_staff = False
-        user.is_superuser = False
-        user.email_confirm = False
-        user.phone_confirm = False
-        user.tg_confirm = False
         token = secrets.token_hex(16)
         user.token = token
         # Присваиваем пользователю группу Пользователи
