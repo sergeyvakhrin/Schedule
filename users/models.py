@@ -4,7 +4,6 @@ from django.db import models
 
 NULLABLE = {"null": True, "blank": True}
 CHOICES_USER = {
-        "None status": "Без статуса",
         "student": "Ученик",
         "staff": "Работник",
         "moderator": "Директор",

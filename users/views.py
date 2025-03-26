@@ -16,7 +16,7 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, D
 from blog.models import Blog
 from config.settings import EMAIL_HOST_USER
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
-from users.models import User
+from users.models import User, CHOICES_USER
 from users.services import create_users
 
 
@@ -40,11 +40,18 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         user = form.save()
+        user.is_active = True
+        user.is_staff = False
+        user.is_superuser = False
+        user.email_confirm = False
+        user.phone_confirm = False
+        user.tg_confirm = False
         token = secrets.token_hex(16)
         user.token = token
         # Присваиваем пользователю группу Пользователи
         # user.groups.add(Group.objects.get(name='usersmailing'))
         user.email = user.email.lower()
+        user.status = CHOICES_USER.get('student')
         user.save()
         create_users(user)
         # host = self.request.get_host() # TODO: включить на рабочем сервере

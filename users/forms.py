@@ -21,7 +21,19 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('email', 'password1', 'password2')
+        fields = ('email', 'avatar', 'first_name', 'last_name', 'date_of_birth', 'phone', 'tg_name', 'country', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(UserRegisterForm, self).__init__(*args, **kwargs)
+
+        self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
+            'class': 'datepicker form-control',
+            'type': 'date',
+        }),
+            initial=self.fields['date_of_birth'],
+            label='Дата рождения',
+        )
 
     def clean_email(self):
         """ Проверяем почту на существование. """
@@ -32,7 +44,7 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
             server_response = send_mail(
                 subject="Регистрация в он-лайн сервисе школы вокала!!!",
                 message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
-                        f"Теперь Вы можете пользоваться он-лай расписанием и планировать свое время.\n"
+                        f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
                         f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
                         f"информации об обновлениях в расписании и новостях школы.",
                 from_email=EMAIL_HOST_USER,

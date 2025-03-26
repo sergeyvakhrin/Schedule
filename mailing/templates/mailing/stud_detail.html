@@ -28,7 +28,7 @@
                     <div class="btn-group">
                         <a class="btn btn-primary" href="{% url 'mailing:stud_list' %}" role="button">Вернуться</a>
                         {% if perms.mailing.change_mailing %}
-                            <a class="btn btn-primary" href="{% url 'mailing:stud_update' object.pk %}" role="button">Изменить</a>
+                            <a class="btn btn-primary" href="{% url 'mailing:stud_update' object.name.pk %}" role="button">Изменить</a>
                         {% endif %}
 <!--                        {% if perms.mailing.delete_mailing %}-->
 <!--                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>-->
