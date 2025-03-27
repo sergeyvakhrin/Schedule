@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from mailing.forms import AdminLessonForm
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, Organization
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, EmailConfig
 
 
 @admin.register(StaffPerson)
@@ -61,9 +61,9 @@ class LessonAdmin(admin.ModelAdmin):
     #     queryset.update(is_active=False)
 
 
-@admin.register(Organization)
-class OrganizationAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name', 'details', 'phone', 'email', 'description', 'created_at', 'update_at', 'EMAIL_HOST_Organization', 'EMAIL_PORT_Organization', 'EMAIL_HOST_USER_Organization', 'EMAIL_HOST_PASSWORD_Organization', 'EMAIL_USE_SSL_Organization']
+@admin.register(EmailConfig)
+class EmailConfigAdmin(admin.ModelAdmin):
+    list_display = ['id', 'name', 'details', 'phone', 'description', "smtp_server", "port", "default_sender"]
 
 
 

@@ -10,7 +10,7 @@ import secrets
 
 from mailing.forms import StyleMixin
 from mailing.models import Student
-from mailing.services import send_mail_register, send_mail_registerview
+from mailing.services import send_mail_userregisterform, send_mail_registerview
 
 from users.models import User, CHOICES_USER
 from users.services import create_users
@@ -44,12 +44,12 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
-        # server_response = send_mail_register(cleaned_data)
-        #
-        # if server_response:
-        #     return cleaned_data
-        # else:
-        #     raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+        server_response = send_mail_userregisterform(cleaned_data)
+
+        if server_response:
+            return cleaned_data
+        else:
+            raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
 
         return cleaned_data
 
@@ -73,6 +73,22 @@ class UserCreateForm(StyleMixin, UserCreationForm):
             initial=self.fields['date_of_birth'],
             label='Дата рождения',
         )
+
+    def clean_email(self):
+        """ Проверяем почту на существование. """
+        cleaned_data = self.cleaned_data['email']
+
+                               # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
+
+        server_response = send_mail_userregisterform(cleaned_data)
+
+        if server_response:
+            return cleaned_data
+        else:
+            raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+
+        return cleaned_data
+
 
 # class UserForm(StyleMixin, ModelForm):
 #     class Meta:

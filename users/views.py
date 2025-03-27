@@ -12,7 +12,7 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
 from blog.models import Blog
-from mailing.services import send_mail_recovery_password, send_mail_registerview, send_mail_createview
+from mailing.services import send_mail_recovery_password, send_mail_registerview
 
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER
@@ -64,13 +64,13 @@ class UserCreateView(CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
-        try:
-            server_response = send_mail_createview(token, user.email)
-            user.save() # TODO: ПЕРЕНЕСТИ в TRY
-            create_users(user) # TODO: ПЕРЕНЕСТИ в TRY
-            return super().form_valid(form)
-        except smtplib.SMTPException as server_response:
-            return HttpResponse(f"Такая почта не существует!\n{server_response}")
+        user.save()
+
+        create_users(user)
+
+        send_mail_registerview(token, user.email)
+
+        return super().form_valid(form)
 
 
     def get_success_url(self):

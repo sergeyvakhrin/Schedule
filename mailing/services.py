@@ -3,11 +3,15 @@ from datetime import datetime
 import smtplib
 from datetime import timedelta
 
+import os
+import smtplib
+from email.header import Header
+from email.mime.text import MIMEText
+
 import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.core.mail import send_mail
 
-from config.config import get_email_settings
 from config.settings import EMAIL_HOST_USER
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
@@ -18,18 +22,17 @@ from users.models import User
 STYLE_BTN = 'style="height:;width:80px"'
 
 
-# email_settings = get_email_settings()
+# EMAIL_ = get_email_settings()
 #
-# EMAIL_HOST = email_settings['EMAIL_HOST_Organization']
-# EMAIL_PORT = email_settings['EMAIL_PORT_Organization']
-# EMAIL_HOST_USER = email_settings['EMAIL_HOST_USER_Organization']
-# EMAIL_HOST_PASSWORD = email_settings['EMAIL_HOST_PASSWORD_Organization']
-# EMAIL_USE_SSL = email_settings['EMAIL_USE_SSL_Organization']
+# EMAIL_HOST = EMAIL_['EMAIL_HOST_Organization']
+# EMAIL_PORT = EMAIL_['EMAIL_PORT_Organization']
+# EMAIL_HOST_USER = EMAIL_['EMAIL_HOST_USER_Organization']
+# EMAIL_HOST_PASSWORD = EMAIL_['EMAIL_HOST_PASSWORD_Organization']
+# EMAIL_USE_SSL = EMAIL_['EMAIL_USE_SSL_Organization']
+#
 #
 # SERVER_EMAIL = EMAIL_HOST_USER
 # DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-
-
 
 
 def clean_lessonform_create(self):
@@ -182,17 +185,36 @@ def get_staff_person(lesson):
     return 'Нету'
 
 
-def send_mail_register(cleaned_data):
+
+def get_email_config():
+    from .models import EmailConfig
+    return EmailConfig.objects.first()
+
+
+def send_mail_userregisterform(cleaned_data):
     """ Отправка сообщения на почту при регистрации. """
+    config = get_email_config()
+    if not config:
+        raise ValueError("Не заданы настройки почтового сервера")
+    backend = EmailBackend(
+        host=config.smtp_server,
+        port=config.port,
+        username=config.username,
+        password=config.password,
+        use_tls=config.use_tls,
+        use_ssl=config.use_ssl,
+        fail_silently=False
+    )
     try:# TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
-        send_mail(
+        server_response = send_mail(
             subject="Регистрация в он-лайн сервисе школы вокала.",
             message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
                     f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
                     f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
                     f"информации об обновлениях в расписании и новостях школы.",
-            from_email=EMAIL_HOST_USER,
-            recipient_list=[cleaned_data]
+            from_email=config.default_sender,
+            recipient_list=[cleaned_data],
+            connection=backend
         )
         return cleaned_data
     except smtplib.SMTPException as server_response:
@@ -202,14 +224,27 @@ def send_mail_register(cleaned_data):
 def send_mail_registerview(token, email):
     """ Отправка письма при регистрации. """
     # host = self.request.get_host() # TODO: включить на рабочем сервере
+    config = get_email_config()
+    if not config:
+        raise ValueError("Не заданы настройки почтового сервера")
+    backend = EmailBackend(
+        host=config.smtp_server,
+        port=config.port,
+        username=config.username,
+        password=config.password,
+        use_tls=config.use_tls,
+        use_ssl=config.use_ssl,
+        fail_silently=False
+    )
     host = 'localhost.parlamentsv.netcraze.link'
     url = f'http://{host}/users/email-confirm/{token}/'
     try:
         send_mail(
             subject="Подтверждение почты",
             message=f"Перейти по ссылке для подтвеждения почты: {url}",
-            from_email=EMAIL_HOST_USER,
-            recipient_list=[email]
+            from_email=config.default_sender,
+            recipient_list=[email],
+            connection = backend
         )
         return True
     except smtplib.SMTPException as server_response:
@@ -218,30 +253,96 @@ def send_mail_registerview(token, email):
 
 def send_mail_recovery_password(token, email):
     """ Отправка письма при восстановлении пароля. """
+    config = get_email_config()
+    if not config:
+        raise ValueError("Не заданы настройки почтового сервера")
+    backend = EmailBackend(
+        host=config.smtp_server,
+        port=config.port,
+        username=config.username,
+        password=config.password,
+        use_tls=config.use_tls,
+        use_ssl=config.use_ssl,
+        fail_silently=False
+    )
     send_mail(
         subject="Смена пароля",
         message=f"Автоматически сформированный пароль: {token}",
-        from_email=EMAIL_HOST_USER,
-        recipient_list=[email]
+        from_email=config.default_sender,
+        recipient_list=[email],
+        connection=backend
     )
 
+#
+# def send_mail_createview(token, email):
+#     """ Отправка письма при создании пользователя. """
+#     # host = self.request.get_host() # TODO: включить на рабочем сервере
+#     host = 'localhost.parlamentsv.netcraze.link'
+#     url = f'http://{host}/users/email-confirm/{token}/'
+#     server_response = send_mail(
+#         subject="Регистрация в он-лайн сервисе школы вокала.",
+#         message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
+#                 f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
+#                 f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
+#                 f"информации об обновлениях в расписании и новостях школы.\n\n"
+#                 f"Перейти по ссылке для подтвеждения почты: {url}",
+#         from_email=EMAIL_HOST_USER,
+#         recipient_list=[email]
+#     )
+#     return server_response
 
-def send_mail_createview(token, email):
-    """ Отправка письма при создании пользователя. """
-    # host = self.request.get_host() # TODO: включить на рабочем сервере
-    host = 'localhost.parlamentsv.netcraze.link'
-    url = f'http://{host}/users/email-confirm/{token}/'
-    server_response = send_mail(
-        subject="Регистрация в он-лайн сервисе школы вокала.",
-        message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
-                f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
-                f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
-                f"информации об обновлениях в расписании и новостях школы.\n\n"
-                f"Перейти по ссылке для подтвеждения почты: {url}",
-        from_email=EMAIL_HOST_USER,
-        recipient_list=[email]
+
+
+
+
+########### ШТЭВМАН ВЛАДИМИР #############################
+
+from django.core.mail import EmailMultiAlternatives
+from django.core.mail.backends.smtp import EmailBackend
+def get_my_connection(backend=None, fail_silently=False, **kwds):
+    """Load an email backend and return an instance of it.
+    If backend is None (default), use settings.EMAIL_BACKEND.
+    Both fail_silently and other keyword arguments are used in the
+    constructor of the backend.
+    """
+    from django.apps import apps
+    data_base_model = apps.get_model('app_name', 'model_name')
+    email_settings = data_base_model.objects.filter(name="my_company").first()
+    if email_settings:
+        kwds["password"] = email_settings.password
+    return EmailBackend(
+        fail_silently=fail_silently, **kwds
     )
-    return server_response
+def send_my_mail(
+    subject,
+    message,
+    from_email,
+    recipient_list,
+    fail_silently=False,
+    auth_user=None,
+    auth_password=None,
+    connection=None,
+    html_message=None,
+):
+    """
+    Easy wrapper for sending a single message to a recipient list. All members
+    of the recipient list will see the other recipients in the 'To' field.
+    If from_email is None, use the DEFAULT_FROM_EMAIL setting.
+    If auth_user is None, use the EMAIL_HOST_USER setting.
+    If auth_password is None, use the EMAIL_HOST_PASSWORD setting.
+    Note: The API for this method is frozen. New code wanting to extend the
+    functionality should use the EmailMessage class directly.
+    """
+    connection = get_my_connection(
+        fail_silently=fail_silently,
+    )
+    mail = EmailMultiAlternatives(
+        subject, message, from_email, recipient_list, connection=connection
+    )
+    if html_message:
+        mail.attach_alternative(html_message, "text/html")
+    return mail.send()
+
 
 
 
