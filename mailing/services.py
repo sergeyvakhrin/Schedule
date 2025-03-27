@@ -188,12 +188,7 @@ def get_staff_person(lesson):
 
 def get_email_config():
     from .models import EmailConfig
-    return EmailConfig.objects.first()
-
-
-def send_mail_userregisterform(cleaned_data):
-    """ Отправка сообщения на почту при регистрации. """
-    config = get_email_config()
+    config = EmailConfig.objects.first()
     if not config:
         raise ValueError("Не заданы настройки почтового сервера")
     backend = EmailBackend(
@@ -205,6 +200,13 @@ def send_mail_userregisterform(cleaned_data):
         use_ssl=config.use_ssl,
         fail_silently=False
     )
+    return backend, config
+
+
+def send_mail_userregisterform(cleaned_data):
+    """ Отправка сообщения на почту при регистрации. """
+    backend, config = get_email_config()
+
     try:# TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
         server_response = send_mail(
             subject="Регистрация в он-лайн сервисе школы вокала.",
@@ -223,19 +225,9 @@ def send_mail_userregisterform(cleaned_data):
 
 def send_mail_registerview(token, email):
     """ Отправка письма при регистрации. """
+    backend, config = get_email_config()
+
     # host = self.request.get_host() # TODO: включить на рабочем сервере
-    config = get_email_config()
-    if not config:
-        raise ValueError("Не заданы настройки почтового сервера")
-    backend = EmailBackend(
-        host=config.smtp_server,
-        port=config.port,
-        username=config.username,
-        password=config.password,
-        use_tls=config.use_tls,
-        use_ssl=config.use_ssl,
-        fail_silently=False
-    )
     host = 'localhost.parlamentsv.netcraze.link'
     url = f'http://{host}/users/email-confirm/{token}/'
     try:
@@ -253,18 +245,8 @@ def send_mail_registerview(token, email):
 
 def send_mail_recovery_password(token, email):
     """ Отправка письма при восстановлении пароля. """
-    config = get_email_config()
-    if not config:
-        raise ValueError("Не заданы настройки почтового сервера")
-    backend = EmailBackend(
-        host=config.smtp_server,
-        port=config.port,
-        username=config.username,
-        password=config.password,
-        use_tls=config.use_tls,
-        use_ssl=config.use_ssl,
-        fail_silently=False
-    )
+    backend, config = get_email_config()
+
     send_mail(
         subject="Смена пароля",
         message=f"Автоматически сформированный пароль: {token}",
