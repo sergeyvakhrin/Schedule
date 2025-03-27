@@ -163,6 +163,6 @@ cython_debug/
 .idea/
 .idea
 .data/
-test.py
+tttt.py
 vars.py
 .env

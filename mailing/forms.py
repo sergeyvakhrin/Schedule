@@ -1,7 +1,14 @@
+from datetime import datetime
+
+from django.contrib.admin.widgets import AdminDateWidget
 from django.db import models
-from django.forms import BooleanField, ModelForm
+from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
-from mailing.models import Mailing, Message, Client
+
+
+from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline
+from mailing.services import clean_lessonform_create, get_date_time_for_form_create
+from users.models import User, CHOICES_USER
 
 
 class StyleMixin:
@@ -14,81 +21,287 @@ class StyleMixin:
                 fild.widget.attrs['class'] = 'form-control'
 
 
-class CustomModelMultipleChoiceField(forms.ModelMultipleChoiceField):
-    """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
-    https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-    def label_from_instance(self, client_list):
-        return "%s" % client_list.email
+class LessonFormCreate(StyleMixin, ModelForm):
+    """ Форма для создания урока """
+    class Meta:
+        model = Lesson
+        fields = '__all__'
 
-
-class MailingForm(StyleMixin, ModelForm):
 
     def __init__(self, *args, **kwargs):
-        """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
-        https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
+        """ Получаем доступ к request """
         self.request = kwargs.pop('request')
-        super(MailingForm, self).__init__(*args, **kwargs)
-        self.fields['client_list'].queryset = Client.objects.filter(owner=self.request.user)
-        self.fields['message_id'].queryset = Message.objects.filter(owner=self.request.user)
+        super(LessonFormCreate, self).__init__(*args, **kwargs)
+        # user = self.request.user
+        date_time_slot = list(self.request.GET.keys())[0]
+        self.date_slot, self.time_slot = get_date_time_for_form_create(date_time_slot)
 
-    # """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict"""
-    # https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c
-    client_list = CustomModelMultipleChoiceField(queryset=None)
 
-    # Добавляем отображение календаря при указании даты
-    date_of_first_dispatch = forms.DateTimeField(widget=forms.DateTimeInput(attrs={
-        'type': 'datetime-local',
-        'class': 'form-control'}),
-        label='Дата первой отправки',
-        required=True,
-        input_formats=['%Y-%m-%d', '%d-%m-%Y']
+        # Добавляем отображение календаря при указании даты
+        self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
+            'class': 'datepicker form-control',
+            'type': 'date',
+        }),
+            initial=self.date_slot,
+            label='Дата',
         )
+        self.fields['time_lesson'].initial = self.time_slot
 
-    class Meta:
-        model = Mailing
-        exclude = ('owner',)
+    def clean(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        res = clean_lessonform_create(self)
+        if not res[0]:
+            raise forms.ValidationError(res[1])
+        return self.cleaned_data
 
-
-class MailingManagerForm(StyleMixin, ModelForm):
-    """ Прописываем форму для кастомных прав доступа """
-    def __init__(self, *args, **kwargs):
-        """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
-        https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-        self.request = kwargs.pop('request')
-        super(MailingManagerForm, self).__init__(*args, **kwargs)
-
-    class Meta:
-        model = Mailing
-        fields = ('is_published',)
-
-class MessageForm(StyleMixin, ModelForm):
-
-    class Meta:
-        model = Message
-        exclude = ('owner', 'is_published', )
-
-
-class ClientForm(StyleMixin, ModelForm):
-
-    def __init__(self, *args, **kwargs):
-        """ Получаем доступ к queryset для фильтрации выводимых данных в форму
-        Метод для проверки уникальности почт в списке клиентов у пользователя
-        https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-        self.request = kwargs.pop('request')
-        super(ClientForm, self).__init__(*args, **kwargs)
-
-    def clean_email(self):
-        """ Получаем доступ к queryset для фильтрации выводимых данных в форму
-        Метод для проверки уникальности почт в списке клиентов у пользователя
-        https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-        cleaned_data = self.cleaned_data['email']
-        client_list = Client.objects.filter(owner=self.request.user)
-        email_list = [client.email for client in client_list]
-        if cleaned_data in email_list:
-            raise forms.ValidationError('Клиент с такой почтой уже есть в Вашем списке клиентов')
+    def clean_discipline(self):
+        """ Контроль выбора урока """
+        cleaned_data = self.cleaned_data['discipline']
+        if self.cleaned_data['discipline'] is None:
+            raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
 
 
+class LessonFormUpdate(StyleMixin, ModelForm):
+    """ Форма для обновления урока """
     class Meta:
-        model = Client
-        exclude = ('owner',)
+        model = Lesson
+        fields = '__all__'
+
+    # Добавляем отображение календаря при указании даты
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Дата')
+
+
+    def clean_staffPerson(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['staffPerson']
+        if 'staffPerson' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            staffPerson_control = self.cleaned_data['staffPerson']
+            if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson_control).exists():
+                raise forms.ValidationError(f"Преподаватель {staffPerson_control.name} в это время занят! Выберите другого преподавателя или другое время.")
+        return cleaned_data
+
+    def clean_audience(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['audience']
+        if 'audience' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            audience_control = self.cleaned_data['audience']
+            if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists():
+                raise forms.ValidationError(f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
+        return cleaned_data
+
+    def clean_student(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['student']
+        if 'student' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            student_list = self.cleaned_data['student']
+
+            # Очищаем список студентов, что бы можно было изменять урок
+            lesson = self.instance
+            lesson.student.clear()
+
+            for student in student_list:
+                if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
+                    raise forms.ValidationError(f"Ученик {student.name} в это время уже учится! Выберите другое время.")
+
+            # Возвращаем список студентов
+            lesson.student.set(student_list)
+
+
+        return cleaned_data
+
+    def clean_groupstudents(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        cleaned_data = self.cleaned_data['groupstudents']
+        if 'groupstudents' in self.changed_data:
+            date_control = self.cleaned_data['date_lesson']
+            time_control = self.cleaned_data['time_lesson']
+            group_list = self.cleaned_data['groupstudents']
+
+            # Очищаем список групп, что бы можно было изменять урок
+            lesson = self.instance
+            lesson.groupstudents.clear()
+
+            for group in group_list:
+                if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
+                    raise forms.ValidationError(f"Ученик {group.name} в это время уже учится! Выберите другое время.")
+
+            # Возвращаем список групп
+            lesson.groupstudents.set(group_list)
+
+        return cleaned_data
+
+    def clean_discipline(self):
+        """ Контроль выбора урока """
+        cleaned_data = self.cleaned_data['discipline']
+        if self.cleaned_data['discipline'] is None:
+            raise forms.ValidationError("Выберите дисциплину.")
+        return cleaned_data
+
+
+class AdminLessonForm(ModelForm):
+    """ Форма для создания урока """
+    class Meta:
+        model = Lesson
+        fields = '__all__'
+
+    def clean(self):
+        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        res = clean_lessonform_create(self) # TODO: Валидация только на создание. На обновление не работает!!!
+        if not res[0]:
+            raise forms.ValidationError(res[1])
+        return self.cleaned_data
+
+    def clean_discipline(self):
+        """ Контроль выбора урока """
+        cleaned_data = self.cleaned_data['discipline']
+        if self.cleaned_data['discipline'] is None:
+            raise forms.ValidationError("Выберите дисциплину.")
+        return cleaned_data
+
+
+class StaffForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных работника. """
+
+    class Meta:
+        model = StaffPerson
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(StaffForm, self).__init__(*args, **kwargs)
+
+
+class StudForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных учащегося. """
+
+    class Meta:
+        model = Student
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(StudForm, self).__init__(*args, **kwargs)
+
+
+class DiscipForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных дисциплины. """
+
+    class Meta:
+        model = Discipline
+        fields = '__all__'
+
+
+class AudienForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных дисциплины. """
+
+    class Meta:
+        model = Audience
+        fields = '__all__'
+        exclude = ('discipline',)
+
+
+class GroupForm(StyleMixin, ModelForm):
+    """ Форма для изменения данных дисциплины. """
+
+    class Meta:
+        model = GroupStudents
+        fields = '__all__'
+
+    # TODO: передавать в форму только учеников
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(GroupForm, self).__init__(*args, **kwargs)
+        self.fields['users'].queryset = User.objects.filter(status='student')
+
+
+
+
+# class CustomModelMultipleChoiceField(forms.ModelMultipleChoiceField):
+#     """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
+#     https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
+#     def label_from_instance(self, client_list):
+#         return "%s" % client_list.email
+#
+#
+# class MailingForm(StyleMixin, ModelForm):
+#
+#     def __init__(self, *args, **kwargs):
+#         """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
+#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
+#         self.request = kwargs.pop('request')
+#         super(MailingForm, self).__init__(*args, **kwargs)
+#         self.fields['client_list'].queryset = Client.objects.filter(owner=self.request.user)
+#         self.fields['message_id'].queryset = Message.objects.filter(owner=self.request.user)
+#
+#     # """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict"""
+#     # https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c
+#     client_list = CustomModelMultipleChoiceField(queryset=None)
+#
+#     # Добавляем отображение календаря при указании даты
+#     date_of_first_dispatch = forms.DateTimeField(widget=forms.DateTimeInput(attrs={
+#         'type': 'datetime-local',
+#         'class': 'form-control'}),
+#         label='Дата первой отправки',
+#         required=True,
+#         input_formats=['%Y-%m-%d', '%d-%m-%Y']
+#         )
+#
+#     class Meta:
+#         model = Mailing
+#         exclude = ('owner',)
+#
+#
+# class MailingManagerForm(StyleMixin, ModelForm):
+#     """ Прописываем форму для кастомных прав доступа """
+#     def __init__(self, *args, **kwargs):
+#         """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
+#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
+#         self.request = kwargs.pop('request')
+#         super(MailingManagerForm, self).__init__(*args, **kwargs)
+#
+#     class Meta:
+#         model = Mailing
+#         fields = ('is_published',)
+#
+# class MessageForm(StyleMixin, ModelForm):
+#
+#     class Meta:
+#         model = Message
+#         exclude = ('owner', 'is_published', )
+#
+#
+# class ClientForm(StyleMixin, ModelForm):
+#
+#     def __init__(self, *args, **kwargs):
+#         """ Получаем доступ к queryset для фильтрации выводимых данных в форму
+#         Метод для проверки уникальности почт в списке клиентов у пользователя
+#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
+#         self.request = kwargs.pop('request')
+#         super(ClientForm, self).__init__(*args, **kwargs)
+#
+#     def clean_email(self):
+#         """ Получаем доступ к queryset для фильтрации выводимых данных в форму
+#         Метод для проверки уникальности почт в списке клиентов у пользователя
+#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
+#         cleaned_data = self.cleaned_data['email']
+#         client_list = Client.objects.filter(owner=self.request.user)
+#         email_list = [client.email for client in client_list]
+#         if cleaned_data in email_list:
+#             raise forms.ValidationError('Клиент с такой почтой уже есть в Вашем списке клиентов')
+#         return cleaned_data
+#
+#
+#     class Meta:
+#         model = Client
+#         exclude = ('owner',)

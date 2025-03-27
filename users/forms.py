@@ -1,39 +1,127 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm, AuthenticationForm
+from django.core.mail import send_mail
 from django.forms import ModelForm
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.utils.safestring import mark_safe
+import smtplib
+import secrets
 
 from mailing.forms import StyleMixin
-from users.models import User
+from mailing.models import Student
+from mailing.services import send_mail_userregisterform, send_mail_registerview
+
+from users.models import User, CHOICES_USER
+from users.services import create_users
 
 
-class UserRegisterForm(UserCreationForm):
+class MyAuthenticationForm(StyleMixin, AuthenticationForm):
+    """ Добавляем миксин стилей """
+
+
+class UserRegisterForm(StyleMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('email', 'password1', 'password2')
+        fields = ('email', 'avatar', 'first_name', 'last_name', 'date_of_birth', 'phone', 'tg_name', 'country', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(UserRegisterForm, self).__init__(*args, **kwargs)
+
+        self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
+            'class': 'datepicker form-control',
+            'type': 'date',
+        }),
+            initial=self.fields['date_of_birth'],
+            label='Дата рождения',
+        )
+
+    def clean_email(self):
+        """ Проверяем почту на существование. """
+        cleaned_data = self.cleaned_data['email']
+
+                               # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
+
+        server_response = send_mail_userregisterform(cleaned_data)
+
+        if server_response:
+            return cleaned_data
+        else:
+            raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+
+        return cleaned_data
 
 
-class UserForm(StyleMixin, ModelForm):
+class UserCreateForm(StyleMixin, UserCreationForm):
+    """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = '__all__'
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'date_of_birth', 'email', 'phone', 'tg_name', 'country')
+
+    # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(UserCreateForm, self).__init__(*args, **kwargs)
+
+        self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
+            'class': 'datepicker form-control',
+            'type': 'date',
+        }),
+            initial=self.fields['date_of_birth'],
+            label='Дата рождения',
+        )
+
+    def clean_email(self):
+        """ Проверяем почту на существование. """
+        cleaned_data = self.cleaned_data['email']
+
+                               # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
+
+        server_response = send_mail_userregisterform(cleaned_data)
+
+        if server_response:
+            return cleaned_data
+        else:
+            raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+
+        return cleaned_data
 
 
-class UserManagerForm(ModelForm):
+# class UserForm(StyleMixin, ModelForm):
+#     class Meta:
+#         model = User
+#         fields = '__all__'
+
+
+class UserManagerForm(StyleMixin, ModelForm):
     """ Прописываем форму для кастомных прав доступа """
     class Meta:
         model = User
-        fields = ('is_active',)
+        fields = ('email', 'first_name', 'last_name', 'phone', 'avatar', 'is_active')
 
 
-class UserProfileForm(UserChangeForm):
-
+class UserProfileForm(StyleMixin, UserChangeForm):
+    """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('email', 'first_name', 'last_name', 'phone', 'avatar')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'cash_balance')
+
+    date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Дата рождения')
 
     def __init__(self, *args, **kwargs):
         """ Что бы скрыть в форме "Пароль не задан" """
         super().__init__(*args, **kwargs)
 
+        self.fields['cash_balance'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
+        # user = kwargs['instance']
+
+    # TODO: Реализовать clean_ методы для полей 'email', 'phone', 'tg_name', 'email_confirm', 'phone_confirm', 'tg_confirm'. В случае изменения поля, запускать процедуру подтверждения почты, телефона или телеграм ника
+
+

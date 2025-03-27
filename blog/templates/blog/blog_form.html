@@ -1,0 +1,29 @@
+{% extends 'mailing/home.html' %}
+{% block content %}
+
+<div class="album py-3 bg-body-tertiary">
+    <div class="container">
+        <div class="col-12">
+
+            <form class="row justify-content-center" method="post" enctype="multipart/form-data">
+                <div class="row">
+
+                    <div class="form-control">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}
+                        Сохранить
+
+                        {% else %}
+                        Создать
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

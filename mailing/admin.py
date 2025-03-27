@@ -1,31 +1,123 @@
 from django.contrib import admin
 
-from mailing.models import Message, Mailing, Client, Attempt
+from mailing.forms import AdminLessonForm
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, EmailConfig
 
 
-@admin.register(Message)
-class MessageAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'message', 'created_at', 'update_at', 'owner',)
-    list_filter = ('created_at', 'update_at',)
-    search_fields = ('title', 'message',)
+@admin.register(StaffPerson)
+class StaffPersonAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
-@admin.register(Mailing)
-class MailingAdmin(admin.ModelAdmin):
-    list_display = ('id', 'date_of_first_dispatch', 'periodicity', 'status', 'created_at', 'update_at', 'message_id', 'owner', Mailing.get_clients)
-    list_filter = ('message_id', 'status')
-    search_fields = ('periodicity',)
+@admin.register(Discipline)
+class DisciplineAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'description', 'price', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
-@admin.register(Client)
-class ClientAdmin(admin.ModelAdmin):
-    list_display = ('id', 'email', 'name', 'comment', 'owner', )
-    list_filter = ('name', 'email',)
-    search_fields = ('name', 'email', 'comment',)
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
-@admin.register(Attempt)
-class AttemptAdmin(admin.ModelAdmin):
-    list_display = ('id', 'date_last_attempt', 'status', 'server_response', 'mailing_id', 'owner')
-    list_filter = ('status',)
-    search_fields = ('date_last_attempt', 'server_response',)
+@admin.register(GroupStudents)
+class GroupStudentsAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
+
+
+@admin.register(Audience)
+class AudienceAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'discipline', 'description', 'is_active')
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
+
+
+@admin.register(Lesson)
+class LessonAdmin(admin.ModelAdmin):
+    form = AdminLessonForm # TODO: разделить на AdminLessonFormCreate и AdminLessonFormUpdate что бы не было конфликта создания и редактирования при валидации полей
+    list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'price', 'is_active') # TODO: добавить вывод списков ManyToMany 'student', 'groupstudents'
+    ordering = ('-date_lesson', '-time_lesson')
+    filter_horizontal = ['student', 'groupstudents']
+
+    # def delete_queryset(self, request, queryset):
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
+
+
+@admin.register(EmailConfig)
+class EmailConfigAdmin(admin.ModelAdmin):
+    list_display = ['id', 'name', 'details', 'phone', 'description', "smtp_server", "port", "default_sender"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+################# СТАРОЕ #########################
+
+# def save_model(self, request, obj, form, change):
+#     """
+    #     При создании урока или обновлении даты и времени, обновляется слот расписания
+    #     """
+    #     new_lesson_date = obj.date_lesson
+    #     new_lesson_time = obj.time_lesson
+    #
+    #     if "date_lesson" in form.changed_data or "time_lesson" in form.changed_data:
+    #         old_lesson_date = new_lesson_date
+    #         old_lesson_time = new_lesson_time
+    #         if "date_lesson" in form.changed_data:
+    #             old_lesson_date = form.initial.get('date_lesson')
+    #         if "time_lesson" in form.changed_data:
+    #             old_lesson_time = form.initial.get('time_lesson')
+    #         change_slot(obj, new_lesson_date, new_lesson_time, old_lesson_date, old_lesson_time)
+    #         return super().save_model(request, obj, form, change)
+    #
+    #     return super().save_model(request, obj, form, change)
+
+
+# @admin.register(DateSchedule)
+# class DateSchedule(admin.ModelAdmin):
+#     list_display = ('id', 'date_schedule', 'time_schedule', 'is_active', DateSchedule.get_lesson)
+#     ordering = ('-date_schedule', '-time_schedule')
+#     # filter_horizontal = ['lesson_list']
+#
+#     def delete_queryset(self, request, queryset):
+#         """ Делаем Слое не активным при попытке его удаления """
+#         queryset.update(is_active=False)
+#
+#     def get_readonly_fields(self, request, obj=None):
+#         """ Делаем поля только для чтения, если просмотр """
+#         if obj:
+#             return self.readonly_fields + ('id', 'date_schedule', 'time_schedule', 'lesson_list')
+#         return self.readonly_fields
+#
+#     def has_add_permission(self, request, obj=None):
+#         """ Запрет добавления Слота """
+#         return False
+#

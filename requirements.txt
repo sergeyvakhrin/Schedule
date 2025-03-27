@@ -10,3 +10,7 @@ django-apscheduler
 redis
 python-dotenv
 pytz
+libsass
+django-compressor
+django-sass-processor
+markdown

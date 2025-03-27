@@ -1,6 +1,8 @@
 from django.shortcuts import render
-from django.views.generic import ListView, DetailView
+from django.urls import reverse_lazy
+from django.views.generic import ListView, DetailView, CreateView, UpdateView
 
+from blog.forms import BlogForm
 from blog.models import Blog
 
 
@@ -12,6 +14,24 @@ class BlogListView(ListView):
         # Исключаем is_published=False
         queryset = queryset.filter(is_published=True)
         return queryset
+
+
+class BlogCreateView(CreateView):
+    model = Blog
+    form_class = BlogForm
+    # fields = ("title", "post", "image",)
+    success_url = reverse_lazy('blog:blog_list', )
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class BlogUpdateView(UpdateView):
+    model = Blog
+    form_class = BlogForm
+    # fields = ("title", "post", "image")
+    success_url = reverse_lazy('blog:blog_list')
 
 
 class BlogDetailView(DetailView):

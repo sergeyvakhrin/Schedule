@@ -1,11 +1,12 @@
 {% extends 'mailing/home.html' %}
 {% block content %}
 
-
+<div class="album py-5 bg-body-tertiary">
+<div class="container">
 <div class="col-12">
     <form class="row" method="post" enctype="multipart/form-data">
-        <div class="col-3"></div>
-        <div class="col-6">
+
+        <div class="col-12">
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">
@@ -15,7 +16,12 @@
                 <div class="card-body">
                     {% csrf_token %}
                     {{ form.as_p }}
-                    <button type="submit" class="btn btn-success">Войти</button>
+                    {% if user_email_not_exists %}
+                        <p>{{ user_email_not_exists }}</p>
+                    {% endif %}
+                    {% if not user_email_not_exists %}
+                        <button type="submit" class="btn btn-success">Войти</button>
+                    {% endif %}
                     <a class="btn btn-primary" href="{% url 'users:recovery' %}" role="button">Забыли пароль</a>
                 </div>
                 <div class="card-footer"></div>
@@ -23,4 +29,6 @@
         </div>
     </form>
 </div>
+    </div>
+    </div>
 {% endblock %}

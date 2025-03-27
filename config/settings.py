@@ -12,8 +12,8 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 import os
 from pathlib import Path
 
+from django.conf.global_settings import EMAIL_BACKEND
 from dotenv import load_dotenv
-
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -46,6 +46,9 @@ INSTALLED_APPS = [
     'django_apscheduler',
     'users',
     'blog',
+
+    'sass_processor',
+
 ]
 
 MIDDLEWARE = [
@@ -71,6 +74,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+
+                "config.context_processors.schedule_menu",
             ],
         },
     },
@@ -118,7 +123,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-ru'
 
-TIME_ZONE = 'UTC' # Todo: установить местное время
+TIME_ZONE = 'Asia/Baku' # Todo: установить местное время
+# Московское - Europe/Istanbul
+# Самара - Asia/Baku
 
 USE_I18N = True
 
@@ -150,19 +157,34 @@ EMAIL_PORT = os.getenv('EMAIL_PORT')
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', False) == 'True'
+# EMAIL_BACKEND =
 
 SERVER_EMAIL = EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
-CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
+# CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
+#
+# if CACHE_ENABLED:
+#     CACHES = {
+#         'default': {
+#             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+#             'LOCATION': os.getenv('CACHE_LOCATION'),
+#             'TIMEOUT': 300,
+#         }
+#     }
 
-if CACHE_ENABLED:
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-            'LOCATION': os.getenv('CACHE_LOCATION'),
-            'TIMEOUT': 300,
-        }
-    }
+
+STATICFILES_FINDERS = [
+    'django.contrib.staticfiles.finders.FileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+    'sass_processor.finders.CssFinder',
+]
+
+STATIC_ROOT = BASE_DIR / 'statis'
+SASS_PROCESSOR_ROOT = STATIC_ROOT
+
+
+
+
 

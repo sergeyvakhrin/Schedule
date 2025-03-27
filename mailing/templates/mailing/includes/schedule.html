@@ -1,0 +1,77 @@
+ <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+                <div class="container-fluid">
+
+                    <a class="navbar-brand" href="{% url 'mailing:lesson_schedule' %}">Расписание</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNavDarkDropdown" aria-controls="navbarNavDarkDropdown"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="navbarNavDarkDropdown">
+                        <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 200px;">
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink1" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Преподаватели
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink1">
+                                    {% for item in staffpersons %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:teacher_schedule' item.pk %}">{{ item }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink2" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Дисциплины
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink2">
+                                    {% for item in disciplines %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:disciplines_schedule' item.pk %}">{{ item.name }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink3" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Аудитории
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink3">
+                                    {% for item in audiences %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:audience_schedule' item.pk %}">{{ item.name }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink4" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Учащиеся
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink4">
+                                    {% for item in students %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' item.pk %}">{{ item }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink5" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Группы
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink5">
+                                    {% for item in groupstudent %}
+                                        <li><a class="dropdown-item" href="{% url 'mailing:groupstudents_schedule' item.pk %}">{{ item.name }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </nav>
