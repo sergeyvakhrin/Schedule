@@ -6,11 +6,14 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.safestring import mark_safe
 import smtplib
+import secrets
 
-from config.settings import EMAIL_HOST_USER
 from mailing.forms import StyleMixin
 from mailing.models import Student
-from users.models import User
+from mailing.services import send_mail_register, send_mail_registerview
+
+from users.models import User, CHOICES_USER
+from users.services import create_users
 
 
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
@@ -38,21 +41,17 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
     def clean_email(self):
         """ Проверяем почту на существование. """
         cleaned_data = self.cleaned_data['email']
-        if self.cleaned_data['email'] is None:
-            raise forms.ValidationError("Введите Вашу почту!")
-        try:
-            server_response = send_mail(
-                subject="Регистрация в он-лайн сервисе школы вокала!!!",
-                message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
-                        f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
-                        f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
-                        f"информации об обновлениях в расписании и новостях школы.",
-                from_email=EMAIL_HOST_USER,
-                recipient_list=[cleaned_data]
-            )
-            return cleaned_data
-        except smtplib.SMTPException as server_response:
-            raise forms.ValidationError("Такой почты не существует! Проверьте корректность введенной почты.")
+
+                               # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
+
+        # server_response = send_mail_register(cleaned_data)
+        #
+        # if server_response:
+        #     return cleaned_data
+        # else:
+        #     raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+
+        return cleaned_data
 
 
 class UserCreateForm(StyleMixin, UserCreationForm):
@@ -92,7 +91,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'cash_balance')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'cash_balance')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',

@@ -7,10 +7,29 @@ import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.core.mail import send_mail
 
-from config.settings import EMAIL_HOST_USER, CHOICES_TIME_LESSON, STYLE_BTN
-from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline
+from config.config import get_email_settings
+from config.settings import EMAIL_HOST_USER
+
+from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
+    CHOICES_TIME_LESSON
 
 from users.models import User
+
+STYLE_BTN = 'style="height:;width:80px"'
+
+
+# email_settings = get_email_settings()
+#
+# EMAIL_HOST = email_settings['EMAIL_HOST_Organization']
+# EMAIL_PORT = email_settings['EMAIL_PORT_Organization']
+# EMAIL_HOST_USER = email_settings['EMAIL_HOST_USER_Organization']
+# EMAIL_HOST_PASSWORD = email_settings['EMAIL_HOST_PASSWORD_Organization']
+# EMAIL_USE_SSL = email_settings['EMAIL_USE_SSL_Organization']
+#
+# SERVER_EMAIL = EMAIL_HOST_USER
+# DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
 
 
 def clean_lessonform_create(self):
@@ -161,6 +180,68 @@ def get_staff_person(lesson):
     if lesson.staffPerson:
        return str(lesson.staffPerson)[:8]
     return 'Нету'
+
+
+def send_mail_register(cleaned_data):
+    """ Отправка сообщения на почту при регистрации. """
+    try:# TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
+        send_mail(
+            subject="Регистрация в он-лайн сервисе школы вокала.",
+            message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
+                    f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
+                    f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
+                    f"информации об обновлениях в расписании и новостях школы.",
+            from_email=EMAIL_HOST_USER,
+            recipient_list=[cleaned_data]
+        )
+        return cleaned_data
+    except smtplib.SMTPException as server_response:
+        return
+
+
+def send_mail_registerview(token, email):
+    """ Отправка письма при регистрации. """
+    # host = self.request.get_host() # TODO: включить на рабочем сервере
+    host = 'localhost.parlamentsv.netcraze.link'
+    url = f'http://{host}/users/email-confirm/{token}/'
+    try:
+        send_mail(
+            subject="Подтверждение почты",
+            message=f"Перейти по ссылке для подтвеждения почты: {url}",
+            from_email=EMAIL_HOST_USER,
+            recipient_list=[email]
+        )
+        return True
+    except smtplib.SMTPException as server_response:
+        return
+
+
+def send_mail_recovery_password(token, email):
+    """ Отправка письма при восстановлении пароля. """
+    send_mail(
+        subject="Смена пароля",
+        message=f"Автоматически сформированный пароль: {token}",
+        from_email=EMAIL_HOST_USER,
+        recipient_list=[email]
+    )
+
+
+def send_mail_createview(token, email):
+    """ Отправка письма при создании пользователя. """
+    # host = self.request.get_host() # TODO: включить на рабочем сервере
+    host = 'localhost.parlamentsv.netcraze.link'
+    url = f'http://{host}/users/email-confirm/{token}/'
+    server_response = send_mail(
+        subject="Регистрация в он-лайн сервисе школы вокала.",
+        message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
+                f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
+                f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
+                f"информации об обновлениях в расписании и новостях школы.\n\n"
+                f"Перейти по ссылке для подтвеждения почты: {url}",
+        from_email=EMAIL_HOST_USER,
+        recipient_list=[email]
+    )
+    return server_response
 
 
 

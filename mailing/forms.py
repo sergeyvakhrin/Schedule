@@ -5,7 +5,7 @@ from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 
-from config.settings import CHOICES_TIME_LESSON
+
 from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create
 from users.models import User, CHOICES_USER

@@ -4,17 +4,16 @@ import smtplib
 from django.contrib.auth import logout
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
-from django.core.mail import send_mail
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
 from blog.models import Blog
-from config.settings import EMAIL_HOST_USER
+from mailing.services import send_mail_recovery_password, send_mail_registerview, send_mail_createview
+
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER
 from users.services import create_users
@@ -42,25 +41,15 @@ class RegisterView(CreateView):
         user = form.save()
         token = secrets.token_hex(16)
         user.token = token
-        # Присваиваем пользователю группу Пользователи
-        # user.groups.add(Group.objects.get(name='usersmailing'))
         user.email = user.email.lower()
         user.status = CHOICES_USER.get('student')
         user.save()
+
         create_users(user)
-        # host = self.request.get_host() # TODO: включить на рабочем сервере
-        host = 'localhost.parlamentsv.netcraze.link'
-        url = f'http://{host}/users/email-confirm/{token}/'
-        try:
-            server_response = send_mail(
-                subject="Подтверждение почты",
-                message=f"Перейти по ссылке для подтвеждения почты: {url}",
-                from_email=EMAIL_HOST_USER,
-                recipient_list=[user.email]
-            )
-            return super().form_valid(form)
-        except smtplib.SMTPException as server_response:
-            return HttpResponse(f"Такая почта не существует!\n{server_response}")
+
+        send_mail_registerview(token, user.email)
+
+        return super().form_valid(form)
 
 
 class UserCreateView(CreateView):
@@ -74,25 +63,15 @@ class UserCreateView(CreateView):
         user = form.save()
         token = secrets.token_hex(16)
         user.token = token
-        # Присваиваем пользователю группу Пользователи
-        # user.groups.add(Group.objects.get(name='usersmailing'))
         user.email = user.email.lower()
-        user.save() # TODO: ПЕРЕНЕСТИ в TRY
-        create_users(user) # TODO: ПЕРЕНЕСТИ в TRY
-        # host = self.request.get_host() # TODO: включить на рабочем сервере
-        host = 'localhost.parlamentsv.netcraze.link'
-        url = f'http://{host}/users/email-confirm/{token}/'
-        # try:                                          # TODO: включить на рабочем сервере
-        #     server_response = send_mail(
-        #         subject="Подтверждение почты",
-        #         message=f"Перейти по ссылке для подтвеждения почты: {url}",
-        #         from_email=EMAIL_HOST_USER,
-        #         recipient_list=[user.email]
-        #     )
-        #     return super().form_valid(form)
-        # except smtplib.SMTPException as server_response:
-        #     return HttpResponse(f"Такая почта не существует!\n{server_response}")
-        return super().form_valid(form)
+        try:
+            server_response = send_mail_createview(token, user.email)
+            user.save() # TODO: ПЕРЕНЕСТИ в TRY
+            create_users(user) # TODO: ПЕРЕНЕСТИ в TRY
+            return super().form_valid(form)
+        except smtplib.SMTPException as server_response:
+            return HttpResponse(f"Такая почта не существует!\n{server_response}")
+
 
     def get_success_url(self):
         """ Выбираем урл в зависимости от создаваемого объекта """
@@ -115,12 +94,12 @@ def recovery_password(request):
             return render(request, 'users/login.html', context=context)
         user_recovery_password.password = make_password(token)
         user_recovery_password.save()
-        send_mail(
-                  subject="Смена пароля",
-                  message=f"Автоматически сформированный пароль: {token}",
-                  from_email=EMAIL_HOST_USER,
-                  recipient_list=[email]
-                )
+
+        try:
+            server_response = send_mail_recovery_password(token, email)
+        except smtplib.SMTPException as server_response:
+            print(server_response)
+
         if not user_recovery_password.is_active:
             user_recovery_password.is_active = True
             user_recovery_password.save()

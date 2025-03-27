@@ -1,12 +1,14 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from decimal import Decimal
+import datetime as dt
 
-from config.settings import CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON
 from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
 PERCENTAGE_VALIDATOR = [MinValueValidator(0), MaxValueValidator(100)]
+CHOICES_TIME_LESSON =  [(None, '------')] + [(dt.time(hour=x), '{:02d}:00'.format(x)) for x in range(8, 21)] # TODO: добавить динамическое формирование в зависимости от продолжительности урока
+CHOICES_PERIOD_LESSON = {None: '------', 'Каждый день': 'Каждый день','Каждую неделю': 'Каждую неделю', 'Каждый месяц': 'Каждый месяц'}
 
 
 class StaffPerson(models.Model):
@@ -161,7 +163,7 @@ class Organization(models.Model):
     EMAIL_PORT_Organization = models.CharField(max_length=100, verbose_name='Настройки почты PORT', **NULLABLE)
     EMAIL_HOST_USER_Organization = models.CharField(max_length=100, verbose_name='Настройки почты HOST_USER', **NULLABLE)
     EMAIL_HOST_PASSWORD_Organization = models.CharField(max_length=100, verbose_name='Настройки почты HOST_PASSWORD', **NULLABLE)
-    EMAIL_USE_SSL_Organization = models.BooleanField(verbose_name='Настройки почты USE_SSL', default=True)
+    EMAIL_USE_SSL_Organization = models.CharField(verbose_name='Настройки почты USE_SSL',  **NULLABLE)
 
     class Meta:
         verbose_name = "Организация"

@@ -18,13 +18,13 @@ from redis.commands.search.reducers import count
 
 from blog.models import Blog
 from config import settings
-from config.settings import CHOICES_TIME_LESSON, STYLE_BTN
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm
-from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule
+from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
+    CHOICES_TIME_LESSON
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
-    get_student_group_list, get_staff_person
+    get_student_group_list, get_staff_person, STYLE_BTN
 from users.forms import UserProfileForm
 from users.models import User
 

@@ -14,9 +14,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-import datetime as dt
-
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -160,6 +157,7 @@ EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', False) == 'True'
 
+
 SERVER_EMAIL = EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
@@ -187,6 +185,5 @@ SASS_PROCESSOR_ROOT = STATIC_ROOT
 
 
 
-CHOICES_TIME_LESSON =  [(None, '------')] + [(dt.time(hour=x), '{:02d}:00'.format(x)) for x in range(8, 21)] # TODO: добавить динамическое формирование в зависимости от продолжительности урока
-CHOICES_PERIOD_LESSON = {None: '------', 'Каждый день': 'Каждый день','Каждую неделю': 'Каждую неделю', 'Каждый месяц': 'Каждый месяц'}
-STYLE_BTN = 'style="height:;width:80px"'
+
+
