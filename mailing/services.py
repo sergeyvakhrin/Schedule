@@ -23,13 +23,15 @@ from users.models import User
 STYLE_BTN = 'style="height:;width:80px"'
 
 
-def clean_lessonform_create(self):
-    date_control = self.cleaned_data['date_lesson']
+def clean_lessonform_create(self, date_control=False):
+    if not date_control:
+        date_control = self.cleaned_data['date_lesson']
     time_control = self.cleaned_data['time_lesson']
     audience_control = self.cleaned_data['audience']
     staffPerson = self.cleaned_data['staffPerson']
     student_list = self.cleaned_data['student']
     group_list_in_cleaned_data = self.cleaned_data['groupstudents']
+
     audience_count = Audience.objects.all().count()
     # audience_count_free = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=None).count()
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
@@ -37,28 +39,28 @@ def clean_lessonform_create(self):
 
     if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
         if audience_count <= lesson_count:
-            return (False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время.")
-        return (False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
+            return False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время."
+        return False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время."
 
     if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
-        return (False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время.")
+        return False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время."
 
     for student in student_list:
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
-            return (False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время.")
+            return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
 
     for group in group_list_in_cleaned_data:
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-            return (False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время.")
+            return False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время."
 
     for lesson in lesson_list:
         for group in lesson.groupstudents.all():
             users = group.users.all()
             for student in student_list:
                 if student.name in users:
-                    return (False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время.")
+                    return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время."
 
-    return (True, self.cleaned_data)
+    return True, self.cleaned_data
 
 
 def get_month_year(date_form):
@@ -324,7 +326,6 @@ def create_period_lesson(self, form):
     day_start = form.cleaned_data['date_lesson']
     period = form.cleaned_data['period']
     lesson_create_list = []
-    print(day_start, period)
 
     if period == CHOICES_PERIOD_LESSON['Каждый день']:
         day_stop = day_start + timedelta(days=29)
@@ -338,11 +339,11 @@ def create_period_lesson(self, form):
     else:
         day_stop = datetime.now().date()
         time_delta = 0
-    print(day_stop, time_delta)
 
     while day_start < day_stop:
         day_start = day_start + timedelta(days=time_delta)
-        slot_control, message_mistake = clean_lessonform_create(form)
+        slot_control, message_mistake = clean_lessonform_create(form, day_start)
+        # print(slot_control, message_mistake)
         if slot_control:
             lesson = Lesson.objects.create(
                 date_lesson=day_start,
@@ -362,7 +363,8 @@ def create_period_lesson(self, form):
             lesson_create_list.append(lesson)
         else:
             lesson_create_list.append(message_mistake)
-    print()
+    for lesson in lesson_create_list:
+        print(lesson)
     return lesson_create_list
 
 
