@@ -61,6 +61,12 @@ class LessonFormCreate(StyleMixin, ModelForm):
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
 
+    # def clean_period(self):
+    #     """ Отслеживаем и создаем периодические уроки. """
+    #     cleaned_data = self.cleaned_data['period']
+    #     cleaned_data = create_period_lesson(cleaned_data)
+    #     return cleaned_data
+
 
 class LessonFormUpdate(StyleMixin, ModelForm):
     """ Форма для обновления урока """

@@ -24,7 +24,7 @@ from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStude
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
-    get_student_group_list, get_staff_person, STYLE_BTN
+    get_student_group_list, get_staff_person, STYLE_BTN, create_period_lesson
 from users.forms import UserProfileForm
 from users.models import User
 
@@ -124,6 +124,13 @@ class LessonCreateView(CreateView):
         kwargs['request'] = self.request
         return kwargs
 
+    # def form_valid(self, form):
+    #     """ Создаем периодические уроки. """
+    #     create_period_lesson(self, form)
+    #
+    #
+    #     return super().form_valid(form)
+
 
 class LessonDetailView(DetailView):
     """ Просмотр урока """
@@ -161,7 +168,7 @@ class StaffPersonListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
-            context = get_content_if(context, month, year, queryset_db, object_content)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -278,7 +285,7 @@ class AudienceListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, audience=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, audience=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -329,7 +336,7 @@ class StudentListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, student=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, student=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -395,7 +402,7 @@ class GroupStudentsListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context

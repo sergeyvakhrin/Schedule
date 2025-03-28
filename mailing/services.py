@@ -1,5 +1,5 @@
 from calendar import Calendar
-from datetime import datetime
+from datetime import datetime, timedelta
 import smtplib
 from datetime import timedelta
 
@@ -10,12 +10,13 @@ from email.mime.text import MIMEText
 
 import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
+from django.contrib.messages.context_processors import messages
 from django.core.mail import send_mail
 
 from config.settings import EMAIL_HOST_USER
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
-    CHOICES_TIME_LESSON
+    CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON
 
 from users.models import User
 
@@ -35,25 +36,27 @@ def clean_lessonform_create(self):
     lesson_count = lesson_list.count()
 
     if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
-        return (False, f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
+        if audience_count <= lesson_count:
+            return (False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время.")
+        return (False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
 
     if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
-        return (False, f"Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время.")
+        return (False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время.")
 
     for student in student_list:
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
-            return (False, f"Ученик {student.name} в это время уже учится! Выберите другое время.")
+            return (False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время.")
 
     for group in group_list_in_cleaned_data:
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-            return (False, f"Группа {group.name} в это время уже учится! Выберите другое время.")
+            return (False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время.")
 
     for lesson in lesson_list:
         for group in lesson.groupstudents.all():
             users = group.users.all()
             for student in student_list:
                 if student.name in users:
-                    return (False, f"Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время.")
+                    return (False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время.")
 
     return (True, self.cleaned_data)
 
@@ -313,6 +316,42 @@ def send_my_mail(
     return mail.send()
 
 
+#########################################################################
+
+
+def create_period_lesson(self, form):
+    """ Создание периодических уроков. """
+    print(self)
+    print(form)
+    day_start = form.cleaned_data['date_lesson']
+    period = form.cleaned_data['period']
+    lesson_create_list = []
+    if period == CHOICES_PERIOD_LESSON['Каждый день']:
+        day_stop = day_start + timedelta(days=29)
+        while day_start > day_stop:
+            day_start += day_start + timedelta(days=1)
+            slot_control, message_mistake = clean_lessonform_create(form)
+            if slot_control:
+                lesson = Lesson.objects.create(
+                    date_lesson=day_start,
+                    time_lesson=form.cleaned_data['time_lesson'],
+                    period=form.cleaned_data['period'],
+                    discipline=form.cleaned_data['discipline'],
+                    description=form.cleaned_data['description'],
+                    staffPerson=form.cleaned_data['staffPerson'],
+                    audience=form.cleaned_data['audience'],
+                    price=form.cleaned_data['price'],
+                    is_active=form.cleaned_data['is_active'],
+                )
+                students = form.cleaned_data['student']
+                groupstudents = form.cleaned_data['groupstudents']
+                lesson.student.set(students)
+                lesson.groupstudents.set(groupstudents)
+                lesson_create_list.append(lesson)
+            else:
+                lesson_create_list.append(message_mistake)
+    print()
+    return
 
 
 
