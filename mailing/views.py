@@ -124,12 +124,15 @@ class LessonCreateView(CreateView):
         kwargs['request'] = self.request
         return kwargs
 
-    # def form_valid(self, form):
-    #     """ Создаем периодические уроки. """
-    #     create_period_lesson(self, form)
-    #
-    #
-    #     return super().form_valid(form)
+    def form_valid(self, form):
+        """ Создаем периодические уроки. """
+
+        if form.cleaned_data.get('period') is not None:
+
+            lesson_create_list = create_period_lesson(self, form)
+
+
+        return super().form_valid(form)
 
 
 class LessonDetailView(DetailView):
@@ -483,7 +486,7 @@ class DateScheduleListView(ListView):
                             color = lesson.audience.color if lesson.audience else 'dark'
                             student_group_list = get_student_group_list(lesson)
                             staff_person = get_staff_person(lesson)
-                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{staff_person}<br>{student_group_list}</a>'
+                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:8]}<br>{student_group_list[:8]}</a>'
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:

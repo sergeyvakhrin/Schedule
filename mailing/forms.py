@@ -27,6 +27,8 @@ class LessonFormCreate(StyleMixin, ModelForm):
         model = Lesson
         fields = '__all__'
 
+    # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
+
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """

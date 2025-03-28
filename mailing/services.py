@@ -105,7 +105,7 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                 lessons_list_name = []
                 for lesson in lesson_in_date_timeslot:
                     color = lesson.audience.color if lesson.audience else 'dark'
-                    slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name}</a>'
+                    slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
                     lessons_list_name.append(slot)
 
                 if btn_add:
@@ -321,37 +321,49 @@ def send_my_mail(
 
 def create_period_lesson(self, form):
     """ Создание периодических уроков. """
-    print(self)
-    print(form)
     day_start = form.cleaned_data['date_lesson']
     period = form.cleaned_data['period']
     lesson_create_list = []
+    print(day_start, period)
+
     if period == CHOICES_PERIOD_LESSON['Каждый день']:
         day_stop = day_start + timedelta(days=29)
-        while day_start > day_stop:
-            day_start += day_start + timedelta(days=1)
-            slot_control, message_mistake = clean_lessonform_create(form)
-            if slot_control:
-                lesson = Lesson.objects.create(
-                    date_lesson=day_start,
-                    time_lesson=form.cleaned_data['time_lesson'],
-                    period=form.cleaned_data['period'],
-                    discipline=form.cleaned_data['discipline'],
-                    description=form.cleaned_data['description'],
-                    staffPerson=form.cleaned_data['staffPerson'],
-                    audience=form.cleaned_data['audience'],
-                    price=form.cleaned_data['price'],
-                    is_active=form.cleaned_data['is_active'],
-                )
-                students = form.cleaned_data['student']
-                groupstudents = form.cleaned_data['groupstudents']
-                lesson.student.set(students)
-                lesson.groupstudents.set(groupstudents)
-                lesson_create_list.append(lesson)
-            else:
-                lesson_create_list.append(message_mistake)
+        time_delta = 1
+    elif period == CHOICES_PERIOD_LESSON['Каждую неделю']:
+        day_stop = day_start + timedelta(days=89)
+        time_delta = 7
+    elif period == CHOICES_PERIOD_LESSON['Каждый месяц']:
+        day_stop = day_start + timedelta(days=394)
+        time_delta = 30.41
+    else:
+        day_stop = datetime.now().date()
+        time_delta = 0
+    print(day_stop, time_delta)
+
+    while day_start < day_stop:
+        day_start = day_start + timedelta(days=time_delta)
+        slot_control, message_mistake = clean_lessonform_create(form)
+        if slot_control:
+            lesson = Lesson.objects.create(
+                date_lesson=day_start,
+                time_lesson=form.cleaned_data['time_lesson'],
+                period=form.cleaned_data['period'],
+                discipline=form.cleaned_data['discipline'],
+                description=form.cleaned_data['description'],
+                staffPerson=form.cleaned_data['staffPerson'],
+                audience=form.cleaned_data['audience'],
+                price=form.cleaned_data['price'],
+                is_active=form.cleaned_data['is_active'],
+            )
+            students = form.cleaned_data['student']
+            groupstudents = form.cleaned_data['groupstudents']
+            lesson.student.set(students)
+            lesson.groupstudents.set(groupstudents)
+            lesson_create_list.append(lesson)
+        else:
+            lesson_create_list.append(message_mistake)
     print()
-    return
+    return lesson_create_list
 
 
 
