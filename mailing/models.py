@@ -47,7 +47,7 @@ class Discipline(models.Model):
 class Student(models.Model):
     """ Класс для модели учащихся """
     name = models.OneToOneField(User, verbose_name='Студент', on_delete=models.CASCADE)
-    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    discipline = models.ManyToManyField(Discipline, **NULLABLE, verbose_name='Дисциплина', related_name='discipline')
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR)
     is_active = models.BooleanField(default=True, verbose_name="Учится")

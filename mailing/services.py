@@ -22,19 +22,6 @@ from users.models import User
 STYLE_BTN = 'style="height:;width:80px"'
 
 
-# EMAIL_ = get_email_settings()
-#
-# EMAIL_HOST = EMAIL_['EMAIL_HOST_Organization']
-# EMAIL_PORT = EMAIL_['EMAIL_PORT_Organization']
-# EMAIL_HOST_USER = EMAIL_['EMAIL_HOST_USER_Organization']
-# EMAIL_HOST_PASSWORD = EMAIL_['EMAIL_HOST_PASSWORD_Organization']
-# EMAIL_USE_SSL = EMAIL_['EMAIL_USE_SSL_Organization']
-#
-#
-# SERVER_EMAIL = EMAIL_HOST_USER
-# DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-
-
 def clean_lessonform_create(self):
     date_control = self.cleaned_data['date_lesson']
     time_control = self.cleaned_data['time_lesson']

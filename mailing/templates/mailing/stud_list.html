@@ -18,7 +18,11 @@
 
                     <div class="card-body">
                         <p class="card-text">Имя: {{ object.name.first_name }} {{ object.name.last_name }}</p>
-                        <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                        <p class="card-text">Дисциплина:
+                                    {% for discip in object.discipline.all %}
+                                        {{ discip }}
+                                    {% endfor %}
+                        </p>
                         <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
                         <p class="card-text">Учится: {{ object.is_active }}</p>
                     </div>
