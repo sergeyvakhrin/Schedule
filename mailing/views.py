@@ -10,6 +10,7 @@ from django.core.exceptions import PermissionDenied
 from django.forms import inlineformset_factory
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
+from django.template.context_processors import request
 from django.template.response import TemplateResponse
 from django.urls import reverse_lazy, reverse
 from django.utils.dateparse import parse_time
@@ -20,7 +21,7 @@ from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
-    CHOICES_TIME_LESSON
+    CHOICES_TIME_LESSON, ReportLesson
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
@@ -114,7 +115,7 @@ class LessonCreateView(CreateView):
     """ Создание урока """
     model = Lesson
     form_class = LessonFormCreate
-    success_url = reverse_lazy('mailing:lesson_schedule',)
+    success_url = reverse_lazy('mailing:creation_report',)
 
     # TODO реализовать def get_queryset передача в форму доступных слотов времени
 
@@ -126,13 +127,38 @@ class LessonCreateView(CreateView):
 
     def form_valid(self, form):
         """ Создаем периодические уроки. """
+        ReportLesson.objects.all().delete()
+        report_lesson = ReportLesson.objects.create(
+            date_lesson=form.cleaned_data['date_lesson'],
+            time_lesson=form.cleaned_data['time_lesson'],
+            period=form.cleaned_data['period'],
+            discipline=form.cleaned_data['discipline'],
+            description=form.cleaned_data['description'],
+            staffPerson=form.cleaned_data['staffPerson'],
+            audience=form.cleaned_data['audience'],
+            price=form.cleaned_data['price'],
+            is_active=form.cleaned_data['is_active'],
+        )
+        students = form.cleaned_data['student']
+        groupstudents = form.cleaned_data['groupstudents']
+        report_lesson.student.set(students)
+        report_lesson.groupstudents.set(groupstudents)
 
         if form.cleaned_data.get('period') is not None:
-
-            lesson_create_list = create_period_lesson(self, form)
-
+            queryset_report_create = create_period_lesson(self, form)
 
         return super().form_valid(form)
+
+    def get_success_url(self):
+        period = self.object.period
+        if period:
+            return reverse_lazy('mailing:creation_report')
+        return reverse_lazy('mailing:lesson_schedule')
+
+
+class LessonReportListView(ListView):
+    """ Вывод отчета о создании уроков """
+    model = ReportLesson
 
 
 class LessonDetailView(DetailView):

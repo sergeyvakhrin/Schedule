@@ -129,6 +129,31 @@ class Lesson(models.Model):
         verbose_name_plural = "Уроки в расписании"
 
 
+class ReportLesson(models.Model):
+    """ Класс для модели Главного расписания """
+    date_lesson = models.DateField(verbose_name="Дата урока")
+    time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
+    period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
+    discipline = models.ForeignKey(Discipline, verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    staffPerson = models.ForeignKey(StaffPerson, verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
+    audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
+    student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='report_student_list')
+    groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='report_group_list')
+    price = models.FloatField(verbose_name='Цена за данный урок', default=0)
+    is_active = models.BooleanField(default=True, verbose_name="Доступен")
+    report = models.CharField(max_length=255, verbose_name="Отчет о создании", default='Создан')
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.discipline}"
+
+    class Meta:
+        verbose_name = "Урок в расписании"
+        verbose_name_plural = "Уроки в расписании"
+
+
+
 class DateSchedule(models.Model):
     """ Класс для модели Даты для расписания """
     date_schedule = models.DateField(verbose_name="Дата", default=None)

@@ -16,7 +16,7 @@ from django.core.mail import send_mail
 from config.settings import EMAIL_HOST_USER
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
-    CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON
+    CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON, ReportLesson
 
 from users.models import User
 
@@ -325,7 +325,6 @@ def create_period_lesson(self, form):
     """ Создание периодических уроков. """
     day_start = form.cleaned_data['date_lesson']
     period = form.cleaned_data['period']
-    lesson_create_list = []
 
     if period == CHOICES_PERIOD_LESSON['Каждый день']:
         day_stop = day_start + timedelta(days=29)
@@ -337,14 +336,17 @@ def create_period_lesson(self, form):
         day_stop = day_start + timedelta(days=394)
         time_delta = 30.41
     else:
-        day_stop = datetime.now().date()
-        time_delta = 0
+        day_stop = day_start
+        time_delta = 1
 
-    while day_start < day_stop:
+    while day_start <= day_stop:
+
         day_start = day_start + timedelta(days=time_delta)
+
         slot_control, message_mistake = clean_lessonform_create(form, day_start)
-        # print(slot_control, message_mistake)
+
         if slot_control:
+
             lesson = Lesson.objects.create(
                 date_lesson=day_start,
                 time_lesson=form.cleaned_data['time_lesson'],
@@ -360,12 +362,42 @@ def create_period_lesson(self, form):
             groupstudents = form.cleaned_data['groupstudents']
             lesson.student.set(students)
             lesson.groupstudents.set(groupstudents)
-            lesson_create_list.append(lesson)
+
+            report_lesson = ReportLesson.objects.create(
+                date_lesson=day_start,
+                time_lesson=form.cleaned_data['time_lesson'],
+                period=form.cleaned_data['period'],
+                discipline=form.cleaned_data['discipline'],
+                description=form.cleaned_data['description'],
+                staffPerson=form.cleaned_data['staffPerson'],
+                audience=form.cleaned_data['audience'],
+                price=form.cleaned_data['price'],
+                is_active=form.cleaned_data['is_active'],
+            )
+            report_lesson.student.set(students)
+            report_lesson.groupstudents.set(groupstudents)
+
         else:
-            lesson_create_list.append(message_mistake)
-    for lesson in lesson_create_list:
-        print(lesson)
-    return lesson_create_list
+            report_lesson = ReportLesson.objects.create(
+                date_lesson=day_start,
+                time_lesson=form.cleaned_data['time_lesson'],
+                period=form.cleaned_data['period'],
+                discipline=form.cleaned_data['discipline'],
+                description=form.cleaned_data['description'],
+                staffPerson=form.cleaned_data['staffPerson'],
+                audience=form.cleaned_data['audience'],
+                price=form.cleaned_data['price'],
+                is_active=form.cleaned_data['is_active'],
+                report=message_mistake
+            )
+            students = form.cleaned_data['student']
+            groupstudents = form.cleaned_data['groupstudents']
+            report_lesson.student.set(students)
+            report_lesson.groupstudents.set(groupstudents)
+
+
+
+    return ReportLesson.objects.all()
 
 
 
