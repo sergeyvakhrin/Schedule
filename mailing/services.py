@@ -388,16 +388,33 @@ def create_period_lesson(self, form):
                 audience=form.cleaned_data['audience'],
                 price=form.cleaned_data['price'],
                 is_active=form.cleaned_data['is_active'],
-                report=message_mistake
+                report=message_mistake,
             )
             students = form.cleaned_data['student']
             groupstudents = form.cleaned_data['groupstudents']
             report_lesson.student.set(students)
             report_lesson.groupstudents.set(groupstudents)
 
-
-
     return ReportLesson.objects.all()
+
+
+def lesson_report_delete():                # TODO: ПЕРЕДЕЛАТЬ этот ужас через один запрос к базе через id
+    """ Функцию удаления созданных периодических уроков """
+    report = ReportLesson.objects.all()
+    for lesson in report:
+        if lesson.report == 'Создан':
+            Lesson.objects.filter(
+                date_lesson=lesson.date_lesson,
+                time_lesson=lesson.time_lesson,
+                period=lesson.period,
+                discipline=lesson.discipline,
+                description=lesson.description,
+                staffPerson=lesson.staffPerson,
+                audience=lesson.audience,
+                price=lesson.price,
+                is_active=lesson.is_active,
+            ).delete()
+    return ReportLesson.objects.all().delete()
 
 
 

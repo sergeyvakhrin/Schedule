@@ -14,6 +14,7 @@ from django.template.context_processors import request
 from django.template.response import TemplateResponse
 from django.urls import reverse_lazy, reverse
 from django.utils.dateparse import parse_time
+from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
@@ -25,7 +26,7 @@ from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStude
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
-    get_student_group_list, get_staff_person, STYLE_BTN, create_period_lesson
+    get_student_group_list, get_staff_person, STYLE_BTN, create_period_lesson, lesson_report_delete
 from users.forms import UserProfileForm
 from users.models import User
 
@@ -115,7 +116,7 @@ class LessonCreateView(CreateView):
     """ Создание урока """
     model = Lesson
     form_class = LessonFormCreate
-    success_url = reverse_lazy('mailing:creation_report',)
+    # success_url = reverse_lazy('mailing:creation_report',)
 
     # TODO реализовать def get_queryset передача в форму доступных слотов времени
 
@@ -127,7 +128,8 @@ class LessonCreateView(CreateView):
 
     def form_valid(self, form):
         """ Создаем периодические уроки. """
-        ReportLesson.objects.all().delete()
+
+        ReportLesson.objects.all().delete()      # TODO: ПЕРЕДЕЛАТЬ этот ужас через один запрос к базе через id. Возможно нужно переопределить другой метод, так как в этом втыкаемся в создание первого урока.
         report_lesson = ReportLesson.objects.create(
             date_lesson=form.cleaned_data['date_lesson'],
             time_lesson=form.cleaned_data['time_lesson'],
@@ -138,6 +140,7 @@ class LessonCreateView(CreateView):
             audience=form.cleaned_data['audience'],
             price=form.cleaned_data['price'],
             is_active=form.cleaned_data['is_active'],
+
         )
         students = form.cleaned_data['student']
         groupstudents = form.cleaned_data['groupstudents']
@@ -159,6 +162,16 @@ class LessonCreateView(CreateView):
 class LessonReportListView(ListView):
     """ Вывод отчета о создании уроков """
     model = ReportLesson
+
+
+class LessonReportDeleteListView(ListView):
+    """ Контроллер отмены создания периодических уроков """
+    model = ReportLesson
+
+    def dispatch(self, request, *args, **kwargs):
+        """ Вызываем функцию удаления созданных периодических уроков """
+        lesson_report_delete()
+        return super().dispatch(request, *args, **kwargs)
 
 
 class LessonDetailView(DetailView):
