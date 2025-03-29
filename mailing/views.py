@@ -515,7 +515,7 @@ class DateScheduleListView(ListView):
                 for audience_slot in audience_db:
                     temp_list = [audience_slot.name]
                     if len(temp_list) == 1:
-                        temp_list.append('Дисциплина\nПреподаватель\nУченик')
+                        temp_list.append(f'<p style="width:100px;">Дисциплина\nПреподаватель\nУченик</p>')
                     for time_slots in CHOICES_TIME_LESSON:
                         time_slot = time_slots[1]
                         if time_slot == '------':
@@ -525,7 +525,7 @@ class DateScheduleListView(ListView):
                             color = lesson.audience.color if lesson.audience else 'dark'
                             student_group_list = get_student_group_list(lesson)
                             staff_person = get_staff_person(lesson)
-                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:8]}<br>{student_group_list[:8]}</a>'
+                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:

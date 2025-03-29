@@ -13,100 +13,84 @@
 </head>
 <body>
 
+<div class="container-fluid">
+
 <header data-bs-theme="dark">
     {% include 'mailing/includes/inc_menu.html' %}
 </header>
 
 
-<div class="container-fluid">
 
     {% if user.is_authenticated %}
-
         {% include 'mailing/includes/schedule.html' %}
-
-
-<!--        <div class="pricing-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">-->
-<!--            {% if request.path == "/" %}-->
-<!--                <h1 class="display-4">Расписание</h1>-->
-<!--                <p class="lead">Сервис онлайн расписаний - это отличный вариант планирования ваших дел</p>-->
-<!--                <p class="lead">Количество расписаний всего: {{ mailings_list.count }}, Kоличество пользователей: {{ mailings_is_published.count }}, Загруженность расписания: {{ clients_list.count }} </p>-->
-<!--            {% endif %}-->
-<!--            {% if user.is_authenticated %}-->
-<!--        &lt;!&ndash;       if perms.mailing.add_message &ndash;&gt;-->
-<!--                    <a class="btn btn-primary" href="#" role="button">Создать Событие</a>-->
-<!--                    <a class="btn btn-primary" href="#" role="button">Создать Рассылку</a>-->
-<!--                    <a class="btn btn-primary" href="#" role="button">Добавить Клиента</a>-->
-<!--                    <a class="btn btn-primary" href="{% url 'blog:blog_create' %}" role="button">Добавить Статью</a>-->
-<!--        &lt;!&ndash;       endif &ndash;&gt;-->
-<!--            {% endif %}-->
-<!--        </div>-->
-
     {% endif %}
 
-{% block content %}
-{% endblock %}
+    {% block content %}
+    {% endblock %}
 
 
-{% if request.path == "/" %}
-    <div class="album py-5 bg-body-tertiary">
-        <div class="container">
-            <div class="col-12">
-                <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
-                    <div class="carousel-inner">
-                        <div class="carousel-item active">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/slides/041.webp" class="d-block w-100" alt="...">
-                        </div>
-                        <div class="carousel-item">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/slides/043.webp" class="d-block w-100" alt="...">
-                        </div>
-                        <div class="carousel-item">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/slides/042.webp" class="d-block w-100" alt="...">
-                        </div>
-                    </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying"
-                            data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Предыдущий</span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying"
-                            data-bs-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Следующий</span>
-                    </button>
-                </div>
-
-            </div>
-        </div>
-    </div>
-{% endif %}
-
-
-<div class="album bg-body-tertiary">
     {% if request.path == "/" %}
-    <div class="container">
-        <a class="btn btn-outline-info form-control text-center" href="{% url 'blog:blog_list' %}">Блог Школы</a>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+        <div class="album py-5 bg-body-tertiary">
+            <div class="container">
+                <div class="col-12">
+                    <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <img src="https://mdbcdn.b-cdn.net/img/new/slides/041.webp" class="d-block w-100" alt="...">
+                            </div>
+                            <div class="carousel-item">
+                                <img src="https://mdbcdn.b-cdn.net/img/new/slides/043.webp" class="d-block w-100" alt="...">
+                            </div>
+                            <div class="carousel-item">
+                                <img src="https://mdbcdn.b-cdn.net/img/new/slides/042.webp" class="d-block w-100" alt="...">
+                            </div>
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Предыдущий</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Следующий</span>
+                        </button>
+                    </div>
 
-            {% for object in blog_list %}
-            <a class="btn" href="{% url 'blog:blog_detail' object.pk %}">
-            <div class="col">
-                <div class="card shadow-sm">
-                    <img src="{{ object.image | media_filter }}">
-                    <div class="card-body">
-                        <p class="card-text">Тема: {{ object.title }}</p>
-                        <p class="card-text">Статус: {{ object.post | slice:":100" }}<span style="color:blue;"><u>... Далее</u></span></p>
-                        <p class="card-text">Кол-во просмотров: {{ object.views_count }}</p>
-                        <div class="d-flex justify-content-between align-items-center">
+                </div>
+            </div>
+        </div>
+    {% endif %}
 
+
+    <div class="album bg-body-tertiary">
+        {% if request.path == "/" %}
+        <div class="container">
+            <a class="btn btn-outline-info form-control text-center" href="{% url 'blog:blog_list' %}">Блог Школы</a>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+
+                {% for object in blog_list %}
+                <a class="btn" href="{% url 'blog:blog_detail' object.pk %}">
+                <div class="col">
+                    <div class="card shadow-sm">
+                        <img src="{{ object.image | media_filter }}">
+                        <div class="card-body">
+                            <p class="card-text">Тема: {{ object.title }}</p>
+                            <p class="card-text">Статус: {{ object.post | slice:":100" }}<span style="color:blue;"><u>... Далее</u></span></p>
+                            <p class="card-text">Кол-во просмотров: {{ object.views_count }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+
+                            </div>
                         </div>
                     </div>
                 </div>
+                </a>
+                {% endfor %}
             </div>
-            </a>
-            {% endfor %}
         </div>
+        {% endif %}
     </div>
-    {% endif %}
+
 </div>
 
 
