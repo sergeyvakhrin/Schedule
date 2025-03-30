@@ -27,6 +27,8 @@ class LessonFormCreate(StyleMixin, ModelForm):
         model = Lesson
         fields = '__all__'
 
+    # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
+
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -60,6 +62,12 @@ class LessonFormCreate(StyleMixin, ModelForm):
         if self.cleaned_data['discipline'] is None:
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
+
+    # def clean_period(self):
+    #     """ Отслеживаем и создаем периодические уроки. """
+    #     cleaned_data = self.cleaned_data['period']
+    #     cleaned_data = create_period_lesson(cleaned_data)
+    #     return cleaned_data
 
 
 class LessonFormUpdate(StyleMixin, ModelForm):

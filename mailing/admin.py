@@ -24,7 +24,7 @@ class DisciplineAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+    list_display = ('id', 'name', 'description', 'discount', 'is_active')
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """

@@ -1,0 +1,34 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+        {% if user.is_staff %}
+        <p class="form-control text-center"> Отчет о создании урока </p>
+        <a type="button" class="btn btn-outline-danger form-control text-center" href="{% url 'mailing:creation_delete' %}"> Отменить создание очереди уроков </a>
+        {% endif %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+
+            {% for object in object_list %}
+
+            <div class="col">
+                <div class="card shadow-sm">
+
+                    <div class="card-body">
+                        <p class="card-text">{{ object.date_lesson }} {{ object.time_lesson }}</p>
+                        <p class="card-text">{{ object.audience }} {{ object.discipline }}</p>
+                        <p class="card-text">{{ object.report }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

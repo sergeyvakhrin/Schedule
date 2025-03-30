@@ -7,7 +7,7 @@ from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
 PERCENTAGE_VALIDATOR = [MinValueValidator(0), MaxValueValidator(100)]
-CHOICES_TIME_LESSON =  [(None, '------')] + [(dt.time(hour=x), '{:02d}:00'.format(x)) for x in range(8, 21)] # TODO: добавить динамическое формирование в зависимости от продолжительности урока
+CHOICES_TIME_LESSON =  [(None, '------')] + [(dt.time(hour=x), '{:02d}:00'.format(x)) for x in range(9, 21)] # TODO: добавить динамическое формирование в зависимости от продолжительности урока
 CHOICES_PERIOD_LESSON = {None: '------', 'Каждый день': 'Каждый день','Каждую неделю': 'Каждую неделю', 'Каждый месяц': 'Каждый месяц'}
 
 
@@ -47,7 +47,7 @@ class Discipline(models.Model):
 class Student(models.Model):
     """ Класс для модели учащихся """
     name = models.OneToOneField(User, verbose_name='Студент', on_delete=models.CASCADE)
-    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    discipline = models.ManyToManyField(Discipline, **NULLABLE, verbose_name='Дисциплина', related_name='discipline')
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR)
     is_active = models.BooleanField(default=True, verbose_name="Учится")
@@ -127,6 +127,32 @@ class Lesson(models.Model):
     class Meta:
         verbose_name = "Урок в расписании"
         verbose_name_plural = "Уроки в расписании"
+
+
+class ReportLesson(models.Model):
+    """ Класс для модели Главного расписания """
+    date_lesson = models.DateField(verbose_name="Дата урока")
+    time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
+    period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
+    discipline = models.ForeignKey(Discipline, verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    staffPerson = models.ForeignKey(StaffPerson, verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
+    audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
+    student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='report_student_list')
+    groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='report_group_list')
+    price = models.FloatField(verbose_name='Цена за данный урок', default=0)
+    is_active = models.BooleanField(default=True, verbose_name="Доступен")
+    report = models.CharField(max_length=255, verbose_name="Отчет о создании", default='Создан')
+    lesson = models.ForeignKey(Lesson, verbose_name='Урок', on_delete=models.SET_NULL, **NULLABLE)
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.lesson} {self.report}"
+
+    class Meta:
+        verbose_name = "Отчет"
+        verbose_name_plural = "Отчеты"
+
 
 
 class DateSchedule(models.Model):

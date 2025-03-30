@@ -6,7 +6,8 @@ from mailing.views import home, LessonListView, StaffPersonListView, Disciplines
     StudentListView, GroupStudentsListView, DateScheduleListView, LessonCreateView, LessonDetailView, LessonUpdateView, \
     LessonDeleteView, StaffListView, StaffDetailView, StaffUpdateView, StudListView, StudDetailView, StudUpdateView, \
     GroupListView, GroupDetailView, GroupUpdateView, DiscipListView, DiscipDetailView, DiscipUpdateView, AudienListView, \
-    AudienDetailView, AudienUpdateView, DiscipCreateView, AudienCreateView, GroupCreateView
+    AudienDetailView, AudienUpdateView, DiscipCreateView, AudienCreateView, GroupCreateView, LessonReportListView, \
+    LessonReportDeleteListView
 
 app_name = MailingConfig.name
 
@@ -24,6 +25,11 @@ urlpatterns = [
     path('lesson/<int:pk>/', LessonDetailView.as_view(), name='lesson_detail'),
     path('lesson/<int:pk>/update/', LessonUpdateView.as_view(), name="lesson_update"),
     path('lesson<int:pk>/delete/', LessonDeleteView.as_view(), name="lesson_delete"),
+
+    path('lesson/report/', LessonReportListView.as_view(), name='creation_report'),
+    # TODO: Добавить возможность проваливаться в детали созданных или не созданных уроков для изменения, когда переделаю работы ReportLesson через ID, а пока это не возможно
+    path('lesson/report/delete/', LessonReportDeleteListView.as_view(), name='creation_delete'),
+
 
     path('teacher/', StaffListView.as_view(), name='staff_list'),
     path('teacher/<int:pk>/', StaffPersonListView.as_view(), name='teacher_schedule'),

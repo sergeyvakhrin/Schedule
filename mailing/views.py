@@ -10,9 +10,11 @@ from django.core.exceptions import PermissionDenied
 from django.forms import inlineformset_factory
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
+from django.template.context_processors import request
 from django.template.response import TemplateResponse
 from django.urls import reverse_lazy, reverse
 from django.utils.dateparse import parse_time
+from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
@@ -20,11 +22,11 @@ from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
-    CHOICES_TIME_LESSON
+    CHOICES_TIME_LESSON, ReportLesson
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
-    get_student_group_list, get_staff_person, STYLE_BTN
+    get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete
 from users.forms import UserProfileForm
 from users.models import User
 
@@ -96,8 +98,8 @@ class LessonListView(ListView):
         object_content = ''
         context, month, year = get_head_get_context_data(self, context, object_content)
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month)
+        if queryset_db:
             context = get_content_if(context, month, year, queryset_db, btn_add=True)
         else:
             context = get_content_else(context, month, year)
@@ -114,7 +116,7 @@ class LessonCreateView(CreateView):
     """ Создание урока """
     model = Lesson
     form_class = LessonFormCreate
-    success_url = reverse_lazy('mailing:lesson_schedule',)
+    # success_url = reverse_lazy('mailing:creation_report',)
 
     # TODO реализовать def get_queryset передача в форму доступных слотов времени
 
@@ -123,6 +125,30 @@ class LessonCreateView(CreateView):
         kwargs = super(LessonCreateView, self).get_form_kwargs()
         kwargs['request'] = self.request
         return kwargs
+
+
+    def get_success_url(self):
+        """ Создаем отчет о созданных периодических уроках. """
+        period = self.object.period
+        if period:
+            create_period_lesson(self)
+            return reverse_lazy('mailing:creation_report')
+        return reverse_lazy('mailing:lesson_schedule')
+
+
+class LessonReportListView(ListView):
+    """ Вывод отчета о создании уроков """
+    model = ReportLesson
+
+
+class LessonReportDeleteListView(ListView):
+    """ Контроллер отмены создания периодических уроков """
+    model = ReportLesson
+
+    def dispatch(self, request, *args, **kwargs):
+        """ Вызываем функцию удаления созданных периодических уроков """
+        lesson_report_delete()
+        return super().dispatch(request, *args, **kwargs)
 
 
 class LessonDetailView(DetailView):
@@ -134,7 +160,7 @@ class LessonUpdateView(UpdateView):
     """ Изменение урока """
     model = Lesson
     form_class = LessonFormUpdate
-    success_url = reverse_lazy('mailing:lesson_schedule',)
+    success_url = reverse_lazy('mailing:lesson_schedule', )
 
 
 class LessonDeleteView(DeleteView):
@@ -161,7 +187,7 @@ class StaffPersonListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
-            context = get_content_if(context, month, year, queryset_db, object_content)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -278,7 +304,7 @@ class AudienceListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, audience=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, audience=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -329,7 +355,7 @@ class StudentListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, student=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, student=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -395,7 +421,7 @@ class GroupStudentsListView(ListView):
         # Формируем строки таблицы по временнЫм слотам.
         if Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content).exists():
             queryset_db = Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content)
-            context = get_content_if(context, month, year, queryset_db)
+            context = get_content_if(context, month, year, queryset_db, btn_add=False)
         else:
             context = get_content_else(context, month, year)
         return context
@@ -466,7 +492,7 @@ class DateScheduleListView(ListView):
                 for audience_slot in audience_db:
                     temp_list = [audience_slot.name]
                     if len(temp_list) == 1:
-                        temp_list.append('Дисциплина\nПреподаватель\nУченик')
+                        temp_list.append(f'<p style="width:100px;">Дисциплина\nПреподаватель\nУченик</p>')
                     for time_slots in CHOICES_TIME_LESSON:
                         time_slot = time_slots[1]
                         if time_slot == '------':
@@ -476,11 +502,11 @@ class DateScheduleListView(ListView):
                             color = lesson.audience.color if lesson.audience else 'dark'
                             student_group_list = get_student_group_list(lesson)
                             staff_person = get_staff_person(lesson)
-                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{staff_person}<br>{student_group_list}</a>'
+                            slot = f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:
-                            temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
                     context['time_slot'].append(temp_list)
 
             else:
@@ -492,7 +518,7 @@ class DateScheduleListView(ListView):
                         time_slot = time_slots[1]
                         if time_slot == '------':
                             continue
-                        temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
                     context['time_slot'].append(temp_list)
         return context
 

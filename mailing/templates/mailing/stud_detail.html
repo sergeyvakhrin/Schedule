@@ -16,7 +16,11 @@
                 <p class="card-text">Почта: {{ object.name.email }}</p>
                 <p class="card-text">Телефон: {{ object.name.phone }}</p>
                 <p class="card-text">Телеграм: {{ object.name.tg_name }}</p>
-                <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                <p class="card-text">Дисциплины:
+                                    {% for discip in object.discipline.all %}
+                                        {{ discip }}
+                                    {% endfor %}
+                </p>
                 <p class="card-text">Страна: {{ object.name.country }}</p>
                 <p class="card-text">Почта подтверждена: {{ object.name.email_confirm }}</p>
                 <p class="card-text">Телефон подтвержден: {{ object.name.phone_confirm }}</p>
