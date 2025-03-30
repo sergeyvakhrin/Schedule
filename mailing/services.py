@@ -34,6 +34,20 @@ def clean_lessonform_create(self, date_control=False):
     return control_ok, message_mistake
 
 
+# def clean_reportlessonform(self, date_control=False):
+#     """ Подготовка данных на валидацию при обновлении одного урока из репорта для выдачи ошибки в форму """
+#     lesson = self.instance.lesson
+#     if not date_control:
+#         date_control = lesson.date_lesson if lesson else self.cleaned_data['date_lesson']
+#     time_control = lesson.time_lesson if lesson else self.cleaned_data['time_lesson']
+#     audience_control = lesson.audience if lesson else self.cleaned_data['audience']
+#     staffPerson = lesson.staffPerson if lesson else self.cleaned_data['staffPerson']
+#     student_list = lesson.student.all() if lesson else self.cleaned_data['student']
+#     group_list_in_cleaned_data = lesson.groupstudents.all() if lesson else self.cleaned_data['groupstudents']
+#     control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list_in_cleaned_data)
+#     return control_ok, message_mistake
+
+
 def validata_lesson_period(self, date_control=False):
     """ Подготовка данных на валидацию при создании периодических уроков """
     if not date_control:

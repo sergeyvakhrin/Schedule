@@ -6,7 +6,7 @@ from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 
 
-from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline
+from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create
 from users.models import User, CHOICES_USER
 
@@ -232,6 +232,24 @@ class GroupForm(StyleMixin, ModelForm):
         super(GroupForm, self).__init__(*args, **kwargs)
         self.fields['users'].queryset = User.objects.filter(status='student')
 
+
+class ReportLessonForm(StyleMixin, ModelForm):
+    """ Форма для изменения отчета периодических уроков """
+    class Meta:
+        model = ReportLesson
+        exclude = ('lesson', 'is_active', 'price', )
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(ReportLessonForm, self).__init__(*args, **kwargs)
+
+    # def clean(self):
+    #     """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+    #
+    #     res = clean_reportlessonform(self)
+    #     if not res[0]:
+    #         raise forms.ValidationError(res[1])
+    #     return self.cleaned_data
 
 
 

@@ -143,7 +143,7 @@ class ReportLesson(models.Model):
     price = models.FloatField(verbose_name='Цена за данный урок', default=0)
     is_active = models.BooleanField(default=True, verbose_name="Доступен")
     report = models.CharField(max_length=255, verbose_name="Отчет о создании", default='Создан')
-    lesson = models.ForeignKey(Lesson, verbose_name='Урок', on_delete=models.SET_NULL, **NULLABLE)
+    lesson = models.OneToOneField(Lesson, verbose_name='Урок', on_delete=models.SET_NULL, **NULLABLE)
 
     def __str__(self):
         """ Строковое представление данных """

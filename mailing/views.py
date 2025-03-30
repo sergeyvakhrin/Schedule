@@ -20,7 +20,8 @@ from redis.commands.search.reducers import count
 
 from blog.models import Blog
 from config import settings
-from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm
+from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
+    ReportLessonForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
     CHOICES_TIME_LESSON, ReportLesson
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
@@ -136,12 +137,43 @@ class LessonCreateView(CreateView):
         return reverse_lazy('mailing:lesson_schedule')
 
 
-class LessonReportListView(ListView):
+class ReportLessonListView(ListView):
     """ Вывод отчета о создании уроков """
     model = ReportLesson
 
 
-class LessonReportDeleteListView(ListView):
+class ReportLessonDetailView(DetailView):
+    """ Контроллер для просмотра периодических уроков """
+    model = ReportLesson
+
+
+class ReportLessonUpdateView(UpdateView):
+    """ Контроллер изменения периодических уроков """
+    model = ReportLesson
+    form_class = ReportLessonForm
+    success_url = reverse_lazy('mailing:creation_report', )
+
+    def form_valid(self, form):
+        """ Находим урок в модели Lesson и обновляем """
+        if self.object.lesson:
+            lesson = self.object.lesson
+
+
+        return super().form_valid(form)
+
+
+class ReportLessonDeleteView(DeleteView):
+    """ Контроллер удаления периодического урока """
+    model = ReportLesson
+    success_url = reverse_lazy('mailing:creation_report', )
+
+    def form_valid(self, form):
+        """ Находим урок в модели Lesson и удаляем """
+        self.object.lesson.delete()
+        return super().form_valid(form)
+
+
+class ReportLessonDeleteListView(ListView):
     """ Контроллер отмены создания периодических уроков """
     model = ReportLesson
 
