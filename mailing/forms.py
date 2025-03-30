@@ -82,9 +82,17 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         'type': 'date',
     }), label='Дата')
 
+    def clean_date_lesson(self):
+        """ Контроль изменения уроков. """
+        cleaned_data = self.cleaned_data['date_lesson']
+        if 'date_lesson' in self.changed_data:
+            student_list_str = self.data.getlist('student')
+
+
+        return cleaned_data
 
     def clean_staffPerson(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['staffPerson']
         if 'staffPerson' in self.changed_data:
             date_control = self.cleaned_data['date_lesson']
@@ -95,7 +103,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         return cleaned_data
 
     def clean_audience(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['audience']
         if 'audience' in self.changed_data:
             date_control = self.cleaned_data['date_lesson']
@@ -106,7 +114,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         return cleaned_data
 
     def clean_student(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['student']
         if 'student' in self.changed_data:
             date_control = self.cleaned_data['date_lesson']
@@ -124,11 +132,10 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             # Возвращаем список студентов
             lesson.student.set(student_list)
 
-
         return cleaned_data
 
     def clean_groupstudents(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['groupstudents']
         if 'groupstudents' in self.changed_data:
             date_control = self.cleaned_data['date_lesson']
