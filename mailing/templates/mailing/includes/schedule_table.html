@@ -24,7 +24,11 @@ th:first-child, td:first-child
         {% for items in time_slot %}
         <tr>
             {% for item in items %}
-            <td class="">{{ item | safe }}</td>
+            <td class="">
+
+                {{ item | safe }}
+
+            </td>
             {% endfor %}
         </tr>
         {% endfor %}
