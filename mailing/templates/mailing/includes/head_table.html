@@ -6,7 +6,7 @@
 
 
 {% for item in head_table %}
-    <th>
+    <th style="">
         <form method="get"  action="{% url 'mailing:date_schedule' %}" class="form-floating" >
             {% csrf_token %}
                 <input name="datepicker" class="form-control" value="{{ item }}" type="hidden" readonly/>
