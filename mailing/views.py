@@ -26,7 +26,7 @@ from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStude
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
-    get_student_group_list, get_staff_person, STYLE_BTN, create_period_lesson, lesson_report_delete
+    get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete
 from users.forms import UserProfileForm
 from users.models import User
 
@@ -98,8 +98,8 @@ class LessonListView(ListView):
         object_content = ''
         context, month, year = get_head_get_context_data(self, context, object_content)
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month)
+        if queryset_db:
             context = get_content_if(context, month, year, queryset_db, btn_add=True)
         else:
             context = get_content_else(context, month, year)
@@ -126,35 +126,12 @@ class LessonCreateView(CreateView):
         kwargs['request'] = self.request
         return kwargs
 
-    def form_valid(self, form):
-        """ Создаем периодические уроки. """
-
-        ReportLesson.objects.all().delete()      # TODO: ПЕРЕДЕЛАТЬ этот ужас через один запрос к базе через id. Возможно нужно переопределить другой метод, так как в этом втыкаемся в создание первого урока.
-        report_lesson = ReportLesson.objects.create(
-            date_lesson=form.cleaned_data['date_lesson'],
-            time_lesson=form.cleaned_data['time_lesson'],
-            period=form.cleaned_data['period'],
-            discipline=form.cleaned_data['discipline'],
-            description=form.cleaned_data['description'],
-            staffPerson=form.cleaned_data['staffPerson'],
-            audience=form.cleaned_data['audience'],
-            price=form.cleaned_data['price'],
-            is_active=form.cleaned_data['is_active'],
-
-        )
-        students = form.cleaned_data['student']
-        groupstudents = form.cleaned_data['groupstudents']
-        report_lesson.student.set(students)
-        report_lesson.groupstudents.set(groupstudents)
-
-        if form.cleaned_data.get('period') is not None:
-            queryset_report_create = create_period_lesson(self, form)
-
-        return super().form_valid(form)
 
     def get_success_url(self):
+        """ Создаем отчет о созданных периодических уроках. """
         period = self.object.period
         if period:
+            create_period_lesson(self)
             return reverse_lazy('mailing:creation_report')
         return reverse_lazy('mailing:lesson_schedule')
 
@@ -183,7 +160,7 @@ class LessonUpdateView(UpdateView):
     """ Изменение урока """
     model = Lesson
     form_class = LessonFormUpdate
-    success_url = reverse_lazy('mailing:lesson_schedule',)
+    success_url = reverse_lazy('mailing:lesson_schedule', )
 
 
 class LessonDeleteView(DeleteView):
@@ -525,11 +502,11 @@ class DateScheduleListView(ListView):
                             color = lesson.audience.color if lesson.audience else 'dark'
                             student_group_list = get_student_group_list(lesson)
                             staff_person = get_staff_person(lesson)
-                            slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
+                            slot = f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:
-                            temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
                     context['time_slot'].append(temp_list)
 
             else:
@@ -541,7 +518,7 @@ class DateScheduleListView(ListView):
                         time_slot = time_slots[1]
                         if time_slot == '------':
                             continue
-                        temp_list.append(f'<a {STYLE_BTN} type="button" class="btn btn-outline-info btn-sm" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
                     context['time_slot'].append(temp_list)
         return context
 
