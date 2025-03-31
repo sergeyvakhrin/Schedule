@@ -70,8 +70,6 @@ def get_data_to_lesson_validata(self):
     time_control_str = self.data.get('time_lesson')
     time_control = datetime.strptime(time_control_str, '%H:%M:%S').time()
 
-
-
     audience_list_str = self.data.getlist('audience')
     if audience_list_str == ['']:
         audience_list_str = 0
@@ -129,7 +127,6 @@ def lesson_validata(date_control, time_control, audience_control, staffPerson, s
             for student in student_list:
                 if student.name in users:
                     return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время."
-
     return True, 0
 
 
@@ -184,7 +181,7 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                     if count_audience > lesson_list_slot.count():
                         discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
                         lessons_list_name.append(
-                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
+                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
                         )
 
                 temp_list.append('\n'.join(lessons_list_name))
@@ -196,7 +193,7 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                 else:
                     discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
                     temp_list.append(
-                        f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
+                        f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
                     )
 
         context['time_slot'].append(temp_list)
@@ -214,7 +211,7 @@ def get_content_else(context, month, year):
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
             temp_list.append(
-                f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
+                f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
             )
         context['time_slot'].append(temp_list)
     return context
@@ -224,7 +221,7 @@ def get_date_time_for_form_create(date_time_slot):
     """ Получаем дату и время из переданных параметров из html для создания урока """
     date_slot, time_slot, discipline, description, staffPerson, audience, student, groupstudents, price, is_active = date_time_slot.split('?')
     date_time_slot = f'{date_slot} {time_slot}'
-    date_time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M')
+    date_time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M:%S')
     date_slot = date_time_slot.date()
     time_slot = date_time_slot.time()
     return date_slot, time_slot, discipline, description, staffPerson, audience, student, groupstudents, price, is_active
@@ -395,6 +392,11 @@ def send_my_mail(
 
 def create_period_lesson(self):
     """ Создание периодических уроков. """
+    # TODO: Переделать этот УЖАС!!! Идея расширить модель Lesson (создан/не создан).
+    # TODO: Добавить в функцию формирования таблицы расписания фильтрование по новому полю
+    # TODO: И тогда не нужно дополнительно создавать дубликат урока, но добавить модель для сохранения связок уроков.
+
+
     ReportLesson.objects.all().delete()
     # Добавляем первый созданный в form_valid_е урок
     report_lesson = ReportLesson.objects.create(
@@ -469,10 +471,11 @@ def create_period_lesson(self):
             groupstudents = self.object.groupstudents.all()
             report_lesson.student.set(students)
             report_lesson.groupstudents.set(groupstudents)
-
         else:
             date_time_slot = f'{day_start} {self.object.time_lesson}'
-            time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M').time()
+            time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M:%S').time()
+            staffPerson = self.object.staffPerson.pk if self.object.staffPerson else ''
+            audience = self.object.audience.pk if self.object.audience else ''
             students = self.object.student.all()
             groupstudents = self.object.groupstudents.all()
             report_lesson = ReportLesson.objects.create(
@@ -486,7 +489,7 @@ def create_period_lesson(self):
                 price=self.object.price,
                 is_active=self.object.is_active,
                 report=message_mistake,
-                url_to_update=f'<a class="btn" href="/lesson/create/report/?{str(day_start)}?{str(time_slot)}?{str(self.object.discipline.pk)}?{str(self.object.description)}?{str(self.object.staffPerson.pk)}?{str(self.object.audience.pk)}?{None}?{None}?{str(self.object.price)}?{str(self.object.is_active)}">'
+                url_to_update=f'<a class="btn" href="/lesson/create/report/?{str(day_start)}?{str(time_slot)}?{str(self.object.discipline.pk)}?{str(self.object.description)}?{str(staffPerson)}?{str(audience)}?{None}?{None}?{str(self.object.price)}?{str(self.object.is_active)}">'
             )
 
 

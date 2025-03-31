@@ -36,19 +36,34 @@ class LessonFormCreate(StyleMixin, ModelForm):
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
         # user = self.request.user
-        date_time_slot = list(self.request.GET.keys())[0]
-        self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+
+        if list(self.request.GET.keys()):
+            date_time_slot = list(self.request.GET.keys())[0]
+            self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            # Добавляем отображение календаря при указании даты
+            self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
+                'class': 'datepicker form-control',
+                'type': 'date',
+            }),
+                initial=self.date_slot,
+                label='Дата',
+            )
+            self.fields['time_lesson'].initial = self.time_slot
+        else:
+            print(111111111)
+            # self.date_slot =
+            # self.time_slot =
+            # self.discipline =
+            # self.description =
+            # self.staffPerson =
+            # self.audience =
+            # self.student =
+            # self.groupstudents =
+            # self.price =
+            # self.is_active =
 
 
-        # Добавляем отображение календаря при указании даты
-        self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
-            'class': 'datepicker form-control',
-            'type': 'date',
-        }),
-            initial=self.date_slot,
-            label='Дата',
-        )
-        self.fields['time_lesson'].initial = self.time_slot
+
 
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """

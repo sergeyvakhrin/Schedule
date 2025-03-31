@@ -564,7 +564,7 @@ class DateScheduleListView(ListView):
                             temp_list.append(slot)
                         else:
                             discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, None, None, None, None, None, None
-                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
+                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
 
             else:
@@ -577,7 +577,7 @@ class DateScheduleListView(ListView):
                         if time_slot == '------':
                             continue
                         discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, None, None, None, None, None, None
-                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
+                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
         return context
 

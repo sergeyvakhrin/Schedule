@@ -13,9 +13,9 @@
 
             {% for object in object_list %}
                 {% if object.lesson %}
-                    <a class="btn" href="{% url 'mailing:lesson_update' object.lesson.pk %}">
+<!--                    <a class="btn" href="{% url 'mailing:lesson_update' object.lesson.pk %}">-->
                 {% else %}
-                    {{ object.url_to_update | safe }}
+<!--                    {{ object.url_to_update | safe }}-->
                 {% endif %}
                 <div class="col">
                     <div class="card shadow-sm">
@@ -36,7 +36,7 @@
                         </div>
                     </div>
                 </div>
-                </a>
+<!--                </a>-->
             {% endfor %}
         </div>
     </div>
