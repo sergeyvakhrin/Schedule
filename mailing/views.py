@@ -20,7 +20,8 @@ from redis.commands.search.reducers import count
 
 from blog.models import Blog
 from config import settings
-from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm
+from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
+    ReportLessonForm
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
     CHOICES_TIME_LESSON, ReportLesson
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
@@ -136,12 +137,63 @@ class LessonCreateView(CreateView):
         return reverse_lazy('mailing:lesson_schedule')
 
 
-class LessonReportListView(ListView):
+class LessonReportCreateView(CreateView):
+    """ Создание урока из отчета созданных уроков """
+    model = Lesson
+    form_class = LessonFormCreate
+    success_url = reverse_lazy('mailing:lesson_create_report',)
+
+    # TODO реализовать def get_queryset передача в форму доступных слотов времени
+
+    def get_form_kwargs(self):
+        """ Передаем request в forms """
+        kwargs = super(LessonReportCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+
+class ReportLessonListView(ListView):
     """ Вывод отчета о создании уроков """
     model = ReportLesson
 
+    def get_queryset(self):
+        """ Сортируем по дате и времени """
+        return ReportLesson.objects.all().order_by('date_lesson', 'time_lesson')
 
-class LessonReportDeleteListView(ListView):
+
+
+class ReportLessonDetailView(DetailView):
+    """ Контроллер для просмотра периодических уроков """
+    model = ReportLesson
+
+
+class ReportLessonUpdateView(UpdateView):
+    """ Контроллер изменения периодических уроков """
+    model = ReportLesson
+    form_class = ReportLessonForm
+    success_url = reverse_lazy('mailing:creation_report', )
+
+    def form_valid(self, form):
+        """ Находим урок в модели Lesson и обновляем """
+        if self.object.lesson:
+            lesson = self.object.lesson
+
+
+        return super().form_valid(form)
+
+
+class ReportLessonDeleteView(DeleteView):
+    """ Контроллер удаления периодического урока """
+    model = ReportLesson
+    success_url = reverse_lazy('mailing:creation_report', )
+
+    def form_valid(self, form):
+        """ Находим урок в модели Lesson и удаляем """
+        self.object.lesson.delete()
+        return super().form_valid(form)
+
+
+class ReportLessonDeleteListView(ListView):
     """ Контроллер отмены создания периодических уроков """
     model = ReportLesson
 
@@ -160,7 +212,12 @@ class LessonUpdateView(UpdateView):
     """ Изменение урока """
     model = Lesson
     form_class = LessonFormUpdate
-    success_url = reverse_lazy('mailing:lesson_schedule', )
+
+    def get_success_url(self):
+        """ Выбираем куда идем далее """
+        if ReportLesson.objects.filter(lesson=self.object).exists():
+            return reverse_lazy('mailing:creation_report', )
+        return reverse_lazy('mailing:lesson_schedule', )
 
 
 class LessonDeleteView(DeleteView):
@@ -506,7 +563,8 @@ class DateScheduleListView(ListView):
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:
-                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, None, None, None, None, None, None
+                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
 
             else:
@@ -518,7 +576,8 @@ class DateScheduleListView(ListView):
                         time_slot = time_slots[1]
                         if time_slot == '------':
                             continue
-                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}">Пусто</a>')
+                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, None, None, None, None, None, None
+                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
         return context
 

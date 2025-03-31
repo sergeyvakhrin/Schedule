@@ -6,8 +6,9 @@ from mailing.views import home, LessonListView, StaffPersonListView, Disciplines
     StudentListView, GroupStudentsListView, DateScheduleListView, LessonCreateView, LessonDetailView, LessonUpdateView, \
     LessonDeleteView, StaffListView, StaffDetailView, StaffUpdateView, StudListView, StudDetailView, StudUpdateView, \
     GroupListView, GroupDetailView, GroupUpdateView, DiscipListView, DiscipDetailView, DiscipUpdateView, AudienListView, \
-    AudienDetailView, AudienUpdateView, DiscipCreateView, AudienCreateView, GroupCreateView, LessonReportListView, \
-    LessonReportDeleteListView
+    AudienDetailView, AudienUpdateView, DiscipCreateView, AudienCreateView, GroupCreateView, \
+    ReportLessonListView, ReportLessonDeleteListView, ReportLessonDetailView, ReportLessonUpdateView, \
+    ReportLessonDeleteView, LessonReportCreateView
 
 app_name = MailingConfig.name
 
@@ -26,10 +27,13 @@ urlpatterns = [
     path('lesson/<int:pk>/update/', LessonUpdateView.as_view(), name="lesson_update"),
     path('lesson<int:pk>/delete/', LessonDeleteView.as_view(), name="lesson_delete"),
 
-    path('lesson/report/', LessonReportListView.as_view(), name='creation_report'),
+    path('lesson/report/', ReportLessonListView.as_view(), name='creation_report'),
     # TODO: Добавить возможность проваливаться в детали созданных или не созданных уроков для изменения, когда переделаю работы ReportLesson через ID, а пока это не возможно
-    path('lesson/report/delete/', LessonReportDeleteListView.as_view(), name='creation_delete'),
-
+    path('lesson/report/delete/', ReportLessonDeleteListView.as_view(), name='creation_delete'),
+    path('lesson/report/detail/<int:pk>/', ReportLessonDetailView.as_view(), name='reportlesson_detail'),
+    path('lesson/report/update/<int:pk>/', ReportLessonUpdateView.as_view(), name='reportlesson_update'),
+    path('lesson/report/delete/<int:pk>/', ReportLessonDeleteView.as_view(), name='reportlesson_delete'),
+    path('lesson/create/report/', LessonReportCreateView.as_view(), name='lesson_create_report'),
 
     path('teacher/', StaffListView.as_view(), name='staff_list'),
     path('teacher/<int:pk>/', StaffPersonListView.as_view(), name='teacher_schedule'),

@@ -4,10 +4,11 @@ from django.contrib.admin.widgets import AdminDateWidget
 from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
+from django.shortcuts import get_object_or_404
 
-
-from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline
-from mailing.services import clean_lessonform_create, get_date_time_for_form_create
+from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
+from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \
+    get_data_to_lesson_validata
 from users.models import User, CHOICES_USER
 
 
@@ -35,19 +36,34 @@ class LessonFormCreate(StyleMixin, ModelForm):
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
         # user = self.request.user
-        date_time_slot = list(self.request.GET.keys())[0]
-        self.date_slot, self.time_slot = get_date_time_for_form_create(date_time_slot)
+
+        if list(self.request.GET.keys()):
+            date_time_slot = list(self.request.GET.keys())[0]
+            self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            # Добавляем отображение календаря при указании даты
+            self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
+                'class': 'datepicker form-control',
+                'type': 'date',
+            }),
+                initial=self.date_slot,
+                label='Дата',
+            )
+            self.fields['time_lesson'].initial = self.time_slot
+        else:
+            print(111111111)
+            # self.date_slot =
+            # self.time_slot =
+            # self.discipline =
+            # self.description =
+            # self.staffPerson =
+            # self.audience =
+            # self.student =
+            # self.groupstudents =
+            # self.price =
+            # self.is_active =
 
 
-        # Добавляем отображение календаря при указании даты
-        self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
-            'class': 'datepicker form-control',
-            'type': 'date',
-        }),
-            initial=self.date_slot,
-            label='Дата',
-        )
-        self.fields['time_lesson'].initial = self.time_slot
+
 
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
@@ -63,7 +79,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
 
-    # def clean_period(self):
+    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические уроки.
     #     """ Отслеживаем и создаем периодические уроки. """
     #     cleaned_data = self.cleaned_data['period']
     #     cleaned_data = create_period_lesson(cleaned_data)
@@ -82,35 +98,61 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         'type': 'date',
     }), label='Дата')
 
+    def clean_date_lesson(self):
+        """ Контроль изменения уроков. """
+        cleaned_data = self.cleaned_data['date_lesson']
+        if 'date_lesson' in self.changed_data:
+            date_control, time_control, audience_control, staffPerson, student_list, group_list = get_data_to_lesson_validata(self)
+
+            control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
+            if not control_ok:
+                raise forms.ValidationError(message_mistake)
+
+        return cleaned_data
+
+    def clean_time_lesson(self):
+        """ Контроль изменения уроков. """
+        cleaned_data = self.cleaned_data['time_lesson']
+        if 'time_lesson' in self.changed_data:
+            date_control, time_control, audience_control, staffPerson, student_list, group_list = get_data_to_lesson_validata(self)
+
+            control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
+            if not control_ok:
+                raise forms.ValidationError(message_mistake)
+
+        return cleaned_data
 
     def clean_staffPerson(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['staffPerson']
+        if cleaned_data == None:
+            return cleaned_data
         if 'staffPerson' in self.changed_data:
-            date_control = self.cleaned_data['date_lesson']
-            time_control = self.cleaned_data['time_lesson']
+            date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             staffPerson_control = self.cleaned_data['staffPerson']
             if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson_control).exists():
                 raise forms.ValidationError(f"Преподаватель {staffPerson_control.name} в это время занят! Выберите другого преподавателя или другое время.")
         return cleaned_data
 
     def clean_audience(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['audience']
+        if cleaned_data is None:
+            return cleaned_data
         if 'audience' in self.changed_data:
-            date_control = self.cleaned_data['date_lesson']
-            time_control = self.cleaned_data['time_lesson']
-            audience_control = self.cleaned_data['audience']
+            date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
+            audience_control = get_object_or_404(Audience, pk=int(self.data.get('audience')))
             if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists():
                 raise forms.ValidationError(f"Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время.")
         return cleaned_data
 
     def clean_student(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['student']
+        if cleaned_data is None:
+            return cleaned_data
         if 'student' in self.changed_data:
-            date_control = self.cleaned_data['date_lesson']
-            time_control = self.cleaned_data['time_lesson']
+            date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             student_list = self.cleaned_data['student']
 
             # Очищаем список студентов, что бы можно было изменять урок
@@ -124,15 +166,15 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             # Возвращаем список студентов
             lesson.student.set(student_list)
 
-
         return cleaned_data
 
     def clean_groupstudents(self):
-        """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+        """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['groupstudents']
+        if cleaned_data is None:
+            return cleaned_data
         if 'groupstudents' in self.changed_data:
-            date_control = self.cleaned_data['date_lesson']
-            time_control = self.cleaned_data['time_lesson']
+            date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             group_list = self.cleaned_data['groupstudents']
 
             # Очищаем список групп, что бы можно было изменять урок
@@ -232,6 +274,24 @@ class GroupForm(StyleMixin, ModelForm):
         super(GroupForm, self).__init__(*args, **kwargs)
         self.fields['users'].queryset = User.objects.filter(status='student')
 
+
+class ReportLessonForm(StyleMixin, ModelForm):
+    """ Форма для изменения отчета периодических уроков """
+    class Meta:
+        model = ReportLesson
+        exclude = ('lesson', 'is_active', 'price', )
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(ReportLessonForm, self).__init__(*args, **kwargs)
+
+    # def clean(self):
+    #     """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
+    #
+    #     res = clean_reportlessonform(self)
+    #     if not res[0]:
+    #         raise forms.ValidationError(res[1])
+    #     return self.cleaned_data
 
 
 
