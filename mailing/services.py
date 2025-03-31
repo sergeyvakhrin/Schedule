@@ -12,6 +12,7 @@ import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.contrib.messages.context_processors import messages
 from django.core.mail import send_mail
+from django.shortcuts import get_object_or_404
 
 from config.settings import EMAIL_HOST_USER
 
@@ -29,8 +30,8 @@ def clean_lessonform_create(self, date_control=False):
     audience_control = self.cleaned_data['audience']
     staffPerson = self.cleaned_data['staffPerson']
     student_list = self.cleaned_data['student']
-    group_list_in_cleaned_data = self.cleaned_data['groupstudents']
-    control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list_in_cleaned_data)
+    group_list = self.cleaned_data['groupstudents']
+    control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
     return control_ok, message_mistake
 
 
@@ -56,12 +57,50 @@ def validata_lesson_period(self, date_control=False):
     audience_control = self.object.audience
     staffPerson = self.object.staffPerson
     student_list = self.object.student.all()
-    group_list_in_cleaned_data = self.object.groupstudents.all()
-    control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list_in_cleaned_data)
+    group_list = self.object.groupstudents.all()
+    control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
     return control_ok, message_mistake
 
 
-def lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list_in_cleaned_data):
+def get_data_to_lesson_validata(self):
+    """ Получение данных для проверки возможности изменения урока """
+    date_control_str = self.data.get('date_lesson')
+    date_control = datetime.strptime(date_control_str, '%Y-%m-%d').date()
+
+    time_control_str = self.data.get('time_lesson')
+    time_control = datetime.strptime(time_control_str, '%H:%M:%S').time()
+
+
+
+    audience_list_str = self.data.getlist('audience')
+    if audience_list_str == ['']:
+        audience_list_str = 0
+        audience_control = Audience.objects.filter(pk=audience_list_str).first()
+    else:
+        audience_list_str = map(int, audience_list_str)
+        audience_control = Audience.objects.filter(pk__in=audience_list_str).first()
+
+    staffPerson_list_str = self.data.getlist('staffPerson')
+    if staffPerson_list_str == ['']:
+        staffPerson_list_str = 0
+        staffPerson = StaffPerson.objects.filter(pk=staffPerson_list_str).first()
+    else:
+        staffPerson_list_str = map(int, staffPerson_list_str)
+        staffPerson = StaffPerson.objects.filter(pk__in=staffPerson_list_str).first()
+
+
+    student_list_str = self.data.getlist('student')
+    student_list = list(map(int, student_list_str))
+    student_list = Student.objects.filter(pk__in=student_list)
+
+    group_list_str = self.data.getlist('groupstudents')
+    group_list = list(map(int, group_list_str))
+    group_list = GroupStudents.objects.filter(pk__in=group_list)
+
+    return date_control, time_control, audience_control, staffPerson, student_list, group_list
+
+
+def lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list):
     """ Проверяем свободна ли аудитория, преподаватели, группа или ученик. """
     audience_count = Audience.objects.all().count()
     # audience_count_free = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, audience=None).count()
@@ -80,7 +119,7 @@ def lesson_validata(date_control, time_control, audience_control, staffPerson, s
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
             return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
 
-    for group in group_list_in_cleaned_data:
+    for group in group_list:
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
             return False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время."
 
@@ -143,8 +182,9 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                 if btn_add:
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot)
                     if count_audience > lesson_list_slot.count():
+                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
                         lessons_list_name.append(
-                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}">Добавить</a>'
+                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
                         )
 
                 temp_list.append('\n'.join(lessons_list_name))
@@ -154,8 +194,9 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                         f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-info" disabled>Пусто</a>'
                     )
                 else:
+                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
                     temp_list.append(
-                        f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}">Пусто</a>'
+                        f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
                     )
 
         context['time_slot'].append(temp_list)
@@ -171,8 +212,9 @@ def get_content_else(context, month, year):
             continue
         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
             temp_list.append(
-                f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}">Пусто</a>'
+                f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
             )
         context['time_slot'].append(temp_list)
     return context
@@ -180,12 +222,12 @@ def get_content_else(context, month, year):
 
 def get_date_time_for_form_create(date_time_slot):
     """ Получаем дату и время из переданных параметров из html для создания урока """
-    date_slot, time_slot = date_time_slot.split('?')
+    date_slot, time_slot, discipline, description, staffPerson, audience, student, groupstudents, price, is_active = date_time_slot.split('?')
     date_time_slot = f'{date_slot} {time_slot}'
     date_time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M')
     date_slot = date_time_slot.date()
     time_slot = date_time_slot.time()
-    return date_slot, time_slot
+    return date_slot, time_slot, discipline, description, staffPerson, audience, student, groupstudents, price, is_active
 
 
 def get_student_group_list(lesson):
@@ -354,6 +396,7 @@ def send_my_mail(
 def create_period_lesson(self):
     """ Создание периодических уроков. """
     ReportLesson.objects.all().delete()
+    # Добавляем первый созданный в form_valid_е урок
     report_lesson = ReportLesson.objects.create(
         date_lesson=self.object.date_lesson,
         time_lesson=self.object.time_lesson,
@@ -428,6 +471,10 @@ def create_period_lesson(self):
             report_lesson.groupstudents.set(groupstudents)
 
         else:
+            date_time_slot = f'{day_start} {self.object.time_lesson}'
+            time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M').time()
+            students = self.object.student.all()
+            groupstudents = self.object.groupstudents.all()
             report_lesson = ReportLesson.objects.create(
                 date_lesson=day_start,
                 time_lesson=self.object.time_lesson,
@@ -439,9 +486,10 @@ def create_period_lesson(self):
                 price=self.object.price,
                 is_active=self.object.is_active,
                 report=message_mistake,
+                url_to_update=f'<a class="btn" href="/lesson/create/report/?{str(day_start)}?{str(time_slot)}?{str(self.object.discipline.pk)}?{str(self.object.description)}?{str(self.object.staffPerson.pk)}?{str(self.object.audience.pk)}?{None}?{None}?{str(self.object.price)}?{str(self.object.is_active)}">'
             )
-            students = self.object.student.all()
-            groupstudents = self.object.groupstudents.all()
+
+
             report_lesson.student.set(students)
             report_lesson.groupstudents.set(groupstudents)
 
