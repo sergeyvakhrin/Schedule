@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from django.db.models import Q
 import random
 from calendar import Calendar
 from itertools import chain
@@ -7,6 +8,7 @@ from click import style
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.db.models.aggregates import Sum
 from django.forms import inlineformset_factory
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
@@ -18,6 +20,7 @@ from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
+from balance.models import Payment
 from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
@@ -429,6 +432,34 @@ class StudDetailView(DetailView):
     model = Student
     template_name = 'mailing/stud_detail.html'
 
+    # def get_context_data(self, *args, **kwargs):  # TODO: это работать не будет так как, состав группы может поменяться, и динамически пересчитается баланс всех участников группы
+    #     """ Считаем стоимость пройденных уроков и минусуем user.cash_balance """
+    #     context_data = super().get_context_data(*args, **kwargs)
+    #     sum = 0
+    #     student = context_data['object']
+    #     user = student.name
+    #
+    #     # Получаем все уроки учащегося
+    #     lesson_user = Lesson.objects.filter(student=student)
+    #     lesson_user_sum = lesson_user.aggregate(Sum('price'))['amount__sum']
+    #     print(lesson_user_sum)
+    #
+    #     # group_user_list = user.group_users.all()
+    #     # print(group_user_list.count())
+    #
+    #     # Получаем все группы в которых состоит учащийся
+    #     group_user_list = GroupStudents.objects.filter(users__pk=user.pk)
+    #
+    #     # Получаем все уроки групп, в которых состоит учащийся
+    #     lesson_group_user = Lesson.objects.filter(groupstudents__pk__in=group_user_list.values_list('id', flat=True))
+    #     lesson_group_user_sum = lesson_group_user
+    #
+    #     # Получаем все оплаты от учащегося
+    #     amount_user = Balance.objects.filter(user=user).aggregate(Sum('amount'))['amount__sum']
+    #
+    #     return context_data
+
+
 
 class StudUpdateView(UpdateView):
     """ Контроллер обновления данных учащегося """
@@ -506,6 +537,7 @@ class GroupUpdateView(UpdateView):
     success_url = reverse_lazy('mailing:group_list', )
 
     # TODO: Добавить отображение списка состава группы
+    # TODO: Баг!!! При добавлении учащегося в группу, нужно проверять все уроки, что бы не было одновременных уроков этого ученика и этой группы
 
 
 class GroupCreateView(CreateView):

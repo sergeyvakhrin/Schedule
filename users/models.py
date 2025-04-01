@@ -20,7 +20,7 @@ class User(AbstractUser):
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
     country = models.CharField(max_length=50, verbose_name="Страна", choices=pytz.country_names.items(), **NULLABLE)
-    status = models.CharField(max_length=20, verbose_name='Статус', choices=CHOICES_USER, default=CHOICES_USER.get('student'))
+    status = models.CharField(max_length=20, verbose_name='Статус', choices=CHOICES_USER, default=CHOICES_USER.get('student'))  # TODO: Похоже чойс не работает так
     email_confirm = models.BooleanField(default=False, verbose_name='Проверка почты')
     phone_confirm = models.BooleanField(default=False, verbose_name='Проверка телефона')
     tg_confirm = models.BooleanField(default=False, verbose_name='Проверка телеграм')

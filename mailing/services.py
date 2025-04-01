@@ -168,34 +168,27 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
             continue
         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-            if queryset_db.filter(date_lesson=day_month, time_lesson=time_slot).exists():
-                lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
+            lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
+            if lesson_in_date_timeslot:
+                # lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
                 lessons_list_name = []
                 for lesson in lesson_in_date_timeslot:
                     color = lesson.audience.color if lesson.audience else 'dark'
                     slot = f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
                     lessons_list_name.append(slot)
-
                 if btn_add:
-                    lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot)
-                    if count_audience > lesson_list_slot.count():
+                    lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
+                    if count_audience > lesson_list_slot:
                         discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
-                        lessons_list_name.append(
-                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
-                        )
-
+                        lessons_list_name.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>')
                 temp_list.append('\n'.join(lessons_list_name))
             else:
-                if count_audience <= Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count():
-                    temp_list.append(
-                        f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-info" disabled>Пусто</a>'
-                    )
+                lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
+                if count_audience <= lesson_list_slot:
+                    temp_list.append(f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-secondary" disabled>Каб.занят</a>')
                 else:
                     discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
-                    temp_list.append(
-                        f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
-                    )
-
+                    temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
         context['time_slot'].append(temp_list)
     return context
 

@@ -65,7 +65,7 @@ class Student(models.Model):
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
     name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True)
-    users = models.ManyToManyField(User, verbose_name='Группа', related_name='users')
+    users = models.ManyToManyField(User, verbose_name='Группа', related_name='group_users')
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
@@ -117,7 +117,7 @@ class Lesson(models.Model):
     audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
     student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
     groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
-    price = models.FloatField(verbose_name='Цена за данный урок', default=0)
+    price = models.FloatField(verbose_name='Цена за данный урок', help_text='Цена для каждого пришедшего на урок.', default=0)
     is_active = models.BooleanField(default=True, verbose_name="Доступен")
 
     def __str__(self):

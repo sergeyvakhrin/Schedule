@@ -7,11 +7,39 @@ from users.models import User
 NULLABLE = {"null": True, "blank": True}
 
 
-class Balance(models.Model):
-    """ Модель для отслеживания денежного баланса школы """
-    user_money_receipt = models.OneToOneField(User, verbose_name="Плательщик", on_delete=models.SET_NULL, **NULLABLE)
-    user_money_spending = models.OneToOneField(User, verbose_name="Получатель", on_delete=models.SET_NULL, **NULLABLE)
-    amount = models.FloatField(verbose_name="Сумма", default=0)
+class Payment(models.Model):
+    """ Модель для поступления денег """
+    user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE)
+    payment = models.FloatField(verbose_name="Сумма", default=0)
+    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.PROTECT, **NULLABLE)
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
-    lesson = models.OneToOneField(Lesson, verbose_name="Урок", on_delete=models.SET_NULL, **NULLABLE)
+
+    def __str__(self):
+        return f'{self.user} {self.payment}'
+
+    class Meta:
+        verbose_name = "Поступление денег"
+        verbose_name_plural = "Поступления денег"
+
+
+class Spending(models.Model):
+    """ Модель для списания денег """
+    lesson = models.ForeignKey(Lesson, verbose_name='За урок', on_delete=models.PROTECT)
+    user = models.ForeignKey(User, verbose_name='Пользователь', on_delete=models.PROTECT)
+    spending = models.FloatField(verbose_name='Сумма списания', **NULLABLE)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
+
+    def __str__(self):
+        return f'{self.spending}'
+
+    class Meta:
+        verbose_name = "Списание денег"
+        verbose_name_plural = "Списания денег"
+
+
+
+
+
+
