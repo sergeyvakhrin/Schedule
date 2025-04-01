@@ -131,6 +131,7 @@ class Lesson(models.Model):
 
 class ReportLesson(models.Model):
     """ Класс для модели Главного расписания """
+    # TODO: Не используется. Расширить модель Lesson для отчетов создания периодических уроков
     date_lesson = models.DateField(verbose_name="Дата урока")
     time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
     period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
@@ -199,7 +200,6 @@ class EmailConfig(models.Model):
     class Meta:
         verbose_name = "Настройки почты"
         verbose_name_plural = "Настройки почты"
-
 
 
 

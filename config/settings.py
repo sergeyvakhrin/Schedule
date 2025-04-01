@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'mailing',
+    'balance'
     'django_apscheduler',
     'users',
     'blog',
