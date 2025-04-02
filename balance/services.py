@@ -12,22 +12,21 @@ def create_balance(self):
 
     for student in student_list:
         list_for_bulk_create.append(Balance(
-            user=student,
+            user=student.name,
             balance=-price,
             lesson=self.object
         ))
     for group in group_list:
-        for student in group.users:
+        for user in group.users.all():
             list_for_bulk_create.append(Balance(
-                user=student,
+                user=user,
                 balance=-price,
                 lesson=self.object
             ))
     list_for_bulk_create.append(Balance(
-        user=staffperson,
-        balance=price,
+        user=staffperson.name,
+        balance=price * len(list_for_bulk_create),
         lesson=self.object
     ))
     Balance.objects.bulk_create(list_for_bulk_create)
-
     return True

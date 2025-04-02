@@ -134,7 +134,7 @@ class LessonCreateView(CreateView):
     def get_success_url(self):
         """ Создаем отчет о созданных периодических уроках. """
 
-        # create_balance(self)
+        create_balance(self)
 
         period = self.object.period
         if period:

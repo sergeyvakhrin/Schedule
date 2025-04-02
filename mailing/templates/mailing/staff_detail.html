@@ -24,12 +24,13 @@
                 <p class="card-text">Телеграм подтвержден: {{ object.name.tg_confirm }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
                 <p class="card-text">Работает: {{ object.is_active }}</p>
+                <p class="card-text">Процент за урок: {{ object.salary }}%</p>
                 <p class="card-text">Денег на балансе: {{ object.name.cash_balance }}</p>
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="btn-group">
                         <a class="btn btn-primary" href="{% url 'mailing:staff_list' %}" role="button">Вернуться</a>
                         {% if perms.mailing.change_mailing %}
-                            <a class="btn btn-primary" href="{% url 'mailing:staff_update' object.pk %}" role="button">Изменить</a>
+                            <a class="btn btn-primary" href="{% url 'mailing:staff_update' object.name.pk %}" role="button">Изменить</a>
                         {% endif %}
 <!--                        {% if perms.mailing.delete_mailing %}-->
 <!--                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>-->
