@@ -5,6 +5,7 @@ from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 from django.shortcuts import get_object_or_404
+from django.utils.dateparse import parse_time
 
 from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \
@@ -160,11 +161,13 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             lesson.student.clear()
 
             for student in student_list:
-                group_list = student.name.group_users.all()
+                group_list = self.instance.groupstudents.all()
+                print(group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
+                # TODO: Вероятно нужно валидировать эти два поля совместно в def clean(self)
                 for group in group_list:
-                    if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-                        raise forms.ValidationError(f"Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время.")
-
+                    students_in_group_list = group.users.values_list('id', flat=True)
+                    if student.name.pk in list(students_in_group_list):
+                        raise forms.ValidationError(f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке.")
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
                     raise forms.ValidationError(f"Ученик {student.name} в это время уже учится! Выберите другое время.")
 
@@ -176,8 +179,6 @@ class LessonFormUpdate(StyleMixin, ModelForm):
     def clean_groupstudents(self):
         """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['groupstudents']
-        if cleaned_data is None:
-            return cleaned_data
         if 'groupstudents' in self.changed_data:
             date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             group_list = self.cleaned_data['groupstudents']
@@ -187,8 +188,13 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             lesson.groupstudents.clear()
 
             for group in group_list:
+                student_list = self.instance.student.all()
+                students_in_group_list = group.users.values_list('id', flat=True)
+                for student in student_list:
+                    if student.name.pk in list(students_in_group_list):
+                        raise forms.ValidationError(f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке.")
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-                    raise forms.ValidationError(f"Ученик {group.name} в это время уже учится! Выберите другое время.")
+                    raise forms.ValidationError(f"Группа {group.name} в это время уже учится! Выберите другое время.")
 
             # Возвращаем список групп
             lesson.groupstudents.set(group_list)
