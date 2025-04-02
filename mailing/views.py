@@ -20,7 +20,7 @@ from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
-from balance.models import Payment
+from balance.services import create_balance
 from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
@@ -133,6 +133,9 @@ class LessonCreateView(CreateView):
 
     def get_success_url(self):
         """ Создаем отчет о созданных периодических уроках. """
+
+        # create_balance(self)
+
         period = self.object.period
         if period:
             create_period_lesson(self)

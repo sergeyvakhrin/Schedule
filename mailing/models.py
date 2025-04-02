@@ -16,7 +16,7 @@ class StaffPerson(models.Model):
     name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    salary = models.FloatField(verbose_name='Зарплата за урок', default=0)
+    salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR)
     is_active = models.BooleanField(default=True, verbose_name="Работает")
 
     def __str__(self):

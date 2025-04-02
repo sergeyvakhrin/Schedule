@@ -114,6 +114,12 @@ def lesson_validata(date_control, time_control, audience_control, staffPerson, s
         return False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время."
 
     for student in student_list:
+        group_list = student.name.group_users.all()
+        for group in group_list:
+            print(group.users.all(), '/', student.name)
+            if student and group:
+                return False, f"Ученик {student.name} состоит в группе {group.name}! Уберите ученика с урока, так как он уже будет с группой."
+
         if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
             return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
 

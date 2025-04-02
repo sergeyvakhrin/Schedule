@@ -160,6 +160,11 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             lesson.student.clear()
 
             for student in student_list:
+                group_list = student.name.group_users.all()
+                for group in group_list:
+                    if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
+                        raise forms.ValidationError(f"Ученик {student.name} в это время уже учится с группой {group.name}! Выберите другое время.")
+
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
                     raise forms.ValidationError(f"Ученик {student.name} в это время уже учится! Выберите другое время.")
 

@@ -1,7 +1,7 @@
 from django.forms import ModelForm
 from django import forms
 
-from balance.models import Payment
+from balance.models import Balance
 from mailing.forms import StyleMixin
 from users.models import CHOICES_USER, User
 
@@ -9,7 +9,7 @@ from users.models import CHOICES_USER, User
 class BalanceCreateForm(StyleMixin, ModelForm):
     """ Форма для создания прихода денег """
     class Meta:
-        model = Payment
+        model = Balance
         exclude = ('lesson',)
 
     def __init__(self, *args, **kwargs):
@@ -38,7 +38,7 @@ class BalanceCreateForm(StyleMixin, ModelForm):
 class BalanceUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления прихода денег """
     class Meta:
-        model = Payment
+        model = Balance
         exclude = ('lesson',)
 
     def __init__(self, *args, **kwargs):
