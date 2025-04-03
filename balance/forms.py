@@ -74,20 +74,16 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
         amount = kwargs.get('instance').amount
         user = kwargs.get('instance').user
         if user.status == 'student':
-            print(333333333333)
             if amount <= 0.0:
-                print(11111111)
                 self.fields['amount'].disabled = True
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
             else:
-                print(22222222222)
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
                 self.fields['time_lesson'].widget = forms.HiddenInput()
         else:
-            print(4444444444444)
             if amount >= 0.0:
                 self.fields['amount'].disabled = True
                 self.fields['lesson'].disabled = True
