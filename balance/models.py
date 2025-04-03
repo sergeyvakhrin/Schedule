@@ -11,7 +11,9 @@ class Balance(models.Model):
     """ Модель для поступления денег """
     user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE)
     balance = models.FloatField(verbose_name="Сумма", default=0)
-    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.PROTECT, **NULLABLE)
+    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE)
+    date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE)
+    time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE)
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
 

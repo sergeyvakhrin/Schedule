@@ -20,7 +20,8 @@ from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
-from balance.services import create_balance
+from balance.models import Balance
+from balance.services import create_balance, update_balance, delete_balance
 from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
@@ -133,8 +134,13 @@ class LessonCreateView(CreateView):
 
     def get_success_url(self):
         """ Создаем отчет о созданных периодических уроках. """
+        student_list = self.object.student.all()
+        group_list = self.object.groupstudents.all()
+        staffperson = self.object.staffPerson
+        price = self.object.price
+        lesson = self.object
 
-        create_balance(self)
+        create_balance(lesson, student_list, group_list, staffperson, price)
 
         period = self.object.period
         if period:
@@ -223,15 +229,29 @@ class LessonUpdateView(UpdateView):
         """ Выбираем куда идем далее """
         if ReportLesson.objects.filter(lesson=self.object).exists():
             return reverse_lazy('mailing:creation_report', )
+
+        student_list = self.object.student.all()
+        group_list = self.object.groupstudents.all()
+        staffperson = self.object.staffPerson
+        price = self.object.price
+        lesson = self.objectlesson = self.object
+
+        update_balance(lesson, student_list, group_list, staffperson, price)
+
         return reverse_lazy('mailing:lesson_schedule', )
 
 
 class LessonDeleteView(DeleteView):
     """ Удаление урока """
     model = Lesson
-    success_url = reverse_lazy('mailing:lesson_schedule', )
 
     # TODO: добавить запрет удаления. Переводить в is_active = False
+
+    def get_success_url(self):
+        """ Выбираем куда идем далее """
+        lesson = self.object
+        delete_balance(lesson)
+        return reverse_lazy('mailing:lesson_schedule', )
 
 
 ########################################################

@@ -14,6 +14,8 @@ from django.contrib.messages.context_processors import messages
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404
 
+from balance.models import Balance
+from balance.services import create_balance
 from config.settings import EMAIL_HOST_USER
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
@@ -452,6 +454,9 @@ def create_period_lesson(self):
             lesson.student.set(students)
             lesson.groupstudents.set(groupstudents)
 
+            # Добавляем запись в таблицу Balance
+            create_balance(lesson, students, groupstudents, self.object.staffPerson, self.object.price)
+
             report_lesson = ReportLesson.objects.create(
                 date_lesson=day_start,
                 time_lesson=self.object.time_lesson,
@@ -501,6 +506,7 @@ def lesson_report_delete():
     report_list = ReportLesson.objects.filter(report='Создан')
     pk_list = [report.lesson.pk for report in report_list]
     Lesson.objects.filter(pk__in=pk_list).delete()
+    Balance.objects.filter(lesson__pk__in=pk_list).delete()
     return ReportLesson.objects.all().delete()
 
 
