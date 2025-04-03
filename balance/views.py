@@ -25,6 +25,15 @@ class BalanceListView(ListView):
     model = Balance
 
 
+class BalanceUserListView(ListView):
+    """ Получаем баланс конкретного юзера """
+    model = Balance
+
+    def get_queryset(self):
+        """ Фильтруем запрос """
+        return Balance.objects.filter(user_id=self.kwargs.get('pk'))
+
+
 class BalanceUpdateView(UpdateView):
     """ Контроллер обновления баланса """
     model = Balance
