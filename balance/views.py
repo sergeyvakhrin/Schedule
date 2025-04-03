@@ -31,16 +31,6 @@ class BalanceUpdateView(UpdateView):
     form_class = BalanceUpdateForm
     success_url = reverse_lazy('balance:balance_list')
 
-    # def form_valid(self, form):
-    #     """ Отслеживаем изменение платежа и меняем сумму в User """
-    #     user = form.cleaned_data['user']
-    #     old_amount = form.initial['amount']
-    #     new_amount = form.cleaned_data['amount']
-    #     correct_sum = old_amount - new_amount
-    #     user.cash_balance -= correct_sum
-    #     user.save()
-    #     return super().form_valid(form)
-
 
 class BalanceDeleteView(DeleteView):
     """ Контроллер удаления внесения денег """
