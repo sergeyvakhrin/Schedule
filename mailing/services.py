@@ -179,8 +179,8 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                 # lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
                 lessons_list_name = []
                 for lesson in lesson_in_date_timeslot:
-                    color_type = 'outline-' if lesson.is_active else ''
 
+                    color_type = 'outline-' if lesson.is_active else ''
                     if lesson.audience:
                         color = lesson.audience.color
                         text_color = 'color: black;' if lesson.audience.color == 'light' else ''
