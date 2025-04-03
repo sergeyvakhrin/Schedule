@@ -597,10 +597,11 @@ class DateScheduleListView(ListView):
                             continue
                         if lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot).exists():
                             lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
+                            color_type = 'outline-' if lesson.is_active else ''
                             color = lesson.audience.color if lesson.audience else 'dark'
                             student_group_list = get_student_group_list(lesson)
                             staff_person = get_staff_person(lesson)
-                            slot = f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
+                            slot = f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:

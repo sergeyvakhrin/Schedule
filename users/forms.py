@@ -107,7 +107,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'cash_balance')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'debt')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -118,7 +118,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         """ Что бы скрыть в форме "Пароль не задан" """
         super().__init__(*args, **kwargs)
 
-        self.fields['cash_balance'].disabled = True
+        self.fields['debt'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
         # user = kwargs['instance']
 

@@ -179,8 +179,16 @@ def get_content_if(context, month, year, queryset_db, btn_add=False):
                 # lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
                 lessons_list_name = []
                 for lesson in lesson_in_date_timeslot:
-                    color = lesson.audience.color if lesson.audience else 'dark'
-                    slot = f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                    color_type = 'outline-' if lesson.is_active else ''
+
+                    if lesson.audience:
+                        color = lesson.audience.color
+                        text_color = 'color: black;' if lesson.audience.color == 'light' else ''
+                    else:
+                        text_color = ''
+                        color = 'dark'
+
+                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
                     lessons_list_name.append(slot)
                 if btn_add:
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()

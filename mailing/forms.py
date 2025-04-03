@@ -1,4 +1,5 @@
 from datetime import datetime
+from itertools import pairwise
 
 from django.contrib.admin.widgets import AdminDateWidget
 from django.db import models
@@ -93,6 +94,22 @@ class LessonFormUpdate(StyleMixin, ModelForm):
     class Meta:
         model = Lesson
         fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(LessonFormUpdate, self).__init__(*args, **kwargs)
+
+        lesson = self.instance
+        if lesson.is_active == True:
+            self.fields['date_lesson'].disabled = True
+            self.fields['time_lesson'].disabled = True
+            self.fields['period'].disabled = True
+            self.fields['discipline'].disabled = True
+            self.fields['staffPerson'].disabled = True
+            self.fields['audience'].disabled = True
+            self.fields['student'].disabled = True
+            self.fields['groupstudents'].disabled = True
+            self.fields['price'].disabled = True
 
     # Добавляем отображение календаря при указании даты
     date_lesson = forms.DateField(widget=forms.TextInput(attrs={
