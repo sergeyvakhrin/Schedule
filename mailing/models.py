@@ -118,7 +118,7 @@ class Lesson(models.Model):
     student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
     groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
     price = models.FloatField(verbose_name='Цена за данный урок', help_text='Цена для каждого пришедшего на урок.', default=0)
-    is_active = models.BooleanField(default=True, verbose_name="Доступен")
+    is_active = models.BooleanField(default=False, verbose_name="Завершен урок")
 
     def __str__(self):
         """ Строковое представление данных """

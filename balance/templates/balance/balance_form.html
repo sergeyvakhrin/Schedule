@@ -10,6 +10,9 @@
 
                         <div class="form-control">
                             {% csrf_token %}
+                            {% if object.lesson %}
+                                <a class="" href="{% url 'mailing:lesson_detail' object.lesson.pk %}" role="button">Урок: {{ object.lesson }} {{ object.lesson.date_lesson }} {{ object.lesson.time_lesson }}</a>
+                            {% endif %}
                             {{ form.as_p }}
                         </div>
                         <button type="submit" class="btn btn-primary">
@@ -20,6 +23,7 @@
                             {% endif %}
                         </button>
                         {% if object %}
+                            <a class="btn btn-primary" href="{% url 'balance:balance_list' %}" role="button">Вернуться</a>
                             <a class="btn btn-primary" href="{% url 'balance:balance_delete' object.pk %}" role="button">Удалить</a>
                         {% endif %}
                 </div>

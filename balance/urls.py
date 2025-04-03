@@ -1,13 +1,15 @@
 from django.urls import path
 
 from balance.apps import BalanceConfig
-
+from balance.views import BalanceStudentCreateView, BalanceStaffCreateView, BalanceListView, BalanceUpdateView, \
+    BalanceDeleteView
 
 app_name = BalanceConfig.name
 
 urlpatterns = [
-    # path('create/', BalanceCreateView.as_view(), name='balance_create'),
-    # path('list/', BalanceListView.as_view(), name='balance_list'),
-    # path('update/<int:pk>', BalanceUpdateView.as_view(), name='balance_update'),
-    # path('delete/<int:pk>', BalanceDeleteView.as_view(), name='balance_delete'),
+    path('create/student/', BalanceStudentCreateView.as_view(), name='balance_create_student'),
+    path('create/staff/', BalanceStaffCreateView.as_view(), name='balance_create_staff'),
+    path('list/', BalanceListView.as_view(), name='balance_list'),
+    path('update/<int:pk>', BalanceUpdateView.as_view(), name='balance_update'),
+    path('delete/<int:pk>', BalanceDeleteView.as_view(), name='balance_delete'),
 ]

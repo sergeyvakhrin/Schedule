@@ -449,6 +449,11 @@ class StudListView(ListView):
     model = Student
     template_name = 'mailing/stud_list.html'
 
+    # def get_queryset(self):
+    #     """ Пересчитываем балансы учащихся. """
+    #     queryset = super().get_queryset()
+    #     return queryset
+
 
 class StudDetailView(DetailView):
     """ Контроллер деталей ученика """

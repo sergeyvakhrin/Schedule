@@ -6,6 +6,6 @@ from balance.models import Balance
 @admin.register(Balance)
 class BalanceAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу баланс """
-    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'balance']
+    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount']
 
 

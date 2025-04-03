@@ -10,8 +10,10 @@
             </button>
             <ul class="dropdown-menu">
                 <li><a class="dropdown-item" href="{% url 'users:user_create' %}">Новый пользователь</a></li>
-<!--                <li><a class="dropdown-item" href="#">Внесение денег</a></li>-->
-<!--                <li><a class="dropdown-item" href="#">Все внесения</a></li>-->
+                <hr>
+                <li><a class="dropdown-item" href="{% url 'balance:balance_create_student' %}">Внесение денег</a></li>
+                <li><a class="dropdown-item" href="{% url 'balance:balance_create_staff' %}">Выплата денег</a></li>
+                <li><a class="dropdown-item" href="{% url 'balance:balance_list' %}">Все внесения/выплаты</a></li>
                 <hr>
                 <li><a class="dropdown-item" href="{% url 'mailing:staff_list' %}">Работники</a></li>
                 <li><a class="dropdown-item" href="{% url 'mailing:stud_list' %}">Ученики</a></li>

@@ -1,4 +1,5 @@
 from balance.models import Balance
+from users.models import User
 
 
 def create_balance(lesson, student_list, group_list, staffperson, price):
@@ -9,37 +10,99 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=student.name,
-            balance=-price * (100 - float(student.discount)) / 100,
+            amount=-price * (100 - float(student.discount)) / 100,
             lesson=lesson
         ))
+        student.name.cash_balance -= price * (100 - float(student.discount)) / 100
+        student.name.save()
+
+    users_id = []
     for group in group_list:
-        for user in group.users.all():
-            list_for_bulk_create.append(Balance(
-                date_lesson=lesson.date_lesson,
-                time_lesson=lesson.time_lesson,
-                user=user,
-                balance=-price * (100 - float(user.student.discount)) / 100,
-                lesson=lesson
-            ))
-    list_for_bulk_create.append(Balance(
-        date_lesson=lesson.date_lesson,
-        time_lesson=lesson.time_lesson,
-        user=staffperson.name,
-        balance=(price * len(list_for_bulk_create)) * float(staffperson.salary) / 100,
-        lesson=lesson
-    ))
+        users_group = group.users.all().values_list('id', flat=True)
+        users_id.extend(users_group)
+    users_id = set(users_id)
+    users_id = list(users_id)
+    users = User.objects.filter(pk__in=users_id)
+    for user in users:
+        list_for_bulk_create.append(Balance(
+            date_lesson=lesson.date_lesson,
+            time_lesson=lesson.time_lesson,
+            user=user,
+            amount=-price * (100 - float(user.student.discount)) / 100,
+            lesson=lesson
+        ))
+        user.cash_balance -= price * (100 - float(user.student.discount)) / 100
+        user.save()
+
+    if staffperson:
+        list_for_bulk_create.append(Balance(
+            date_lesson=lesson.date_lesson,
+            time_lesson=lesson.time_lesson,
+            user=staffperson.name,
+            amount=(price * len(list_for_bulk_create)) * float(staffperson.salary) / 100,
+            lesson=lesson
+        ))
+        staffperson.name.cash_balance += (price * (len(list_for_bulk_create)-1) * float(staffperson.salary)) / 100
+        staffperson.name.save()
+
     Balance.objects.bulk_create(list_for_bulk_create)
     return True
 
 
 def update_balance(lesson, student_list, group_list, staffperson, price):
     """ Обновляем записи в таблице Balance """
-    Balance.objects.filter(lesson=lesson).delete()
+    balance_list = Balance.objects.filter(lesson=lesson)
+
+    # Минусуем балансы пользователей
+    for balance in balance_list:
+        user = balance.user
+        amount = balance.amount
+        user.cash_balance -= amount
+        user.save()
+
+    # Удаляем записи в таблице Balance
+    balance_list.delete()
+
+    # Создаем новые записи в таблице Balance и плюсуем балансы пользователей
     create_balance(lesson, student_list, group_list, staffperson, price)
     return True
 
 
 def delete_balance(lesson):
     """ Удаляем записи из таблицы Balance """
-    Balance.objects.filter(lesson=lesson).delete()
+    balance_list = Balance.objects.filter(lesson=lesson)
+
+    # Минусуем балансы пользователей
+    for balance in balance_list:
+        user = balance.user
+        amount = balance.amount
+        user.cash_balance -= amount
+        user.save()
+
+    # Удаляем записи в таблице Balance
+    balance_list.delete()
     return True
+
+
+def delete_balance_period_lesson(lesson_list_pk):
+    """ Удаляем записи из таблицы Balance периодических уроков """
+    balance_list = Balance.objects.filter(lesson__pk__in=lesson_list_pk)
+
+    # Минусуем балансы пользователей
+    for balance in balance_list:
+        user = balance.user
+        amount = balance.amount
+        user.cash_balance -= amount
+        user.save()
+
+    # Удаляем записи в таблице Balance
+    balance_list.delete()
+    return True
+
+
+
+
+
+
+
+

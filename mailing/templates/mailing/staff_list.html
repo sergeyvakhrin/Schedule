@@ -21,6 +21,7 @@
                         <p class="card-text">Дисциплина: {{ object.discipline }}</p>
                         <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
                         <p class="card-text">Работает: {{ object.is_active }}</p>
+                        <p class="card-text">Баланс: {{ object.name.cash_balance }}</p>
                     </div>
                 </div>
             </div>

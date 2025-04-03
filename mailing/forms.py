@@ -7,6 +7,7 @@ from django import forms
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_time
 
+from balance.services import update_balance, create_balance
 from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \
     get_data_to_lesson_validata
@@ -207,6 +208,20 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         if self.cleaned_data['discipline'] is None:
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
+
+    # def clean_is_active(self):
+    #     """ Если урок Завершен True, но все насчитываем debt в модели User """
+    #     cleaned_data = self.cleaned_data['is_active']
+    #     if cleaned_data == True:
+    #         lesson = self.instance
+    #         student_list = lesson.student.all()
+    #         group_list = lesson.groupstudents.all()
+    #         staffperson = lesson.staffPerson
+    #         price = lesson.price
+    #         create_balance(lesson, student_list, group_list, staffperson, price)
+    #     else:
+    #
+    #     return cleaned_data
 
 
 class AdminLessonForm(ModelForm):
