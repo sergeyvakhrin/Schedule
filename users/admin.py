@@ -8,8 +8,9 @@ from users.models import User
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу пользователей """
-    list_display = ['id', 'email', 'last_name', 'first_name', 'status', 'cash_balance']
+    list_display = ['id', 'email', 'last_name', 'first_name', 'status', 'debt', 'cash_balance']
     actions = ['set_debt_zero']
+    list_filter = ('email',)
 
     def save_model(self, request, obj, form, change):
         """
@@ -24,9 +25,9 @@ class UserAdmin(admin.ModelAdmin):
         obj.token = token
         super().save_model(request, obj, form, change)
 
-    # def delete_queryset(self, request, queryset):  # TODO: Включить
-    #     """ Делаем не активным при попытке удаления """
-    #     queryset.update(is_active=False)
+    def delete_queryset(self, request, queryset):  # TODO: Включить
+        """ Делаем не активным при попытке удаления """
+        queryset.update(is_active=False)
 
 
     @admin.action(description='Обнулить задолженность')

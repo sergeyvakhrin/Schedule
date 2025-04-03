@@ -55,10 +55,17 @@ class LessonAdmin(admin.ModelAdmin):
     list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'price', 'is_active') # TODO: добавить вывод списков ManyToMany 'student', 'groupstudents'
     ordering = ('-date_lesson', '-time_lesson')
     filter_horizontal = ['student', 'groupstudents']
+    actions = ['set_is_active']
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
     #     queryset.update(is_active=False)
+
+    @admin.action(description='Сделать Не пройденным')
+    def set_is_active(self, request, queryset):
+        """ Логика дополнительного действия """
+        count = queryset.update(is_active=False)
+        self.message_user(request, f'Изменено {count} записей')
 
 
 @admin.register(EmailConfig)

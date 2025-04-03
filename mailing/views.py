@@ -21,7 +21,7 @@ from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
 from balance.models import Balance
-from balance.services import create_balance, update_balance, delete_balance
+from balance.services import create_balance, update_balance, delete_balance, get_balance
 from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
@@ -185,14 +185,6 @@ class ReportLessonUpdateView(UpdateView):
     form_class = ReportLessonForm
     success_url = reverse_lazy('mailing:creation_report', )
 
-    def form_valid(self, form):
-        """ Находим урок в модели Lesson и обновляем """
-        if self.object.lesson:
-            lesson = self.object.lesson
-
-
-        return super().form_valid(form)
-
 
 class ReportLessonDeleteView(DeleteView):
     """ Контроллер удаления периодического урока """
@@ -227,8 +219,8 @@ class LessonUpdateView(UpdateView):
 
     def get_success_url(self):
         """ Выбираем куда идем далее """
-        if ReportLesson.objects.filter(lesson=self.object).exists():
-            return reverse_lazy('mailing:creation_report', )
+        # if ReportLesson.objects.filter(lesson=self.object).exists():
+        #     return reverse_lazy('mailing:creation_report', )
 
         student_list = self.object.student.all()
         group_list = self.object.groupstudents.all()
@@ -286,6 +278,14 @@ class StaffDetailView(DetailView):
     """ Контроллер деталей работников """
     model = StaffPerson
     template_name = 'mailing/staff_detail.html'
+
+    def get_context_data(self, *args, **kwargs):
+        """ Считаем баланс """
+        user = self.object.name
+
+        get_balance(user)
+
+        return super().get_context_data(*args, **kwargs)
 
 
 class StaffUpdateView(UpdateView):
@@ -460,32 +460,13 @@ class StudDetailView(DetailView):
     model = Student
     template_name = 'mailing/stud_detail.html'
 
-    # def get_context_data(self, *args, **kwargs):  # TODO: это работать не будет так как, состав группы может поменяться, и динамически пересчитается баланс всех участников группы
-    #     """ Считаем стоимость пройденных уроков и минусуем user.cash_balance """
-    #     context_data = super().get_context_data(*args, **kwargs)
-    #     sum = 0
-    #     student = context_data['object']
-    #     user = student.name
-    #
-    #     # Получаем все уроки учащегося
-    #     lesson_user = Lesson.objects.filter(student=student)
-    #     lesson_user_sum = lesson_user.aggregate(Sum('price'))['amount__sum']
-    #     print(lesson_user_sum)
-    #
-    #     # group_user_list = user.group_users.all()
-    #     # print(group_user_list.count())
-    #
-    #     # Получаем все группы в которых состоит учащийся
-    #     group_user_list = GroupStudents.objects.filter(users__pk=user.pk)
-    #
-    #     # Получаем все уроки групп, в которых состоит учащийся
-    #     lesson_group_user = Lesson.objects.filter(groupstudents__pk__in=group_user_list.values_list('id', flat=True))
-    #     lesson_group_user_sum = lesson_group_user
-    #
-    #     # Получаем все оплаты от учащегося
-    #     amount_user = Balance.objects.filter(user=user).aggregate(Sum('amount'))['amount__sum']
-    #
-    #     return context_data
+    def get_context_data(self, *args, **kwargs):
+        """ Считаем баланс """
+        user = self.object.name
+
+        get_balance(user)
+
+        return super().get_context_data(*args, **kwargs)
 
 
 

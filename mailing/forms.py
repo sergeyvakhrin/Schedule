@@ -28,7 +28,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
     class Meta:
         model = Lesson
-        fields = '__all__'
+        exclude = ('is_active',)
 
     # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
 
