@@ -47,17 +47,21 @@
                                 </ul>
                             </li>
 
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink4" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                    Учащиеся
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink4">
-                                    {% for item in students %}
-                                        <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' item.pk %}">{{ item }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                            </li>
+                            {% if user.status == 'student' %}
+                                <li><a style="color:white;padding: 5% 0;" class="dropdown-item" href="{% url 'mailing:student_schedule' user.student.pk %}">Личное расписание</a></li>
+                            {% else %}
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink4" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                        Учащиеся
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink4">
+                                        {% for item in students %}
+                                            <li><a class="dropdown-item" href="{% url 'mailing:student_schedule' item.pk %}">{{ item }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                </li>
+                            {% endif %}
 
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink5" role="button"
