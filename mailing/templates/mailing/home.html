@@ -21,7 +21,7 @@
 
 
 
-    {% if user.is_authenticated %}
+    {% if perms.mailing.view_lesson %}
         {% include 'mailing/includes/schedule.html' %}
     {% endif %}
 

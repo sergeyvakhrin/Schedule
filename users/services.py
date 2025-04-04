@@ -24,6 +24,8 @@ def create_users(user):
 
     elif user.status == CHOICES_USER.get('staff') or user.status == "staff":
         us = StaffPerson.objects.create(name=user)
+        user.is_staff=True
+        user.save()
         print("Создан", user.status, us)
         if Group.objects.filter(name='staff').exists():
             group = Group.objects.get(name='staff')
@@ -31,14 +33,14 @@ def create_users(user):
                 Group.objects.create(name='staff')
             user.groups.add(group)
 
-    elif user.status == CHOICES_USER.get('moderators') or user.status == "moderators":
+    elif user.status == CHOICES_USER.get('moderator') or user.status == "moderator":
         us = StaffPerson.objects.create(name=user)
+        user.is_staff = True
+        user.save()
         print("Создан", user.status, us)
         if Group.objects.filter(name='moderators').exists():
             group = Group.objects.get(name='moderators')
             if not group:
                 Group.objects.create(name='moderators')
             user.groups.add(group)
-
-
 

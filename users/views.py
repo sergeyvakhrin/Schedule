@@ -52,10 +52,11 @@ class RegisterView(CreateView):
         return super().form_valid(form)
 
 
-class UserCreateView(CreateView):
+class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер создания пользователя вручную. """
     model = User
     form_class = UserCreateForm
+    permission_required = 'users.add_user'
     template_name = 'users/register.html'
     # success_url = reverse_lazy('mailing:stud_list')
 
@@ -76,7 +77,7 @@ class UserCreateView(CreateView):
     def get_success_url(self):
         """ Выбираем урл в зависимости от создаваемого объекта """
         obj = self.object
-        if obj.status == 'staff':
+        if obj.status == 'staff' or obj.status == 'moderator':
             return reverse_lazy('mailing:staff_list')
         if obj.status == 'student':
             return reverse_lazy('mailing:stud_list')
@@ -107,10 +108,10 @@ def recovery_password(request):
     return render(request, 'users/recovery_password_form.html')
 
 
-class ProfileView(LoginRequiredMixin,UpdateView):
+class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = User
     form_class = UserProfileForm
-    # permission_required = 'users.change_profile'
+    permission_required = 'users.change_user'
     success_url = reverse_lazy('users:profile')
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию

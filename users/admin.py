@@ -25,9 +25,9 @@ class UserAdmin(admin.ModelAdmin):
         obj.token = token
         super().save_model(request, obj, form, change)
 
-    def delete_queryset(self, request, queryset):  # TODO: Включить
-        """ Делаем не активным при попытке удаления """
-        queryset.update(is_active=False)
+    # def delete_queryset(self, request, queryset):  # TODO: Включить
+    #     """ Делаем не активным при попытке удаления """
+    #     queryset.update(is_active=False)
 
 
     @admin.action(description='Обнулить задолженность')

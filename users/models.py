@@ -7,7 +7,6 @@ CHOICES_USER = {
         "student": "Ученик",
         "staff": "Работник",
         "moderator": "Директор",
-        "admin": "admin"
     }
 
 class User(AbstractUser):

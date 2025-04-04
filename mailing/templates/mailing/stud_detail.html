@@ -22,18 +22,20 @@
                                     {% endfor %}
                 </p>
                 <p class="card-text">Страна: {{ object.name.country }}</p>
-                <p class="card-text">Почта подтверждена: {{ object.name.email_confirm }}</p>
-                <p class="card-text">Телефон подтвержден: {{ object.name.phone_confirm }}</p>
-                <p class="card-text">Телеграм подтвержден: {{ object.name.tg_confirm }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
-                <p class="card-text">Учится: {{ object.is_active }}</p>
-                <a style="color:green;text-decoration: none;" href="{% url 'balance:user_balance_list' object.name.pk %}" class="card-text">Текущий баланс: {{ object.name.debt }}</a>
-                <a style="color:silver;text-decoration: none;" href="{% url 'balance:user_balance_all_list' object.name.pk %}" class="card-text">Баланс с учетом запланированных уроков: {{ object.name.cash_balance }}</a>
+                {% if perms.users.add_user %}
+                    <p class="card-text">Почта подтверждена: {{ object.name.email_confirm }}</p>
+                    <p class="card-text">Телефон подтвержден: {{ object.name.phone_confirm }}</p>
+                    <p class="card-text">Телеграм подтвержден: {{ object.name.tg_confirm }}</p>
+                    <p class="card-text">Учится: {{ object.is_active }}</p>
+                    <a style="color:green;text-decoration: none;" href="{% url 'balance:user_balance_list' object.name.pk %}" class="card-text">Текущий баланс: {{ object.name.debt }}</a>
+                    <a style="color:silver;text-decoration: none;" href="{% url 'balance:user_balance_all_list' object.name.pk %}" class="card-text">Баланс с учетом запланированных уроков: {{ object.name.cash_balance }}</a>
+                {% endif %}
                 <hr>
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="btn-group">
                         <a class="btn btn-primary" href="{% url 'mailing:stud_list' %}" role="button">Вернуться</a>
-                        {% if perms.mailing.change_mailing %}
+                        {% if perms.mailing.change_student %}
                             <a class="btn btn-primary" href="{% url 'mailing:stud_update' object.name.pk %}" role="button">Изменить</a>
                         {% endif %}
 <!--                        {% if perms.mailing.delete_mailing %}-->
