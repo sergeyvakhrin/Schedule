@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, DeleteView
@@ -26,7 +27,16 @@ class BalanceListView(ListView):
 
 
 class BalanceUserListView(ListView):
-    """ Получаем баланс конкретного юзера """
+    """ Получаем текущий баланс конкретного юзера """
+    model = Balance
+
+    def get_queryset(self):
+        """ Фильтруем запрос """
+        return Balance.objects.filter(Q(user_id=self.kwargs.get('pk'), lesson__is_active=True) | Q(user_id=self.kwargs.get('pk'), lesson=None))
+
+
+class BalanceAllUserListView(ListView):
+    """ Получаем полный баланс конкретного юзера """
     model = Balance
 
     def get_queryset(self):
@@ -45,11 +55,3 @@ class BalanceDeleteView(DeleteView):
     """ Контроллер удаления внесения денег """
     model = Balance
     success_url = reverse_lazy('balance:balance_list')
-
-    # def form_valid(self, form):
-    #     """ Отслеживаем удаление платежа и меняем сумму в User """
-    #     user = self.object.user
-    #     del_amount = self.object.amount
-    #     user.cash_balance -= del_amount
-    #     user.save()
-    #     return super().form_valid(form)
