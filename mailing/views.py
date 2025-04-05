@@ -84,6 +84,7 @@ def home(request):
 
     context = {
         'blog_list': blogs.order_by('?')[:3],
+        'blog_all': blogs,
         # 'staffpersons': staffpersons,
         # 'audiences': audiences,
         # 'students': students,
@@ -288,7 +289,7 @@ class StaffListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_queryset(self):
         """ Выборка is_active """
         user = self.request.user
-        if user.status == 'director':
+        if user.has_perm('mailing.change_staffperson'):
             return StaffPerson.objects.filter()
         return StaffPerson.objects.filter(is_active=True)
 
@@ -495,7 +496,7 @@ class StudListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_queryset(self):
         """ Выборка is_active """
         user = self.request.user
-        if user.status == 'director':
+        if user.has_perm('mailing.change_student'):
             return Student.objects.filter()
         return Student.objects.filter(is_active=True)
 
