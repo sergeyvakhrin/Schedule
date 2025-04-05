@@ -12,18 +12,22 @@
 
             <div class="card-body">
                 <p class="card-text">Имя: {{ object.name.first_name }} {{ object.name.last_name }}</p>
-                <p class="card-text">Дата рождения: {{ object.name.date_of_birth }}</p>
-                <p class="card-text">Почта: {{ object.name.email }}</p>
-                <p class="card-text">Телефон: {{ object.name.phone }}</p>
-                <p class="card-text">Телеграм: {{ object.name.tg_name }}</p>
+                {% if user.status == 'student' %}
+                    <p></p>
+                {% else %}
+                    <p class="card-text">Дата рождения: {{ object.name.date_of_birth }}</p>
+                    <p class="card-text">Почта: {{ object.name.email }}</p>
+                    <p class="card-text">Телефон: {{ object.name.phone }}</p>
+                    <p class="card-text">Телеграм: {{ object.name.tg_name }}</p>
+                {% endif %}
                 <p class="card-text">Дисциплины:
                                     {% for discip in object.discipline.all %}
                                         {{ discip }}
                                     {% endfor %}
                 </p>
-                <p class="card-text">Страна: {{ object.name.country }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
                 {% if perms.users.add_user %}
+                    <p class="card-text">Страна: {{ object.name.country }}</p>
                     <p class="card-text">Почта подтверждена: {{ object.name.email_confirm }}</p>
                     <p class="card-text">Телефон подтвержден: {{ object.name.phone_confirm }}</p>
                     <p class="card-text">Телеграм подтвержден: {{ object.name.tg_confirm }}</p>

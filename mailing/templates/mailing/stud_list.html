@@ -28,8 +28,11 @@
                                     {% endfor %}
                         </p>
                         <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
-                        <p class="card-text">Учится: {{ object.is_active }}</p>
-
+                        {% if user.status == 'student' %}
+                            <p></p>
+                        {% else %}
+                            <p class="card-text">Учится: {{ object.is_active }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>

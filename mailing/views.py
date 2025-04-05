@@ -309,6 +309,12 @@ class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     form_class = UserProfileForm
     success_url = reverse_lazy('mailing:staff_list', )
 
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(StaffUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
     def get_context_data(self, **kwargs):
         """ Выводим в одном окне две формы моделей StaffPerson и User """
         context_data = super().get_context_data(**kwargs)
@@ -502,6 +508,12 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     template_name = 'mailing/stud_form.html'
     form_class = UserProfileForm
     success_url = reverse_lazy('mailing:stud_list', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(StudUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
 
     def get_context_data(self, **kwargs):
         """ Выводим в одном окне две формы моделей StaffPerson и User """

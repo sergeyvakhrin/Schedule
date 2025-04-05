@@ -24,8 +24,11 @@
                         <p class="card-text">Имя: {{ object.name.first_name }} {{ object.name.last_name }}</p>
                         <p class="card-text">Дисциплина: {{ object.discipline }}</p>
                         <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
-                        <p class="card-text">Работает: {{ object.is_active }}</p>
-
+                        {% if user.status == 'student' %}
+                            <p></p>
+                        {% else %}
+                            <p class="card-text">Работает: {{ object.is_active }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>

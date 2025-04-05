@@ -240,21 +240,6 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         return cleaned_data
 
 
-    # def clean_is_active(self):
-    #     """ Если урок Завершен True, но все насчитываем debt в модели User """
-    #     cleaned_data = self.cleaned_data['is_active']
-    #     if cleaned_data == True:
-    #         lesson = self.instance
-    #         student_list = lesson.student.all()
-    #         group_list = lesson.groupstudents.all()
-    #         staffperson = lesson.staffPerson
-    #         price = lesson.price
-    #         create_balance(lesson, student_list, group_list, staffperson, price)
-    #     else:
-    #
-    #     return cleaned_data
-
-
 class AdminLessonForm(ModelForm):
     """ Форма для создания урока """
     class Meta:

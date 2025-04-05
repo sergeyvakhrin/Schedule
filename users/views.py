@@ -119,6 +119,12 @@ class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     def get_object(self, queryset=None):
         return self.request.user
 
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(ProfileView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
 
 class MyLoginView(LoginView):
     model = User
@@ -138,12 +144,17 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(UserUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
     permission_required = 'users:delete_user'
     success_url = reverse_lazy('users:user_list')
-
 
 
 def email_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию почты

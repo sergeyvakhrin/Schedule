@@ -102,6 +102,11 @@ class UserManagerForm(StyleMixin, ModelForm):
         model = User
         fields = ('email', 'first_name', 'last_name', 'phone', 'avatar', 'is_active')
 
+    def __init__(self, *args, **kwargs):
+        """ Что бы скрыть в форме "Пароль не задан" """
+        self.request = kwargs.pop('request')
+        super().__init__(*args, **kwargs)
+
 
 class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
@@ -116,11 +121,20 @@ class UserProfileForm(StyleMixin, UserChangeForm):
 
     def __init__(self, *args, **kwargs):
         """ Что бы скрыть в форме "Пароль не задан" """
+        self.request = kwargs.pop('request')
         super().__init__(*args, **kwargs)
 
         self.fields['debt'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
-        # user = kwargs['instance']
+
+        auth_user = self.request.user
+        print(auth_user)
+        if auth_user.status == 'student' or auth_user.status == 'staff':
+            self.fields['status'].disabled = True
+
+        user = self.instance
+        if user == auth_user:
+            self.fields['status'].disabled = True
 
     # TODO: Реализовать clean_ методы для полей 'email', 'phone', 'tg_name', 'email_confirm', 'phone_confirm', 'tg_confirm'. В случае изменения поля, запускать процедуру подтверждения почты, телефона или телеграм ника
 

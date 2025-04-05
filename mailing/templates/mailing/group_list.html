@@ -22,10 +22,13 @@
 
                     <div class="card-body">
                         <p class="card-text">Наименование: {{ object.name }}</p>
-                        <p class="card-text">Учащиеся: </p>
                         <p class="card-text">Дисциплина: {{ object.discipline }}</p>
                         <p class="card-text">Описание: {{ object.description }}</p>
-                        <p class="card-text">Доступен:{{ object.is_active }}</p>
+                        {% if user.status == 'student' %}
+                            <p></p>
+                        {% else %}
+                            <p class="card-text">Доступен:{{ object.is_active }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>

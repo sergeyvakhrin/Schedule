@@ -21,7 +21,11 @@
                         <a href="{% url 'users:user_detail' staff.name.pk %}">{{ staff.name.last_name }} {{ staff.name.first_name }}</a><br>
                     {% endfor %}
                 </p>
-                <p class="card-text">Доступен:{{ object.is_active }}</p>
+                {% if user.status == 'student' %}
+                    <p></p>
+                {% else %}
+                    <p class="card-text">Доступен:{{ object.is_active }}</p>
+                {% endif %}
                 <p></p>
                 <hr>
                 <div class="d-flex justify-content-between align-items-center">
