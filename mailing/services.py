@@ -166,10 +166,9 @@ def get_head_get_context_data(self, context, object_content):
 def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
     # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
-    if auth_user.has_perm('users.add_user'):
-        disabled_true = ''
-    else:
-        disabled_true = 'disabled'
+
+    add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
+
     count_audience = Audience.objects.filter().count()
     c = Calendar()
     for time_slots in CHOICES_TIME_LESSON:
@@ -192,14 +191,16 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
                         text_color = ''
                         color = 'dark'
 
-                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                    add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user, lesson)
+
+                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
                     lessons_list_name.append(slot)
-                if btn_add:
+                if btn_add and add_lesson:
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
                     if count_audience > lesson_list_slot:
                         discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
                         lessons_list_name.append(
-                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
+                            f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
                         )
                 temp_list.append('\n'.join(lessons_list_name))
             else:
@@ -215,10 +216,8 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
 
 def get_content_else(auth_user, context, month, year):
     """ Формируем пустое расписание """
-    if auth_user.has_perm('users.add_user'):
-        disabled_true = ''
-    else:
-        disabled_true = 'disabled'
+
+    _, disabled_true, _ = perms_user_validate(auth_user)
 
     c = Calendar()
     for time_slot in CHOICES_TIME_LESSON:
@@ -528,5 +527,34 @@ def lesson_report_delete():
     delete_balance_period_lesson(pk_list)
     ReportLesson.objects.all().delete()
     return True
+
+
+def perms_user_validate(auth_user, lesson=None):
+    """ Проверка прав пользователей """
+    if auth_user.has_perm('mailing.add_lesson'):
+        add_lesson = True
+        disabled_true = ''
+    else:
+        add_lesson = False
+        disabled_true = 'disabled'
+
+    if auth_user.has_perm('mailing.change_lesson'):
+        change_disabled_true = ''
+    else:
+        change_disabled_true = 'disabled'
+
+    if lesson:
+        students = lesson.student.all()
+        if auth_user in students:
+            change_disabled_true = ''
+            return add_lesson, disabled_true, change_disabled_true
+        group_students = lesson.groupstudents.all()
+        for group in group_students:
+            students = group.users.all()
+            if auth_user in students:
+                change_disabled_true = ''
+                return add_lesson, disabled_true, change_disabled_true
+
+    return add_lesson, disabled_true, change_disabled_true
 
 

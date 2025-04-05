@@ -28,9 +28,7 @@
                                     {% endfor %}
                         </p>
                         <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
-                        {% if user.status == 'student' %}
-                            <p></p>
-                        {% else %}
+                        {% if perms.mailing.change_student %}
                             <p class="card-text">Учится: {{ object.is_active }}</p>
                         {% endif %}
                     </div>

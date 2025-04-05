@@ -2,7 +2,13 @@
 <div class="text-end">
     <a href="{% url 'mailing:home' %}">Главная</a>
     {% if perms.mailing.view_lesson %}
-        <a href="{% url 'users:profile' %}">Профиль</a>
+        <a href="{% url 'users:profile' %}">
+            {% if user.last_name %}
+                {{ user.last_name }} {{ user.first_name }}
+            {% else %}
+                {{ user.email }}
+            {% endif %}
+        </a>
         <a href="{% url 'users:logout' %}">Выход</a>
 
 
@@ -14,6 +20,8 @@
                         {% if perms.users.add_user %}
                             <li><a class="dropdown-item" href="{% url 'users:user_create' %}">Новый пользователь</a></li>
                             <hr>
+                        {% endif %}
+                        {% if perms.balance.add_balance %}
                             <li><a class="dropdown-item" href="{% url 'balance:balance_create_student' %}">Внесение денег</a></li>
                             <li><a class="dropdown-item" href="{% url 'balance:balance_create_staff' %}">Выплата денег</a></li>
                             <li><a class="dropdown-item" href="{% url 'balance:balance_list' %}">Все внесения/выплаты</a></li>

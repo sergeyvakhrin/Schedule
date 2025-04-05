@@ -228,12 +228,15 @@ class LessonFormUpdate(StyleMixin, ModelForm):
 
     def clean_is_active(self):
         """ Отслеживаем изменение поля в уроке который еще не начался. """
+        initial_is_active = self.initial['is_active']
         cleaned_data = self.cleaned_data['is_active']
+        if initial_is_active == cleaned_data:
+            return cleaned_data
+
         date_lesson = self.cleaned_data['date_lesson']
         time_lesson = self.cleaned_data['time_lesson']
         datetime_lesson_str = f'{date_lesson} {time_lesson}'
         datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
-        print(datetime_lesson)
         date_now = datetime.now()
         if datetime_lesson > date_now:
             raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')

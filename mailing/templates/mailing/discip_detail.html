@@ -18,7 +18,7 @@
                 <p class="card-text">Стоимость: {{ object.price }}</p>
                 <p class="card-text">Преподаватели:<br>
                     {% for staff in object.staffperson_set.all %}
-                        <a href="{% url 'users:user_detail' staff.name.pk %}">{{ staff.name.last_name }} {{ staff.name.first_name }}</a><br>
+                        <a href="{% url 'mailing:staff_detail' staff.pk %}">{{ staff.name.last_name }} {{ staff.name.first_name }}</a><br>
                     {% endfor %}
                 </p>
                 {% if user.status == 'student' %}

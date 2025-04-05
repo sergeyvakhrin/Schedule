@@ -129,7 +129,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
 
         auth_user = self.request.user
         print(auth_user)
-        if auth_user.status == 'student' or auth_user.status == 'staff':
+        if auth_user.status != 'director':
             self.fields['status'].disabled = True
 
         user = self.instance

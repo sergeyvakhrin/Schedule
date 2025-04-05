@@ -19,10 +19,10 @@
                 </p>
                 <p class="card-text">Дисциплина: {{ object.discipline }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
-                {% if user.status == 'student' %}
-                    <p></p>
-                {% else %}
+                {% if perms.mailing.change_groupstudents %}
                     <p class="card-text">Учатся:{{ object.is_active }}</p>
+                {% else %}
+                    <p></p>
                 {% endif %}
                 <p></p>
                 <hr>
