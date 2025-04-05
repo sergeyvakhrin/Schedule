@@ -11,6 +11,8 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ['id', 'email', 'last_name', 'first_name', 'status', 'debt', 'cash_balance']
     actions = ['set_debt_zero']
     list_filter = ('email',)
+    list_per_page = 20
+    search_fields = ('last_name', 'first_name', 'email')
 
     def save_model(self, request, obj, form, change):
         """

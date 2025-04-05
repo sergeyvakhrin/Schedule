@@ -2,7 +2,7 @@ from django.contrib.auth.models import Group
 from django.core.management import BaseCommand
 
 from users.models import User
-                                                    # TODO: Добавить permisions группам
+
 
 class Command(BaseCommand):
 
@@ -28,6 +28,10 @@ class Command(BaseCommand):
 
                 if group_admin:
                     user.groups.add(group_admin)
+
+        group = Group.objects.filter(name='director').exists()
+        if not group:
+            Group.objects.create(name='director')
 
         group = Group.objects.filter(name='moderators').exists()
         if not group:

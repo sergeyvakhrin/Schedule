@@ -7,6 +7,7 @@ from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audi
 @admin.register(StaffPerson)
 class StaffPersonAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -16,6 +17,7 @@ class StaffPersonAdmin(admin.ModelAdmin):
 @admin.register(Discipline)
 class DisciplineAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'description', 'price', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -25,6 +27,7 @@ class DisciplineAdmin(admin.ModelAdmin):
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'description', 'discount', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -34,6 +37,7 @@ class StudentAdmin(admin.ModelAdmin):
 @admin.register(GroupStudents)
 class GroupStudentsAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -56,6 +60,7 @@ class LessonAdmin(admin.ModelAdmin):
     ordering = ('-date_lesson', '-time_lesson')
     filter_horizontal = ['student', 'groupstudents']
     actions = ['set_is_active']
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """

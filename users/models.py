@@ -5,8 +5,9 @@ from django.db import models
 NULLABLE = {"null": True, "blank": True}
 CHOICES_USER = {
         "student": "Ученик",
-        "staff": "Работник",
-        "moderator": "Директор",
+        "staff": "Учитель",
+        "moderator": "Администратор",
+        "director": "Директор"
     }
 
 class User(AbstractUser):

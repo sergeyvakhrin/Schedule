@@ -285,6 +285,13 @@ class StaffListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'mailing.view_staffperson'
     template_name = 'mailing/staff_list.html'
 
+    def get_queryset(self):
+        """ Выборка is_active """
+        user = self.request.user
+        if user.status == 'director':
+            return StaffPerson.objects.filter()
+        return StaffPerson.objects.filter(is_active=True)
+
 
 class StaffDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     """ Контроллер деталей работников """
@@ -484,6 +491,13 @@ class StudListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Student
     permission_required = 'mailing.view_student'
     template_name = 'mailing/stud_list.html'
+
+    def get_queryset(self):
+        """ Выборка is_active """
+        user = self.request.user
+        if user.status == 'director':
+            return Student.objects.filter()
+        return Student.objects.filter(is_active=True)
 
 
 class StudDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):

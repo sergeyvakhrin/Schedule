@@ -13,7 +13,7 @@ from mailing.models import Student
 from mailing.services import send_mail_userregisterform, send_mail_registerview
 
 from users.models import User, CHOICES_USER
-from users.services import create_users
+from users.services import create_users, change_group
 
 
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
@@ -138,4 +138,11 @@ class UserProfileForm(StyleMixin, UserChangeForm):
 
     # TODO: Реализовать clean_ методы для полей 'email', 'phone', 'tg_name', 'email_confirm', 'phone_confirm', 'tg_confirm'. В случае изменения поля, запускать процедуру подтверждения почты, телефона или телеграм ника
 
+    def clean_status(self):
+        """ Если меняется статус, меняем группу """
+        cleaned_data = self.cleaned_data['status']
+        user = self.instance
 
+        change_group(user, cleaned_data)
+
+        return cleaned_data
