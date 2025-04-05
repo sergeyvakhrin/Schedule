@@ -226,6 +226,20 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
 
+    def clean_is_active(self):
+        """ Отслеживаем изменение поля в уроке который еще не начался. """
+        cleaned_data = self.cleaned_data['is_active']
+        date_lesson = self.cleaned_data['date_lesson']
+        time_lesson = self.cleaned_data['time_lesson']
+        datetime_lesson_str = f'{date_lesson} {time_lesson}'
+        datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
+        print(datetime_lesson)
+        date_now = datetime.now()
+        if datetime_lesson > date_now:
+            raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')
+        return cleaned_data
+
+
     # def clean_is_active(self):
     #     """ Если урок Завершен True, но все насчитываем debt в модели User """
     #     cleaned_data = self.cleaned_data['is_active']
