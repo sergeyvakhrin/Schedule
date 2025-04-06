@@ -25,7 +25,9 @@
                         {% endif %}
                     </button>
                     {% if object %}
-                        <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
+                        {% if perms.mailing.delete_lesson %}
+                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
+                        {% endif %}
                     {% endif %}
                 </div>
             </div>

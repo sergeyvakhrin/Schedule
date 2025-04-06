@@ -198,7 +198,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
                 if btn_add and add_lesson:
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
                     if count_audience > lesson_list_slot:
-                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
+                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user),None,None,None,None,None
                         lessons_list_name.append(
                             f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>'
                         )
@@ -208,7 +208,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
                 if count_audience <= lesson_list_slot:
                     temp_list.append(f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-secondary" disabled>Каб.занят</a>')
                 else:
-                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
+                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,get_staff(auth_user),None,None,None,None,None
                     temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
         context['time_slot'].append(temp_list)
     return context
@@ -226,7 +226,7 @@ def get_content_else(auth_user, context, month, year):
             continue
         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None,None,None,None,None,None,None
+            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user),None,None,None,None,None
             temp_list.append(
                 f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>'
             )
@@ -544,6 +544,7 @@ def perms_user_validate(auth_user, lesson=None):
 
     if lesson:
         students = lesson.student.all()
+        students = [student.name for student in students]
         if auth_user in students:
             change_disabled_true = ''
             return add_lesson, disabled_true, change_disabled_true
@@ -555,5 +556,12 @@ def perms_user_validate(auth_user, lesson=None):
                 return add_lesson, disabled_true, change_disabled_true
 
     return add_lesson, disabled_true, change_disabled_true
+
+
+def get_staff(auth_user):
+    """ Получаем учителя или отдаем None """
+    if auth_user.status != 'student':
+        return auth_user.staffperson.pk
+    return
 
 

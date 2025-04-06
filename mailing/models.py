@@ -127,7 +127,9 @@ class Lesson(models.Model):
     class Meta:
         verbose_name = "Урок в общем расписании"
         verbose_name_plural = "Уроки в общем расписании"
-
+        permissions = [
+            ('can_edit_is_active', 'Can edit is_active'),
+        ]
 
 class ReportLesson(models.Model):
     """ Класс для модели Главного расписания """

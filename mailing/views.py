@@ -215,6 +215,12 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = 'mailing.change_lesson'
     form_class = LessonFormUpdate
 
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(LessonUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
     def get_success_url(self):
         """ Выбираем куда идем далее """
         # if ReportLesson.objects.filter(lesson=self.object).exists():

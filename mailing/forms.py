@@ -43,6 +43,8 @@ class LessonFormCreate(StyleMixin, ModelForm):
         if list(self.request.GET.keys()):
             date_time_slot = list(self.request.GET.keys())[0]
             self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            staff = StaffPerson.objects.get(pk=self.staffPerson)
+
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
                 'class': 'datepicker form-control',
@@ -52,6 +54,10 @@ class LessonFormCreate(StyleMixin, ModelForm):
                 label='Дата',
             )
             self.fields['time_lesson'].initial = self.time_slot
+
+            if staff and staff.name.status == 'staff':
+                self.fields['staffPerson'].initial = staff
+                self.fields['staffPerson'].disabled = True
         else:
             print(111111111)
             # self.date_slot =
@@ -97,19 +103,50 @@ class LessonFormUpdate(StyleMixin, ModelForm):
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
         super(LessonFormUpdate, self).__init__(*args, **kwargs)
 
+        self.fields['period'].disabled = True
+        user = self.request.user
         lesson = self.instance
-        if lesson.is_active == True:
+        staff = lesson.staffPerson
+
+        if user != staff.name: # Если чужой урок, запрещаем изменять.
             self.fields['date_lesson'].disabled = True
             self.fields['time_lesson'].disabled = True
-            self.fields['period'].disabled = True
             self.fields['discipline'].disabled = True
             self.fields['staffPerson'].disabled = True
             self.fields['audience'].disabled = True
             self.fields['student'].disabled = True
             self.fields['groupstudents'].disabled = True
             self.fields['price'].disabled = True
+            self.fields['is_active'].disabled = True
+        else:
+            self.fields['price'].disabled = True
+
+        if user.has_perm('mailing.delete_lesson'):
+            self.fields['date_lesson'].disabled = False
+            self.fields['time_lesson'].disabled = False
+            self.fields['discipline'].disabled = False
+            self.fields['staffPerson'].disabled = False
+            self.fields['audience'].disabled = False
+            self.fields['student'].disabled = False
+            self.fields['groupstudents'].disabled = False
+            self.fields['price'].disabled = False
+            self.fields['is_active'].disabled = False
+
+        if lesson.is_active == True:
+            self.fields['date_lesson'].disabled = True
+            self.fields['time_lesson'].disabled = True
+            self.fields['discipline'].disabled = True
+            self.fields['staffPerson'].disabled = True
+            self.fields['audience'].disabled = True
+            self.fields['student'].disabled = True
+            self.fields['groupstudents'].disabled = True
+            self.fields['price'].disabled = True
+            if not user.has_perm('mailing.can_edit_is_active'):
+                self.fields['is_active'].disabled = True
+
 
     # Добавляем отображение календаря при указании даты
     date_lesson = forms.DateField(widget=forms.TextInput(attrs={
