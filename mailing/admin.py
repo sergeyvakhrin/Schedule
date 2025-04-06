@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from mailing.forms import AdminLessonForm
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, EmailConfig
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson
 
 
 @admin.register(StaffPerson)
@@ -79,9 +79,7 @@ class LessonAdmin(admin.ModelAdmin):
         self.message_user(request, f'Изменено {count} записей')
 
 
-@admin.register(EmailConfig)
-class EmailConfigAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name', 'details', 'phone', 'description', "smtp_server", "port", "default_sender"]
+
 
 
 

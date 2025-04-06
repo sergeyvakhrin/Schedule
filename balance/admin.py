@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from balance.models import Balance
+from balance.models import Balance, ConfigSchool
 
 
 @admin.register(Balance)
@@ -16,4 +16,9 @@ class BalanceAdmin(admin.ModelAdmin):
         """ Логика дополнительного действия """
         count = Balance.objects.all().delete()
         self.message_user(request, f'Изменено {count} записей')
+
+
+@admin.register(ConfigSchool)
+class ConfigSchoolAdmin(admin.ModelAdmin):
+    list_display = ['id', 'name', 'inn', 'ogrn', 'rs', 'bik', 'bank', 'ks', 'address', 'director', 'buhgalter', 'okved', 'phone', 'description', "smtp_server", "port", "default_sender"]
 

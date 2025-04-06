@@ -27,4 +27,37 @@ class Balance(models.Model):
         ordering = ['-date_lesson', '-time_lesson']
 
 
+class ConfigSchool(models.Model):
+    """ Данные организации """
+    name = models.CharField(max_length=100, verbose_name='Наименование организации')
+    inn = models.IntegerField(verbose_name='ИНН', **NULLABLE)
+    ogrn = models.IntegerField(verbose_name='ОГРН', **NULLABLE)
+    rs = models.IntegerField(verbose_name='Расчетный счет', **NULLABLE)
+    bik = models.IntegerField(verbose_name='БИК', **NULLABLE)
+    bank = models.CharField(max_length=255, verbose_name='Банк', **NULLABLE)
+    ks = models.IntegerField(verbose_name='Корр счет', **NULLABLE)
+    address = models.CharField(max_length=255, verbose_name='Адрес', **NULLABLE)
+    director = models.CharField(max_length=255, verbose_name='Директор', **NULLABLE)
+    buhgalter = models.CharField(max_length=255, verbose_name='Бухгалтер', **NULLABLE)
+    okved = models.CharField(max_length=20, verbose_name='ОКВЭД', **NULLABLE)
+    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
+
+    smtp_server = models.CharField("SMTP сервер", max_length=255, default="smtp.mail.ru", help_text='Смотрите настройки на сайте почтовика.')
+    port = models.IntegerField("Порт", default=465)
+    use_tls = models.BooleanField("Использовать TLS", default=False)
+    use_ssl = models.BooleanField("Использовать SSL", default=True)
+    username = models.CharField("Логин", max_length=255, default="noreply@example.com", help_text='Для yandex.ru noreply. Для mail.ru noreply@mail.ru')
+    password = models.CharField("Пароль", max_length=255, help_text='Пароль для приложений. Заводится отдельно на сайте!!! Не тот по которому простой вход!!!')
+    default_sender = models.EmailField("E-mail отправителя", default="noreply@example.com")
+
+    def str(self):
+        return f"SMTP: {self.smtp_server}:{self.port}"
+
+    class Meta:
+        verbose_name = "Настройки почты"
+        verbose_name_plural = "Настройки почты"
+
 

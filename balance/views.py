@@ -4,8 +4,8 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, DeleteView
 
-from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm
-from balance.models import Balance
+from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm, ConfigSchoolUpdateForm
+from balance.models import Balance, ConfigSchool
 
 
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -63,3 +63,16 @@ class BalanceDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
     model = Balance
     permission_required = 'balance.delete_balance'
     success_url = reverse_lazy('balance:balance_list')
+
+
+class ConfigSchoolListView(ListView):
+    """ Контроллер настроек школы """
+    model = ConfigSchool
+    permission_required = 'balance.view_configschool'
+
+class ConfigSchoolUpdateView(UpdateView):
+    """ Контроллер обновления настроек школы """
+    model = ConfigSchool
+    success_url = reverse_lazy('mailing:home')
+    permission_required = 'balance.change_configschool'
+    form_class = ConfigSchoolUpdateForm

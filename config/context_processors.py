@@ -20,6 +20,7 @@ def schedule_menu(request):
             'students': [],
             'groupstudent': [],
             'disciplines': [],
+            'auth_user': auth_user,
         }
     else:
         staffpersons = StaffPerson.objects.filter(is_active=True).order_by()
@@ -40,4 +41,5 @@ def schedule_menu(request):
                 'students': students,
                 'groupstudent': groupstudents,
                 'disciplines': disciplines,
+                'auth_user': auth_user,
                 }

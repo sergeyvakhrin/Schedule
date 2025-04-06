@@ -177,29 +177,6 @@ class DateSchedule(models.Model):
         verbose_name_plural = "Дневные расписания"
 
 
-class EmailConfig(models.Model):
-    """ Данные организации """
-    name = models.CharField(max_length=100, verbose_name='Наименование организации')
-    details = models.TextField(verbose_name='Реквизиты организации', **NULLABLE)
-    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
-
-    smtp_server = models.CharField("SMTP сервер", max_length=255, default="smtp.mail.ru", help_text='Смотрите настройки на сайте почтовика.')
-    port = models.IntegerField("Порт", default=465)
-    use_tls = models.BooleanField("Использовать TLS", default=False)
-    use_ssl = models.BooleanField("Использовать SSL", default=True)
-    username = models.CharField("Логин", max_length=255, default="noreply@example.com", help_text='Для yandex.ru noreply. Для mail.ru noreply@mail.ru')
-    password = models.CharField("Пароль", max_length=255, help_text='Пароль для приложений. Заводится отдельно на сайте!!! Не тот по которому простой вход!!!')
-    default_sender = models.EmailField("E-mail отправителя", default="noreply@example.com")
-
-    def str(self):
-        return f"SMTP: {self.smtp_server}:{self.port}"
-
-    class Meta:
-        verbose_name = "Настройки почты"
-        verbose_name_plural = "Настройки почты"
 
 
 

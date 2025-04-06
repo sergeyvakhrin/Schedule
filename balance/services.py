@@ -110,23 +110,6 @@ def get_balance(user):
     date_now = datetime_now.date()
     time_now = datetime_now.time()
 
-    # if Balance.objects.filter(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True).exists():
-    #     lesson_is_active = Balance.objects.filter(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True).aggregate(Sum('amount')).get('amount__sum')
-    # else:
-    #     lesson_is_active = 0
-    #
-    # if user.status == 'student':
-    #     if Balance.objects.filter(user=user, amount__gte=0).exists():
-    #         user_amount = Balance.objects.filter(user=user, amount__gte=0).aggregate(Sum('amount')).get('amount__sum')
-    #     else:
-    #         user_amount = 0
-    # else:
-    #     if Balance.objects.filter(user=user, amount__lte=0).exists():
-    #         user_amount = Balance.objects.filter(user=user, amount__lte=0).aggregate(Sum('amount')).get('amount__sum')
-    #     else:
-    #         user_amount = 0
-    # user.debt = lesson_is_active + user_amount
-
     if Balance.objects.filter(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True).exists():
         lesson_is_active = Balance.objects.filter(Q(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True) | Q(user=user, lesson=None)).aggregate(Sum('amount')).get('amount__sum')
     else:

@@ -1,7 +1,7 @@
 from django.forms import ModelForm
 from django import forms
 
-from balance.models import Balance
+from balance.models import Balance, ConfigSchool
 from mailing.forms import StyleMixin
 from users.models import CHOICES_USER, User
 
@@ -93,3 +93,10 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
                 self.fields['time_lesson'].widget = forms.HiddenInput()
+
+
+class ConfigSchoolUpdateForm(StyleMixin, ModelForm):
+    """ Форма для обновления настроек """
+    class Meta:
+        model = ConfigSchool
+        fields = '__all__'

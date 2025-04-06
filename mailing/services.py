@@ -265,8 +265,8 @@ def get_staff_person(lesson):
 
 
 def get_email_config():
-    from .models import EmailConfig
-    config = EmailConfig.objects.first()
+    from balance.models import ConfigSchool
+    config = ConfigSchool.objects.first()
     if not config:
         raise ValueError("Не заданы настройки почтового сервера")
     backend = EmailBackend(

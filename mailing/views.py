@@ -72,16 +72,6 @@ def home(request):
 
     blogs = Blog.objects.filter(is_published=True)
 
-    # staffpersons = StaffPerson.objects.filter(is_active=True).order_by() if StaffPerson.objects.filter(
-    #     is_active=True).exists() else None
-    # audiences = Audience.objects.filter(is_active=True) if Audience.objects.filter(is_active=True).exists() else None
-    # students = Student.objects.filter(is_active=True).order_by() if Student.objects.filter(
-    #     is_active=True).exists() else None
-    # groupstudents = GroupStudents.objects.filter(is_active=True).order_by() if GroupStudents.objects.filter(
-    #     is_active=True).exists() else None
-    # disciplines = Discipline.objects.filter(is_active=True).order_by() if Discipline.objects.filter(
-    #     is_active=True).exists() else None
-
     context = {
         'blog_list': blogs.order_by('?')[:3],
         'blog_all': blogs.order_by('?'),
@@ -697,3 +687,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                         temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
         return context
+
+
+
+

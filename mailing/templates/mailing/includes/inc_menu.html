@@ -4,7 +4,7 @@
     {% if perms.mailing.view_lesson %}
         <a href="{% url 'users:profile' %}">
             {% if user.last_name %}
-                {{ user.last_name }} {{ user.first_name }}
+                {{ auth_user.last_name }} {{ auth_user.first_name }}
             {% else %}
                 {{ user.email }}
             {% endif %}
@@ -33,6 +33,10 @@
                         <hr>
                         <li><a class="dropdown-item" href="{% url 'mailing:discip_list' %}">Дисциплины</a></li>
                         <li><a class="dropdown-item" href="{% url 'mailing:audien_list' %}">Аудитории</a></li>
+                        {% if perms.balance.view_configschool %}
+                            <hr>
+                            <li><a class="dropdown-item" href="{% url 'balance:configschool_list' %}">Настройки</a></li>
+                        {% endif %}
                     </ul>
                 </div>
 
