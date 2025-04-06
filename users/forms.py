@@ -12,7 +12,7 @@ from mailing.forms import StyleMixin
 from mailing.models import Student
 from mailing.services import send_mail_userregisterform, send_mail_registerview
 
-from users.models import User, CHOICES_USER
+from users.models import User, CHOICES_USER, CHOICES_STAFF
 from users.services import create_users, change_group
 
 
@@ -128,13 +128,15 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         self.fields['password'].widget = forms.HiddenInput()
 
         auth_user = self.request.user
-        print(auth_user)
         if auth_user.status != 'director':
             self.fields['status'].disabled = True
 
         user = self.instance
-        if user == auth_user:
+        if user.status == 'student':
             self.fields['status'].disabled = True
+        else:
+            self.fields['status'].choices = CHOICES_STAFF
+
 
     # TODO: Реализовать clean_ методы для полей 'email', 'phone', 'tg_name', 'email_confirm', 'phone_confirm', 'tg_confirm'. В случае изменения поля, запускать процедуру подтверждения почты, телефона или телеграм ника
 

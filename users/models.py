@@ -10,6 +10,12 @@ CHOICES_USER = {
         "director": "Директор"
     }
 
+CHOICES_STAFF = {
+        "staff": "Учитель",
+        "moderator": "Администратор",
+        "director": "Директор"
+    }
+
 class User(AbstractUser):
     """ Класс для модели пользователей """
     username = None
