@@ -59,8 +59,14 @@ class LessonAdmin(admin.ModelAdmin):
     list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'price', 'is_active') # TODO: добавить вывод списков ManyToMany 'student', 'groupstudents'
     ordering = ('-date_lesson', '-time_lesson')
     filter_horizontal = ['student', 'groupstudents']
-    actions = ['set_is_active']
+    actions = ['set_is_active', 'del_all_lesson']
     list_per_page = 20
+
+    @admin.action(description='Удалить все уроки')
+    def del_all_lesson(self, request, queryset):
+        """ Логика дополнительного действия """
+        count = Lesson.objects.all().delete()
+        self.message_user(request, f'Изменено {count} записей')
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """

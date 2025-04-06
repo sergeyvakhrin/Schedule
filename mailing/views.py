@@ -84,7 +84,7 @@ def home(request):
 
     context = {
         'blog_list': blogs.order_by('?')[:3],
-        'blog_all': blogs,
+        'blog_all': blogs.order_by('?'),
         # 'staffpersons': staffpersons,
         # 'audiences': audiences,
         # 'students': students,

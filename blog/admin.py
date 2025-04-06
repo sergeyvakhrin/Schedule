@@ -9,3 +9,7 @@ class BlogAdmin(admin.ModelAdmin):
     list_filter = ('title', 'views_count', 'created_at')
     search_fields = ('title', 'created_at',)
     list_per_page = 20
+
+
+
+

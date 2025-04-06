@@ -32,8 +32,8 @@ class UserAdmin(admin.ModelAdmin):
     #     queryset.update(is_active=False)
 
 
-    @admin.action(description='Обнулить задолженность')
+    @admin.action(description='Обнулить ВСЕ задолженность')
     def set_debt_zero(self, request, queryset):
         """ Логика дополнительного действия """
-        count = queryset.update(cash_balance=0)
+        count = User.objects.update(cash_balance=0, debt=0)
         self.message_user(request, f'Изменено {count} записей')

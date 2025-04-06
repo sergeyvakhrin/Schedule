@@ -15,9 +15,9 @@
 
 <div class="container-fluid">
 
-<header data-bs-theme="dark">
-    {% include 'mailing/includes/inc_menu.html' %}
-</header>
+    <header data-bs-theme="dark">
+        {% include 'mailing/includes/inc_menu.html' %}
+    </header>
 
 
 
@@ -34,16 +34,12 @@
             <div class="container">
                 <div class="col-12">
                     <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                            <div class="carousel-item active">
-                                <img src="https://mdbcdn.b-cdn.net/img/new/slides/041.webp" class="d-block w-100" alt="...">
-                            </div>
-                            <div class="carousel-item">
-                                <img src="https://mdbcdn.b-cdn.net/img/new/slides/043.webp" class="d-block w-100" alt="...">
-                            </div>
-                            <div class="carousel-item">
-                                <img src="https://mdbcdn.b-cdn.net/img/new/slides/042.webp" class="d-block w-100" alt="...">
-                            </div>
+                        <div class="carousel-inner" style="height: 550px;">
+                            {% for object in blog_all %}
+                                <div class="carousel-item active">
+                                    <img src="{{ object.image | media_filter }}" class="d-block w-100" alt="...">
+                                </div>
+                            {% endfor %}
                         </div>
                         <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying"
                                 data-bs-slide="prev">
@@ -56,7 +52,6 @@
                             <span class="visually-hidden">Следующий</span>
                         </button>
                     </div>
-
                 </div>
             </div>
         </div>
