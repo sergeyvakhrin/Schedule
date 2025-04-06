@@ -1,5 +1,5 @@
 from datetime import datetime
-
+import secrets
 from django.db.models import Sum, Q
 
 from balance.models import Balance
@@ -121,6 +121,13 @@ def get_balance(user):
     return True
 
 
+def add_admixture(obj):
+    """ Добавляем примесь в приватные данные """
+    admixture = secrets.token_hex(16)
+    pass_email = obj.password
+    obj.password = f'{admixture}{pass_email}'
+    obj.save()
+    return True
 
 
 

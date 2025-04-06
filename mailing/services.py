@@ -263,7 +263,6 @@ def get_staff_person(lesson):
     return 'Нету'
 
 
-
 def get_email_config():
     from balance.models import ConfigSchool
     config = ConfigSchool.objects.first()
@@ -273,7 +272,7 @@ def get_email_config():
         host=config.smtp_server,
         port=config.port,
         username=config.username,
-        password=config.password,
+        password=config.password[-16:],
         use_tls=config.use_tls,
         use_ssl=config.use_ssl,
         fail_silently=False

@@ -6,6 +6,9 @@ from django.views.generic import CreateView, ListView, UpdateView, DeleteView
 
 from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm, ConfigSchoolUpdateForm
 from balance.models import Balance, ConfigSchool
+import secrets
+
+from balance.services import add_admixture
 
 
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -76,3 +79,13 @@ class ConfigSchoolUpdateView(UpdateView):
     success_url = reverse_lazy('mailing:home')
     permission_required = 'balance.change_configschool'
     form_class = ConfigSchoolUpdateForm
+
+    def form_valid(self, form):
+        """ Добавляем примесь в приватные данные """
+        obj = form.save()
+
+        add_admixture(obj)
+
+        return super().form_valid(form)
+
+
