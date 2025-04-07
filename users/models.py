@@ -1,4 +1,5 @@
 import pytz
+from IPython.core.magic_arguments import defaults
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -22,7 +23,8 @@ class User(AbstractUser):
 
     email = models.EmailField(unique=True, verbose_name="Почта")
     phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
-    tg_name = models.CharField(max_length=20, verbose_name='Имя в Телеграм @', **NULLABLE)
+    tg_name = models.CharField(max_length=50, verbose_name='Имя в Телеграм @', default='@', **NULLABLE)
+    tg_id = models.CharField(max_length=50, verbose_name='Telegram ID', **NULLABLE)
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
     country = models.CharField(max_length=50, verbose_name="Страна", choices=pytz.country_names.items(), **NULLABLE)

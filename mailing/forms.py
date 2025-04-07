@@ -38,12 +38,17 @@ class LessonFormCreate(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
-        # user = self.request.user
 
         if list(self.request.GET.keys()):
             date_time_slot = list(self.request.GET.keys())[0]
             self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
-            staff = StaffPerson.objects.get(pk=self.staffPerson)
+            self.staffPerson = None if self.staffPerson == "None" else self.staffPerson
+
+            if self.staffPerson:
+                staff = StaffPerson.objects.get(pk=self.staffPerson)
+                if staff.name.status == 'staff':
+                    self.fields['staffPerson'].initial = staff
+                    self.fields['staffPerson'].disabled = True
 
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
@@ -55,11 +60,10 @@ class LessonFormCreate(StyleMixin, ModelForm):
             )
             self.fields['time_lesson'].initial = self.time_slot
 
-            if staff and staff.name.status == 'staff':
-                self.fields['staffPerson'].initial = staff
-                self.fields['staffPerson'].disabled = True
+
+
         else:
-            print(111111111)
+            print('LessonFormCreate')
             # self.date_slot =
             # self.time_slot =
             # self.discipline =

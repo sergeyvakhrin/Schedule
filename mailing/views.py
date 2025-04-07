@@ -31,7 +31,8 @@ from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStude
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
-    get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete, perms_user_validate
+    get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete, perms_user_validate, \
+    get_staff, send_telegram
 from users.forms import UserProfileForm
 from users.models import User
 
@@ -129,6 +130,10 @@ class LessonCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         staffperson = self.object.staffPerson
         price = self.object.price
         lesson = self.object
+
+        # user = self.request.user
+        # message = '1111111'
+        # send_telegram(user.tg_id, message)
 
         create_balance(lesson, student_list, group_list, staffperson, price)
 
@@ -673,7 +678,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                             # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                             temp_list.append(slot)
                         else:
-                            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, None, None, None, None, None, None
+                            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
                             temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
 
@@ -689,7 +694,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
 
                         _, disabled_true, _ = perms_user_validate(auth_user)
 
-                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, None, None, None, None, None, None
+                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
                         temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                     context['time_slot'].append(temp_list)
         return context

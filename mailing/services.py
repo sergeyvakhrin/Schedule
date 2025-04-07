@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import smtplib
 from datetime import timedelta
 
+import requests
 import os
 import smtplib
 from email.header import Header
@@ -14,9 +15,9 @@ from django.contrib.messages.context_processors import messages
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404
 
-from balance.models import Balance
+from balance.models import Balance, ConfigSchool
 from balance.services import create_balance, delete_balance_period_lesson
-from config.settings import EMAIL_HOST_USER
+from config.settings import EMAIL_HOST_USER, TELEGRAM_URL
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
     CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON, ReportLesson
@@ -405,6 +406,23 @@ def send_my_mail(
 
 #########################################################################
 
+def send_telegram(chat_id, message):
+    """ Отправка сообщения в телеграм """
+    configschool = ConfigSchool.objects.all()
+    if configschool:
+        configschool = configschool.first()
+        BOT_TOKEN = configschool.telegram_bot_token
+        params = {
+            'text': message,
+            'chan_id': chat_id
+        }
+        response = requests.get(f'{TELEGRAM_URL}{BOT_TOKEN}/sendMessage', params=params)
+    return False
+
+
+
+
+########################################################################
 
 def create_period_lesson(self):
     """ Создание периодических уроков. """
@@ -560,8 +578,8 @@ def perms_user_validate(auth_user, lesson=None):
 
 def get_staff(auth_user):
     """ Получаем учителя или отдаем None """
-    if auth_user.status != 'student':
+    if auth_user.status != 'student' and not auth_user.is_superuser:
         return auth_user.staffperson.pk
-    return
+    return None
 
 

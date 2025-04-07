@@ -121,7 +121,7 @@ def get_balance(user):
     return True
 
 
-def add_admixture(obj):
+def add_admixture(obj): # TODO: Добавить соль в телеграм
     """ Добавляем примесь в приватные данные """
     admixture = secrets.token_hex(16)
     pass_email = obj.password

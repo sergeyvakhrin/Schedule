@@ -186,6 +186,6 @@ STATIC_ROOT = BASE_DIR / 'statis'
 SASS_PROCESSOR_ROOT = STATIC_ROOT
 
 
-
+TELEGRAM_URL = 'https://api.telegram.org/bot'
 
 
