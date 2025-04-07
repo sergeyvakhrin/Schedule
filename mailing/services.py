@@ -17,7 +17,7 @@ from django.shortcuts import get_object_or_404
 
 from balance.models import Balance, ConfigSchool
 from balance.services import create_balance, delete_balance_period_lesson
-from config.settings import EMAIL_HOST_USER, TELEGRAM_URL
+from config.settings import EMAIL_HOST_USER
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
     CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON, ReportLesson
@@ -406,17 +406,55 @@ def send_my_mail(
 
 #########################################################################
 
+
+def telegram_message_to_create_lesson(lesson, staffperson, student_list, group_list):
+    """ Отправка сообщений в Телеграм """
+    user_id_list = get_list_unique_user(staffperson, student_list, group_list)
+    users = User.objects.filter(pk__in=user_id_list)
+    datetime_lesson_str = f'{lesson.date_lesson} {lesson.time_lesson}'
+    datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
+    datetime_lesson = datetime_lesson.strftime("%d.%m.%Y %H:%M")
+    staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
+    message = f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.'
+    for user in users:
+        send_telegram(user.tg_id, message)
+
+
+def get_list_unique_user(staffperson, student_list, group_list) -> list:
+    """ Отдает список уникальных пользователей, у которых есть Телеграм, и которые хотят получать сообщения на Телеграм """
+    user_list = [staffperson.pk] if staffperson else []
+
+    temp_list = []
+    for student in student_list:
+        if student.name.tg_id and student.name.tg_confirm:
+            temp_list.append(student.name.pk)
+    user_list.extend(temp_list)
+
+    temp_list = []
+    for group in group_list:
+        user_in_group = group.users.all()
+        for user in user_in_group:
+            if user.tg_id and user.tg_confirm:
+                temp_list.append(user.pk)
+        user_list.extend(temp_list)
+
+    user_list = set(user_list)
+    user_list = list(user_list)
+    return user_list
+
+
 def send_telegram(chat_id, message):
     """ Отправка сообщения в телеграм """
+    print(chat_id, message)
     configschool = ConfigSchool.objects.all()
     if configschool:
         configschool = configschool.first()
         BOT_TOKEN = configschool.telegram_bot_token
         params = {
             'text': message,
-            'chan_id': chat_id
+            'chat_id': chat_id
         }
-        response = requests.get(f'{TELEGRAM_URL}{BOT_TOKEN}/sendMessage', params=params)
+        response = requests.get(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage', params=params)
     return False
 
 
@@ -581,5 +619,9 @@ def get_staff(auth_user):
     if auth_user.status != 'student' and not auth_user.is_superuser:
         return auth_user.staffperson.pk
     return None
+
+
+
+
 
 
