@@ -235,6 +235,8 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         price = self.object.price
         lesson = self.objectlesson = self.object
 
+        telegram_message_to_create_lesson(lesson, staffperson, student_list, group_list)
+
         update_balance(lesson, student_list, group_list, staffperson, price)
 
         return reverse_lazy('mailing:lesson_schedule', )
