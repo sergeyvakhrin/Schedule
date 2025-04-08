@@ -165,6 +165,7 @@ def get_head_get_context_data(self, context, object_content):
     return context, month, year
 
 
+
 def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
     # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
