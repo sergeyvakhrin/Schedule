@@ -58,7 +58,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name', 'date_of_birth', 'email', 'phone', 'tg_name', 'country')
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'date_of_birth', 'email', 'phone', 'tg_id', 'country')
 
     # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
 
@@ -112,7 +112,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -149,5 +149,15 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         user = self.instance
 
         change_group(user, cleaned_data)
+
+        return cleaned_data
+
+    def clean_tg_confirm(self):
+        """ Контроль установки флажка получения сообщений на Телеграм """
+        cleaned_data = self.cleaned_data['tg_confirm']
+        tg_id = self.cleaned_data['tg_id']
+        user = self.instance
+        if cleaned_data and user.tg_id is None and tg_id is None:
+            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, если знаете, как пользоваться ботом @getmy_idbot. Или зайдите на телеграм бота школы и сообщите Ваш e-mail.')
 
         return cleaned_data

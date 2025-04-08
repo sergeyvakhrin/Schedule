@@ -112,7 +112,7 @@ class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = User
     form_class = UserProfileForm
     permission_required = 'users.change_user'
-    success_url = reverse_lazy('users:profile')
+    success_url = reverse_lazy('mailing:home')
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 

@@ -71,10 +71,12 @@ def home(request):
     #     mailings_is_published = Mailing.objects.filter(is_published=True)
     #     clients = Client.objects.values('email').distinct()
 
-    blogs = Blog.objects.filter(is_published=True)
+    blogs = Blog.objects.filter(is_published=True).order_by('?')
+    blog_1 = next(blogs.iterator())
 
     context = {
         'blog_list': blogs.order_by('?')[:3],
+        'blog_1': blog_1,
         'blog_all': blogs.order_by('?'),
         # 'staffpersons': staffpersons,
         # 'audiences': audiences,

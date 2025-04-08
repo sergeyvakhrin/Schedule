@@ -28,7 +28,6 @@ class Command(BaseCommand):
             def main(message):
                 bot.send_message(message.chat.id, "Привет! Введите Ваш email: ")
                 tg_id = message.from_user.id
-                print(tg_id)
 
             @bot.message_handler()
             def info(message):
@@ -37,9 +36,14 @@ class Command(BaseCommand):
                     user_filter = User.objects.filter(email=user_email)
                     if user_filter:
                         user = user_filter.first()
-                        user.tg_id = message.from_user.id
-                        user.save()
-                        bot.reply_to(message,f'Ваш Телеграм ID {message.from_user.id} добавлен в профиль. Теперь Вы можете получать оповещения на телеграм.')
+                        if user.tg_id:
+                            bot.reply_to(message, "У этого пользователя уже заполнено поле Телеграм ID.")
+                        else:
+                            user.tg_id = message.from_user.id
+                            user.save()
+                            bot.reply_to(message,f'Ваш Телеграм ID {message.from_user.id} добавлен в профиль. Теперь Вы можете получать оповещения на телеграм.')
+                    else:
+                        bot.reply_to(message, 'Такой пользователь не зарегистрирован!!!')
                 else:
                     bot.reply_to(message, 'Почта должна содержать символ "@"! Введите пожалуйста корректно Вашу почту:')
 

@@ -34,10 +34,13 @@
             <div class="container">
                 <div class="col-12">
                     <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
-                        <div class="carousel-inner" style="height: 550px;">
-                            {% for object in blog_all %}
+                        <div class="carousel-inner">
                                 <div class="carousel-item active">
-                                    <img src="{{ object.image | media_filter }}" class="d-block w-100" alt="...">
+                                    <img src="{{ blog_1.image | media_filter }}" class="d-block w-100" alt="...">
+                                </div>
+                            {% for blog in blog_all %}
+                                <div class="carousel-item">
+                                    <img src="{{ blog.image | media_filter }}" class="d-block w-100" alt="...">
                                 </div>
                             {% endfor %}
                         </div>
@@ -92,24 +95,24 @@
 <footer class="pt-4 my-md-5 pt-md-5 border-top">
     <div class="row">
         <div class="col-12 col-md">
-            Schedule
+            Schedule - Расписание уроков
             <small class="d-block mb-3 text-muted">&copy; 2015-2025</small>
+            <small class="d-block text-muted">Разработчик vakhrin.sv@mail.ru</small>
+            <small class="d-block text-muted">Телеграм: @vahkrin_s</small>
         </div>
         <div class="col-6 col-md">
             <h5>Категории</h5>
             <ul class="list-unstyled text-small">
-                <li><a class="text-muted" href="#">Рассылки</a></li>
-                <li><a class="text-muted" href="#">Телеграм боты</a></li>
-                <li><a class="text-muted" href="#">Полезные утилиты</a></li>
-                <li><a class="text-muted" href="#">Веб-приложения</a></li>
-                <li><a class="text-muted" href="#">Микросервисы</a></li>
+                <li><a class="text-muted" href="https://web.telegram.org/k/#@Parlamentsv_habit_bot">Телеграм бот</a></li>
             </ul>
         </div>
         <div class="col-6 col-md">
+            {% if user.is_superuser %}
             <h5>Дополнительно</h5>
             <ul class="list-unstyled text-small">
                 <li><a class="text-muted" href="/admin/">В админку</a></li>
             </ul>
+            {% endif %}
         </div>
         <div class="col-6 col-md">
             <h5>О нас</h5>
