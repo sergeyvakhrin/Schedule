@@ -1,0 +1,49 @@
+from django.core.management.base import BaseCommand
+from telebot.types import InlineKeyboardMarkup
+from telegram import Bot, Update, InlineKeyboardButton
+from telegram.ext import CommandHandler, CallbackContext, Updater
+
+from balance.models import ConfigSchool
+
+import requests
+import telebot
+import json
+import os
+
+from users.models import User
+
+
+class Command(BaseCommand):
+
+    def handle(self, *args, **kwargs):
+        """ Запускаем Телеграм бота """
+        configschool = ConfigSchool.objects.all()
+        if configschool:
+            configschool = configschool.first()
+            BOT_TOKEN = configschool.telegram_bot_token
+
+            bot = telebot.TeleBot(BOT_TOKEN)
+
+            @bot.message_handler(commands=['start'])
+            def main(message):
+                bot.send_message(message.chat.id, "Привет! Введите Ваш email: ")
+                tg_id = message.from_user.id
+                print(tg_id)
+
+            @bot.message_handler()
+            def info(message):
+                if '@' in message.text:
+                    user_email = message.text.lower().strip().replace(' ', '')
+                    user_filter = User.objects.filter(email=user_email)
+                    if user_filter:
+                        user = user_filter.first()
+                        user.tg_id = message.from_user.id
+                        user.save()
+                        bot.reply_to(message,f'Ваш Телеграм ID {message.from_user.id} добавлен в профиль. Теперь Вы можете получать оповещения на телеграм.')
+                else:
+                    bot.reply_to(message, 'Почта должна содержать символ "@"! Введите пожалуйста корректно Вашу почту:')
+
+
+
+
+            bot.polling(none_stop=True)

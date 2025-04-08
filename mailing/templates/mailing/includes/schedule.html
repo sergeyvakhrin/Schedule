@@ -47,7 +47,7 @@
                                 </ul>
                             </li>
 
-                            {% if user.status == 'student' %}
+                            {% if auth_user.status == 'student' %}
                                 <li><a style="color:white;padding: 5% 0;" class="dropdown-item" href="{% url 'mailing:student_schedule' user.student.pk %}">Личное расписание</a></li>
                             {% else %}
                                 <li class="nav-item dropdown">

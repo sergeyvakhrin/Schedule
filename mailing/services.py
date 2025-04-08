@@ -404,23 +404,55 @@ def send_my_mail(
     return mail.send()
 
 
-#########################################################################
+########################### Рассылка сообщений об изменениях в расписании #############################################
 
 
-def telegram_message_to_create_lesson(lesson, staffperson, student_list, group_list):
+def message_ot_users(lesson, staffperson, student_list, group_list):
     """ Отправка сообщений в Телеграм """
-    user_id_list = get_list_unique_user(staffperson, student_list, group_list)
-    users = User.objects.filter(pk__in=user_id_list)
+    user_id_list_tg = get_list_unique_user_to_send_tg(staffperson, student_list, group_list)
+    user_id_list_email = get_list_unique_user_to_send_email(staffperson, student_list, group_list)
+    users_tg = User.objects.filter(pk__in=user_id_list_tg)
+    users_email = User.objects.filter(pk__in=user_id_list_email)
+
     datetime_lesson_str = f'{lesson.date_lesson} {lesson.time_lesson}'
     datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
     datetime_lesson = datetime_lesson.strftime("%d.%m.%Y %H:%M")
     staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
+
     message = f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.'
-    for user in users:
+    for user in users_tg:
         send_telegram(user.tg_id, message)
+    email_list = []
+    for user in users_email:
+        email_list.append(user.email)
+    send_email(email_list, message)
+    return True
 
 
-def get_list_unique_user(staffperson, student_list, group_list) -> list:
+def get_list_unique_user_to_send_email(staffperson, student_list, group_list) -> list:
+    """ Отдает список уникальных пользователе, которые хотят получать сообщения на email """
+    user_list = [staffperson.pk] if staffperson else []
+
+    temp_list = []
+    for student in student_list:
+        if student.name.email and student.name.email_confirm:
+            temp_list.append(student.name.pk)
+    user_list.extend(temp_list)
+
+    temp_list = []
+    for group in group_list:
+        user_in_group = group.users.all()
+        for user in user_in_group:
+            if user.email and user.email_confirm:
+                temp_list.append(user.pk)
+        user_list.extend(temp_list)
+
+    user_list = set(user_list)
+    user_list = list(user_list)
+    return user_list
+
+
+def get_list_unique_user_to_send_tg(staffperson, student_list, group_list) -> list:
     """ Отдает список уникальных пользователей, у которых есть Телеграм, и которые хотят получать сообщения на Телеграм """
     user_list = [staffperson.pk] if staffperson else []
 
@@ -445,7 +477,6 @@ def get_list_unique_user(staffperson, student_list, group_list) -> list:
 
 def send_telegram(chat_id, message):
     """ Отправка сообщения в телеграм """
-    print(chat_id, message)
     configschool = ConfigSchool.objects.all()
     if configschool:
         configschool = configschool.first()
@@ -458,9 +489,25 @@ def send_telegram(chat_id, message):
     return False
 
 
+def send_email(email_list, message):
+    """ Отправка сообщения на почту при регистрации. """
+    backend, config = get_email_config()
+
+    try:
+        server_response = send_mail(
+            subject="",
+            message=message,
+            from_email=config.default_sender,
+            recipient_list=email_list,
+            connection=backend
+        )
+        return True
+    except smtplib.SMTPException as server_response:
+        return False
 
 
 ########################################################################
+
 
 def create_period_lesson(self):
     """ Создание периодических уроков. """

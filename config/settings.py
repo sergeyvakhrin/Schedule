@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'django_apscheduler',
     'users',
     'blog',
+    'tgbot',
 
     'sass_processor',
 

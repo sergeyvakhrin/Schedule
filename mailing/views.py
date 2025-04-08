@@ -32,7 +32,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
     get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete, perms_user_validate, \
-    get_staff, send_telegram, get_list_unique_user, telegram_message_to_create_lesson
+    get_staff, message_ot_users
 from users.forms import UserProfileForm
 from users.models import User
 
@@ -131,7 +131,7 @@ class LessonCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         price = self.object.price
         lesson = self.object
 
-        telegram_message_to_create_lesson(lesson, staffperson, student_list, group_list)
+        message_ot_users(lesson, staffperson, student_list, group_list)
 
         create_balance(lesson, student_list, group_list, staffperson, price)
 
@@ -235,7 +235,7 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         price = self.object.price
         lesson = self.objectlesson = self.object
 
-        telegram_message_to_create_lesson(lesson, staffperson, student_list, group_list)
+        message_ot_users(lesson, staffperson, student_list, group_list)
 
         update_balance(lesson, student_list, group_list, staffperson, price)
 
