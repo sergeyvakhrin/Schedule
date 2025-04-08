@@ -165,16 +165,16 @@ SERVER_EMAIL = EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
-# CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
-#
-# if CACHE_ENABLED:
-#     CACHES = {
-#         'default': {
-#             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-#             'LOCATION': os.getenv('CACHE_LOCATION'),
-#             'TIMEOUT': 300,
-#         }
-#     }
+CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
+
+if CACHE_ENABLED:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': os.getenv('CACHE_LOCATION'),
+            'TIMEOUT': 300,
+        }
+    }
 
 
 STATICFILES_FINDERS = [

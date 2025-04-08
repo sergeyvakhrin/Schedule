@@ -304,7 +304,6 @@ def send_mail_userregisterform(cleaned_data):
 def send_mail_registerview(token, email):
     """ Отправка письма при регистрации. """
     backend, config = get_email_config()
-
     # host = self.request.get_host() # TODO: включить на рабочем сервере
     host = 'localhost.parlamentsv.netcraze.link'
     url = f'http://{host}/users/email-confirm/{token}/'

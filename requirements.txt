@@ -17,3 +17,11 @@ markdown
 requests
 python-telegram-bot
 pyTelegramBotAPI
+celery
+django-celery-beat
+eventlet
+redis
+stripe
+django-filter
+coverage
+
