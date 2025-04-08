@@ -45,7 +45,7 @@ class ConfigSchool(models.Model):
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
 
-    telegram_bot_token = models.CharField(max_length=50, verbose_name='Токен Телеграм Бота', **NULLABLE)
+    telegram_bot_token = models.CharField(max_length=255, verbose_name='Токен Телеграм Бота', **NULLABLE)
 
     smtp_server = models.CharField("SMTP сервер", max_length=255, default="smtp.mail.ru", help_text='Смотрите настройки на сайте почтовика.')
     port = models.IntegerField("Порт", default=465)

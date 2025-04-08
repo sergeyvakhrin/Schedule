@@ -3,6 +3,7 @@ import secrets
 from django.db.models import Sum, Q
 
 from balance.models import Balance
+from config.settings import ADMIXTURE_SIZE
 from users.models import User
 
 
@@ -123,9 +124,13 @@ def get_balance(user):
 
 def add_admixture(obj): # TODO: Добавить соль в телеграм
     """ Добавляем примесь в приватные данные """
-    admixture = secrets.token_hex(16)
+    admixture = secrets.token_hex(ADMIXTURE_SIZE)
     pass_email = obj.password
-    obj.password = f'{admixture}{pass_email}'
+    telegram_bot_token = obj.telegram_bot_token
+    if len(pass_email) <= 16:
+        obj.password = f'{pass_email}{admixture}'
+    if len(telegram_bot_token) <= 46:
+        obj.telegram_bot_token = f'{telegram_bot_token}{admixture}'
     obj.save()
     return True
 

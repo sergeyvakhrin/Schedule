@@ -17,7 +17,7 @@ from django.shortcuts import get_object_or_404
 
 from balance.models import Balance, ConfigSchool
 from balance.services import create_balance, delete_balance_period_lesson
-from config.settings import EMAIL_HOST_USER
+from config.settings import EMAIL_HOST_USER, ADMIXTURE_SIZE
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
     CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON, ReportLesson
@@ -273,7 +273,7 @@ def get_email_config():
         host=config.smtp_server,
         port=config.port,
         username=config.username,
-        password=config.password[-16:],
+        password=config.password[:-ADMIXTURE_SIZE*2],
         use_tls=config.use_tls,
         use_ssl=config.use_ssl,
         fail_silently=False
@@ -480,6 +480,7 @@ def send_telegram(chat_id, message):
     if configschool:
         configschool = configschool.first()
         BOT_TOKEN = configschool.telegram_bot_token
+        BOT_TOKEN = BOT_TOKEN[:-ADMIXTURE_SIZE*2]
         params = {
             'text': message,
             'chat_id': chat_id
