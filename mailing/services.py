@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404
 
 from balance.models import Balance, ConfigSchool
 from balance.services import create_balance, delete_balance_period_lesson
+from config import settings
 from config.settings import EMAIL_HOST_USER, ADMIXTURE_SIZE
 
 from mailing.models import DateSchedule, Lesson, StaffPerson, Audience, Student, GroupStudents, Discipline, \
