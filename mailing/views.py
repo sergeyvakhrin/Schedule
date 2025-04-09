@@ -32,45 +32,13 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
     get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete, perms_user_validate, \
-    get_staff, message_ot_users
+    get_staff, message_ot_users, get_day_content
 from users.forms import UserProfileForm
 from users.models import User
 
 
 def home(request):
-
-    # # Низкоуровневое кеширование данных на Главной странице
-    # if settings.CACHE_ENABLED:
-    #     key_blogs = f'key_blogs_{Blog.objects.filter(is_published=True)}'
-    #     key_mailings = f'key_mailings_{Mailing.objects.all()}'
-    #     key_mailings_is_published = f'key_mailings_is_published_{Mailing.objects.filter(is_published=True)}'
-    #     key_clients = f'key_clients_{Client.objects.values('email').distinct()}'
-    #
-    #     # Получаем данные по ключу
-    #     blogs = cache.get(key_blogs)
-    #     mailings = cache.get(key_mailings)
-    #     mailings_is_published = cache.get(key_mailings_is_published)
-    #     clients = cache.get(key_clients)
-    #
-    #     if blogs is None or mailings is None or mailings_is_published is None or clients is None:
-    #         blogs = Blog.objects.filter(is_published=True)
-    #         mailings = Mailing.objects.all()
-    #         mailings_is_published = Mailing.objects.filter(is_published=True)
-    #         clients = Client.objects.values('email').distinct()
-    #
-    #         # Записываем данные с ключем
-    #         cache.set(key_blogs, blogs)
-    #         cache.set(key_mailings, mailings)
-    #         cache.set(key_mailings_is_published, mailings_is_published)
-    #         cache.set(key_clients, clients)
-    #
-    # else:
-    #     # Если кеширование выключено, получаем данные с базы
-    #     blogs = Blog.objects.filter(is_published=True)
-    #     mailings = Mailing.objects.all()
-    #     mailings_is_published = Mailing.objects.filter(is_published=True)
-    #     clients = Client.objects.values('email').distinct()
-
+    """ Контроллер стартовой страницы """
     blogs = Blog.objects.filter(is_published=True).order_by('?')
     blog_1 = next(blogs.iterator())
 
@@ -78,12 +46,7 @@ def home(request):
         'blog_list': blogs.order_by('?')[:3],
         'blog_1': blog_1,
         'blog_all': blogs.order_by('?'),
-        # 'staffpersons': staffpersons,
-        # 'audiences': audiences,
-        # 'students': students,
-        # 'groupstudents': groupstudents,
-        # 'disciplines': disciplines,
-        }
+    }
     return render(request, 'mailing/home.html', context)
 
 
@@ -629,77 +592,33 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для расписания """
         context = super().get_context_data(**kwargs)
+        key = self.request.GET.getlist('datepicker')[0]
+        print(key)
 
-        auth_user = self.request.user
-        _, disabled_true, _ = perms_user_validate(auth_user)
+        # # Низкоуровневое кеширование данных на Главной странице
+        if not settings.CACHE_ENABLED:
+            # Если кеширование выключено, получаем данные с базы
+            context = get_day_content(self, context)
+            print("CACHE OFF")
+            return context
 
-        audience_db = Audience.objects.all() if Audience.objects.all().exists() else []
-        if self.request.GET.get('datepicker'):
-            date_form = self.request.GET.get('datepicker')
-            date_form = date_form.replace(' ', '.')
-            if date_form == '' or date_form == "Время":
-                day_slot = datetime.now()
-            else:
-                day_slot = datetime.strptime(date_form, '%d.%m.%Y')
-            context['date_for_date'] = day_slot
-            day_slot = day_slot.date()
-            context['head_table'] = ['Кабинет', 'Время']
-            context['time_slot'] = []
-            for time_slots in CHOICES_TIME_LESSON:
-                time_slot = time_slots[1]
-                if time_slot == '------':
-                    continue
-                context['head_table'].append(time_slot)
-            if Lesson.objects.filter(date_lesson=day_slot).exists():
-                lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
-                for audience_slot in audience_db:
-                    temp_list = [audience_slot.name]
-                    if len(temp_list) == 1:
-                        temp_list.append(f'<p style="width:100px;">Дисциплина\nПреподаватель\nУченик</p>')
-                    for time_slots in CHOICES_TIME_LESSON:
-                        time_slot = time_slots[1]
-                        if time_slot == '------':
-                            continue
-                        if lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot).exists():
-                            lesson = lesson_in_date_timeslot.filter(time_lesson=time_slot, audience=audience_slot)[0]   # TODO: добавить проверку, что всего один урок
-
-                            color_type = 'outline-' if lesson.is_active else ''
-                            if lesson.audience:
-                                color = lesson.audience.color
-                                text_color = 'color: black;' if lesson.audience.color == 'light' else ''
-                            else:
-                                text_color = ''
-                                color = 'dark'
-
-                            student_group_list = get_student_group_list(lesson)
-                            staff_person = get_staff_person(lesson)
-
-                            add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user, lesson)
-
-                            slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
-                            # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
-                            temp_list.append(slot)
-                        else:
-                            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
-                            temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
-                    context['time_slot'].append(temp_list)
-
-            else:
-                for audience_slot in audience_db:
-                    temp_list = [audience_slot.name]
-                    if len(temp_list) == 1:
-                        temp_list.append('Дисциплина\nПреподаватель\nУченик')
-                    for time_slots in CHOICES_TIME_LESSON:
-                        time_slot = time_slots[1]
-                        if time_slot == '------':
-                            continue
-
-                        _, disabled_true, _ = perms_user_validate(auth_user)
-
-                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
-                        temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
-                    context['time_slot'].append(temp_list)
+        if key:
+            key_lessons = f'key_lessons_{key}'
+            # Получаем данные по ключу
+            time_slot = cache.get(key_lessons)
+            if time_slot is None:
+                context = get_day_content(self, context)
+                print("Получаем из базы")
+                # Записываем данные с ключом
+                cache.set(key_lessons, context['time_slot'])
+                return context
+            context['time_slot'] = time_slot
+            return context
         return context
+
+
+
+
 
 
 
