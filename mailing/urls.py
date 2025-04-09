@@ -63,7 +63,6 @@ urlpatterns = [
     path('group/create/', GroupCreateView.as_view(), name='group_create'),
     path('groupstudent/<int:pk>/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
 
-
     path('dateschedule/', DateScheduleListView.as_view(), name='date_schedule'),
 
 

@@ -1,6 +1,7 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.shortcuts import render
 from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from blog.forms import BlogForm
 from blog.models import Blog
@@ -16,8 +17,9 @@ class BlogListView(ListView):
         return queryset
 
 
-class BlogCreateView(CreateView):
+class BlogCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Blog
+    permission_required = 'blog.add_blog'
     form_class = BlogForm
     # fields = ("title", "post", "image",)
     success_url = reverse_lazy('blog:blog_list', )
@@ -27,8 +29,9 @@ class BlogCreateView(CreateView):
         return super().form_valid(form)
 
 
-class BlogUpdateView(UpdateView):
+class BlogUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Blog
+    permission_required = 'blog.change_blog'
     form_class = BlogForm
     # fields = ("title", "post", "image")
     success_url = reverse_lazy('blog:blog_list')
@@ -44,4 +47,9 @@ class BlogDetailView(DetailView):
         return self.object
 
 
+class BlogDeleteView(DeleteView):
+    """ Контроллер удаления статьи """
+    model = Blog
+    permission_required = 'blog.delete_blog'
+    success_url = reverse_lazy('blog:blog_list')
 

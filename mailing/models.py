@@ -11,22 +11,6 @@ CHOICES_TIME_LESSON =  [(None, '------')] + [(dt.time(hour=x), '{:02d}:00'.forma
 CHOICES_PERIOD_LESSON = {None: '------', 'Каждый день': 'Каждый день','Каждую неделю': 'Каждую неделю', 'Каждый месяц': 'Каждый месяц'}
 
 
-class StaffPerson(models.Model):
-    """ Класс для модели Работника Школы """
-    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE)
-    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    salary = models.FloatField(verbose_name='Зарплата за урок', default=0)
-    is_active = models.BooleanField(default=True, verbose_name="Работает")
-
-    def __str__(self):
-        return f'{self.name.last_name} {self.name.first_name}'
-
-    class Meta:
-        verbose_name = "Работник"
-        verbose_name_plural = "Работники"
-
-
 class Discipline(models.Model):
     """ Класс для модели вида урока """
     name = models.CharField(max_length=50, verbose_name="Наименование дисциплины", unique=True)
@@ -42,6 +26,22 @@ class Discipline(models.Model):
     class Meta:
         verbose_name = "Дисциплина"
         verbose_name_plural = "Дисциплины"
+
+
+class StaffPerson(models.Model):
+    """ Класс для модели Работника Школы """
+    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE)
+    discipline = models.ForeignKey(Discipline, **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR)
+    is_active = models.BooleanField(default=True, verbose_name="Работает")
+
+    def __str__(self):
+        return f'{self.name.last_name} {self.name.first_name}'
+
+    class Meta:
+        verbose_name = "Работник"
+        verbose_name_plural = "Работники"
 
 
 class Student(models.Model):
@@ -65,7 +65,7 @@ class Student(models.Model):
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
     name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True)
-    users = models.ManyToManyField(User, verbose_name='Группа', related_name='users')
+    users = models.ManyToManyField(User, verbose_name='Группа', related_name='group_users')
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
@@ -117,20 +117,23 @@ class Lesson(models.Model):
     audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
     student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
     groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
-    price = models.FloatField(verbose_name='Цена за данный урок', default=0)
-    is_active = models.BooleanField(default=True, verbose_name="Доступен")
+    price = models.FloatField(verbose_name='Цена за данный урок', help_text='Цена для каждого пришедшего на урок.', default=0)
+    is_active = models.BooleanField(default=False, verbose_name="Завершен урок")
 
     def __str__(self):
         """ Строковое представление данных """
         return f"{self.discipline}"
 
     class Meta:
-        verbose_name = "Урок в расписании"
-        verbose_name_plural = "Уроки в расписании"
-
+        verbose_name = "Урок в общем расписании"
+        verbose_name_plural = "Уроки в общем расписании"
+        permissions = [
+            ('can_edit_is_active', 'Can edit is_active'),
+        ]
 
 class ReportLesson(models.Model):
     """ Класс для модели Главного расписания """
+    # TODO: Не используется. Расширить модель Lesson для отчетов создания периодических уроков
     date_lesson = models.DateField(verbose_name="Дата урока")
     time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
     period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
@@ -172,33 +175,9 @@ class DateSchedule(models.Model):
     #     return ", ".join([lesson.discipline.name for lesson in self.lesson_list.all()])
 
     class Meta:
-        verbose_name = "Слот расписания"
-        verbose_name_plural = "Слоты расписания"
+        verbose_name = "Дневное расписание"
+        verbose_name_plural = "Дневные расписания"
 
-
-class EmailConfig(models.Model):
-    """ Данные организации """
-    name = models.CharField(max_length=100, verbose_name='Наименование организации')
-    details = models.TextField(verbose_name='Реквизиты организации', **NULLABLE)
-    phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
-
-    smtp_server = models.CharField("SMTP сервер", max_length=255, default="smtp.mail.ru", help_text='Смотрите настройки на сайте почтовика.')
-    port = models.IntegerField("Порт", default=465)
-    use_tls = models.BooleanField("Использовать TLS", default=False)
-    use_ssl = models.BooleanField("Использовать SSL", default=True)
-    username = models.CharField("Логин", max_length=255, default="noreply@example.com", help_text='Для yandex.ru noreply. Для mail.ru noreply@mail.ru')
-    password = models.CharField("Пароль", max_length=255, help_text='Пароль для приложений. Заводится отдельно на сайте!!! Не тот по которому простой вход!!!')
-    default_sender = models.EmailField("E-mail отправителя", default="noreply@example.com")
-
-    def str(self):
-        return f"SMTP: {self.smtp_server}:{self.port}"
-
-    class Meta:
-        verbose_name = "Настройки почты"
-        verbose_name_plural = "Настройки почты"
 
 
 

@@ -1,22 +1,45 @@
 
 <div class="text-end">
     <a href="{% url 'mailing:home' %}">Главная</a>
-    {% if user.is_authenticated %}
-        <a href="{% url 'users:profile' %}">Профиль</a>
+    {% if perms.mailing.view_lesson %}
+        <a href="{% url 'users:profile' %}">
+            {% if user.last_name %}
+                {{ auth_user.last_name }} {{ auth_user.first_name }}
+            {% else %}
+                {{ user.email }}
+            {% endif %}
+        </a>
         <a href="{% url 'users:logout' %}">Выход</a>
-        <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Сервис
-            </button>
-            <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{% url 'users:user_create' %}">Новый пользователь</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:staff_list' %}">Работники</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:stud_list' %}">Ученики</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:group_list' %}">Группы</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:discip_list' %}">Дисциплины</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:audien_list' %}">Аудитории</a></li>
-            </ul>
-        </div>
+
+
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Сервис
+                    </button>
+                    <ul class="dropdown-menu">
+                        {% if perms.users.add_user %}
+                            <li><a class="dropdown-item" href="{% url 'users:user_create' %}">Новый пользователь</a></li>
+                            <hr>
+                        {% endif %}
+                        {% if perms.balance.add_balance %}
+                            <li><a class="dropdown-item" href="{% url 'balance:balance_create_student' %}">Внесение денег</a></li>
+                            <li><a class="dropdown-item" href="{% url 'balance:balance_create_staff' %}">Выплата денег</a></li>
+                            <li><a class="dropdown-item" href="{% url 'balance:balance_list' %}">Все внесения/выплаты</a></li>
+                            <hr>
+                        {% endif %}
+                        <li><a class="dropdown-item" href="{% url 'mailing:staff_list' %}">Преподаватели</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mailing:stud_list' %}">Ученики</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mailing:group_list' %}">Группы</a></li>
+                        <hr>
+                        <li><a class="dropdown-item" href="{% url 'mailing:discip_list' %}">Дисциплины</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mailing:audien_list' %}">Аудитории</a></li>
+                        {% if perms.balance.view_configschool %}
+                            <hr>
+                            <li><a class="dropdown-item" href="{% url 'balance:configschool_list' %}">Настройки</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
 
     {% else %}
         <a href="{% url 'users:login' %}">Вход</a>

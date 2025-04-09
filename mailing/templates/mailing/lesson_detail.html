@@ -18,7 +18,7 @@
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
                 <p class="card-text">Учащийся:<br>
                                             {% for user in object.student.all %}
-                                             <a href="{% url 'users:user_detail' user.name.pk %}">{{ user.name }}</a><br>
+                                             <a href="{% url 'mailing:stud_detail' user.pk %}">{{ user.name }}</a><br>
                                             {% endfor %}
                 </p>
                 <p class="card-text">Группа:<br>
@@ -28,15 +28,15 @@
 
                 </p>
                 <p class="card-text">Стоимость: {{ object.price }}</p>
-                <p class="card-text">Доступен:{{ object.is_active }}</p>
+                <p class="card-text">Урок завершен:{{ object.is_active }}</p>
                 <p></p>
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="btn-group">
                         <a class="btn btn-primary" href="{% url 'mailing:lesson_schedule' %}" role="button">Вернуться</a>
-                        {% if perms.mailing.change_mailing %}
+                        {% if perms.mailing.change_lesson %}
                             <a class="btn btn-primary" href="{% url 'mailing:lesson_update' object.pk %}" role="button">Изменить</a>
                         {% endif %}
-                        {% if perms.mailing.delete_mailing %}
+                        {% if perms.mailing.delete_lesson %}
                             <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
                         {% endif %}
                     </div>

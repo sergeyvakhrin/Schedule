@@ -12,15 +12,23 @@
 
             <div class="card-body">
                 <p class="card-text">Наименование: {{ object.name }}</p>
-                <p class="card-text">Цвет: {{ object.color }}</p>
-                <p class="card-text">Дисциплина: {{ object.discipline }}</p>
-                <p class="card-text">Описание: {{ object.description }}</p>
-                <p class="card-text">Доступен:{{ object.is_active }}</p>
+                {% if object.discipline %}
+                    <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                {% endif %}
+                {% if object.description != "Описание" %}
+                    <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
+                {% endif %}
+                {% if user.status == 'student' %}
+                    <p></p>
+                {% else %}
+                    <p class="card-text">Доступен:{{ object.is_active }}</p>
+                {% endif %}
                 <p></p>
+                <hr>
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="btn-group">
                         <a class="btn btn-primary" href="{% url 'mailing:audien_list' %}" role="button">Вернуться</a>
-                        {% if perms.mailing.change_mailing %}
+                        {% if perms.mailing.change_audience %}
                             <a class="btn btn-primary" href="{% url 'mailing:audien_update' object.pk %}" role="button">Изменить</a>
                         {% endif %}
 <!--                        {% if perms.mailing.delete_mailing %}-->

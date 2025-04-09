@@ -1,11 +1,14 @@
 from datetime import datetime
+from itertools import pairwise
 
 from django.contrib.admin.widgets import AdminDateWidget
 from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 from django.shortcuts import get_object_or_404
+from django.utils.dateparse import parse_time
 
+from balance.services import update_balance, create_balance
 from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \
     get_data_to_lesson_validata
@@ -26,7 +29,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
     class Meta:
         model = Lesson
-        fields = '__all__'
+        exclude = ('is_active',)
 
     # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
 
@@ -35,11 +38,18 @@ class LessonFormCreate(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
-        # user = self.request.user
 
         if list(self.request.GET.keys()):
             date_time_slot = list(self.request.GET.keys())[0]
             self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            self.staffPerson = None if self.staffPerson == "None" else self.staffPerson
+
+            if self.staffPerson:
+                staff = StaffPerson.objects.get(pk=self.staffPerson)
+                if staff.name.status == 'staff':
+                    self.fields['staffPerson'].initial = staff
+                    self.fields['staffPerson'].disabled = True
+
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
                 'class': 'datepicker form-control',
@@ -49,8 +59,11 @@ class LessonFormCreate(StyleMixin, ModelForm):
                 label='Дата',
             )
             self.fields['time_lesson'].initial = self.time_slot
+
+
+
         else:
-            print(111111111)
+            print('LessonFormCreate')
             # self.date_slot =
             # self.time_slot =
             # self.discipline =
@@ -91,6 +104,53 @@ class LessonFormUpdate(StyleMixin, ModelForm):
     class Meta:
         model = Lesson
         fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(LessonFormUpdate, self).__init__(*args, **kwargs)
+
+        self.fields['period'].disabled = True
+        user = self.request.user
+        lesson = self.instance
+        staff = lesson.staffPerson
+
+        if user != staff.name: # Если чужой урок, запрещаем изменять.
+            self.fields['date_lesson'].disabled = True
+            self.fields['time_lesson'].disabled = True
+            self.fields['discipline'].disabled = True
+            self.fields['staffPerson'].disabled = True
+            self.fields['audience'].disabled = True
+            self.fields['student'].disabled = True
+            self.fields['groupstudents'].disabled = True
+            self.fields['price'].disabled = True
+            self.fields['is_active'].disabled = True
+        else:
+            self.fields['price'].disabled = True
+
+        if user.has_perm('mailing.delete_lesson'):
+            self.fields['date_lesson'].disabled = False
+            self.fields['time_lesson'].disabled = False
+            self.fields['discipline'].disabled = False
+            self.fields['staffPerson'].disabled = False
+            self.fields['audience'].disabled = False
+            self.fields['student'].disabled = False
+            self.fields['groupstudents'].disabled = False
+            self.fields['price'].disabled = False
+            self.fields['is_active'].disabled = False
+
+        if lesson.is_active == True:
+            self.fields['date_lesson'].disabled = True
+            self.fields['time_lesson'].disabled = True
+            self.fields['discipline'].disabled = True
+            self.fields['staffPerson'].disabled = True
+            self.fields['audience'].disabled = True
+            self.fields['student'].disabled = True
+            self.fields['groupstudents'].disabled = True
+            self.fields['price'].disabled = True
+            if not user.has_perm('mailing.can_edit_is_active'):
+                self.fields['is_active'].disabled = True
+
 
     # Добавляем отображение календаря при указании даты
     date_lesson = forms.DateField(widget=forms.TextInput(attrs={
@@ -160,6 +220,13 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             lesson.student.clear()
 
             for student in student_list:
+                group_list = self.instance.groupstudents.all()
+                print(group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
+                # TODO: Вероятно нужно валидировать эти два поля совместно в def clean(self)
+                for group in group_list:
+                    students_in_group_list = group.users.values_list('id', flat=True)
+                    if student.name.pk in list(students_in_group_list):
+                        raise forms.ValidationError(f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке.")
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
                     raise forms.ValidationError(f"Ученик {student.name} в это время уже учится! Выберите другое время.")
 
@@ -171,8 +238,6 @@ class LessonFormUpdate(StyleMixin, ModelForm):
     def clean_groupstudents(self):
         """ Контроль изменения уроков. """
         cleaned_data = self.cleaned_data['groupstudents']
-        if cleaned_data is None:
-            return cleaned_data
         if 'groupstudents' in self.changed_data:
             date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             group_list = self.cleaned_data['groupstudents']
@@ -182,8 +247,13 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             lesson.groupstudents.clear()
 
             for group in group_list:
+                student_list = self.instance.student.all()
+                students_in_group_list = group.users.values_list('id', flat=True)
+                for student in student_list:
+                    if student.name.pk in list(students_in_group_list):
+                        raise forms.ValidationError(f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке.")
                 if Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-                    raise forms.ValidationError(f"Ученик {group.name} в это время уже учится! Выберите другое время.")
+                    raise forms.ValidationError(f"Группа {group.name} в это время уже учится! Выберите другое время.")
 
             # Возвращаем список групп
             lesson.groupstudents.set(group_list)
@@ -195,6 +265,22 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         cleaned_data = self.cleaned_data['discipline']
         if self.cleaned_data['discipline'] is None:
             raise forms.ValidationError("Выберите дисциплину.")
+        return cleaned_data
+
+    def clean_is_active(self):
+        """ Отслеживаем изменение поля в уроке который еще не начался. """
+        initial_is_active = self.initial['is_active']
+        cleaned_data = self.cleaned_data['is_active']
+        if initial_is_active == cleaned_data:
+            return cleaned_data
+
+        date_lesson = self.cleaned_data['date_lesson']
+        time_lesson = self.cleaned_data['time_lesson']
+        datetime_lesson_str = f'{date_lesson} {time_lesson}'
+        datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
+        date_now = datetime.now()
+        if datetime_lesson > date_now:
+            raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')
         return cleaned_data
 
 

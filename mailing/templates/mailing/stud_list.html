@@ -5,7 +5,11 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'users:user_create' %}"> Учащиеся школы </a>
+        {% if perms.users.add_user %}
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'users:user_create' %}"> Учащиеся школы </a>
+        {% else %}
+            <a type="button" class="btn btn-outline-info form-control text-center disabled" href="{% url 'users:user_create' %}"> Учащиеся школы </a>
+        {% endif %}
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
             {% for object in object_list %}
@@ -24,7 +28,9 @@
                                     {% endfor %}
                         </p>
                         <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
-                        <p class="card-text">Учится: {{ object.is_active }}</p>
+                        {% if perms.mailing.change_student %}
+                            <p class="card-text">Учится: {{ object.is_active }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>

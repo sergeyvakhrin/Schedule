@@ -8,7 +8,11 @@ from users.models import User
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу пользователей """
-    list_display = ['id', 'email', 'last_name', 'first_name', 'status']
+    list_display = ['id', 'email', 'last_name', 'first_name', 'status', 'debt', 'cash_balance']
+    actions = ['set_debt_zero']
+    list_filter = ('email',)
+    list_per_page = 20
+    search_fields = ('last_name', 'first_name', 'email')
 
     def save_model(self, request, obj, form, change):
         """
@@ -26,3 +30,10 @@ class UserAdmin(admin.ModelAdmin):
     # def delete_queryset(self, request, queryset):  # TODO: Включить
     #     """ Делаем не активным при попытке удаления """
     #     queryset.update(is_active=False)
+
+
+    @admin.action(description='Обнулить ВСЕ задолженность')
+    def set_debt_zero(self, request, queryset):
+        """ Логика дополнительного действия """
+        count = User.objects.update(cash_balance=0, debt=0)
+        self.message_user(request, f'Изменено {count} записей')

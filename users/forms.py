@@ -12,8 +12,8 @@ from mailing.forms import StyleMixin
 from mailing.models import Student
 from mailing.services import send_mail_userregisterform, send_mail_registerview
 
-from users.models import User, CHOICES_USER
-from users.services import create_users
+from users.models import User, CHOICES_USER, CHOICES_STAFF
+from users.services import create_users, change_group
 
 
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
@@ -58,7 +58,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name', 'date_of_birth', 'email', 'phone', 'tg_name', 'country')
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'date_of_birth', 'email', 'phone', 'tg_id', 'country')
 
     # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
 
@@ -102,12 +102,17 @@ class UserManagerForm(StyleMixin, ModelForm):
         model = User
         fields = ('email', 'first_name', 'last_name', 'phone', 'avatar', 'is_active')
 
+    def __init__(self, *args, **kwargs):
+        """ Что бы скрыть в форме "Пароль не задан" """
+        self.request = kwargs.pop('request')
+        super().__init__(*args, **kwargs)
+
 
 class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'date_of_birth', 'country', 'cash_balance')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -116,12 +121,43 @@ class UserProfileForm(StyleMixin, UserChangeForm):
 
     def __init__(self, *args, **kwargs):
         """ Что бы скрыть в форме "Пароль не задан" """
+        self.request = kwargs.pop('request')
         super().__init__(*args, **kwargs)
+        user = self.instance
 
-        self.fields['cash_balance'].disabled = True
+        self.fields['debt'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
-        # user = kwargs['instance']
+        if user.tg_id != None:
+            self.fields['tg_id'].disabled = True
+
+        auth_user = self.request.user
+        if auth_user.status != 'director':
+            self.fields['status'].disabled = True
+
+
+        if user.status == 'student':
+            self.fields['status'].disabled = True
+        else:
+            self.fields['status'].choices = CHOICES_STAFF
+
 
     # TODO: Реализовать clean_ методы для полей 'email', 'phone', 'tg_name', 'email_confirm', 'phone_confirm', 'tg_confirm'. В случае изменения поля, запускать процедуру подтверждения почты, телефона или телеграм ника
 
+    def clean_status(self):
+        """ Если меняется статус, меняем группу """
+        cleaned_data = self.cleaned_data['status']
+        user = self.instance
 
+        change_group(user, cleaned_data)
+
+        return cleaned_data
+
+    def clean_tg_confirm(self):
+        """ Контроль установки флажка получения сообщений на Телеграм """
+        cleaned_data = self.cleaned_data['tg_confirm']
+        tg_id = self.cleaned_data['tg_id']
+        user = self.instance
+        if cleaned_data and user.tg_id is None and tg_id is None:
+            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, если знаете, как пользоваться ботом @getmy_idbot. Или зайдите на телеграм бота школы и сообщите Ваш e-mail.')
+
+        return cleaned_data

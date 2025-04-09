@@ -1,8 +1,9 @@
 from django.contrib.auth.models import Group
 from django.core.management import BaseCommand
 
+from balance.models import ConfigSchool
 from users.models import User
-                                                    # TODO: Добавить permisions группам
+
 
 class Command(BaseCommand):
 
@@ -29,6 +30,10 @@ class Command(BaseCommand):
                 if group_admin:
                     user.groups.add(group_admin)
 
+        group = Group.objects.filter(name='director').exists()
+        if not group:
+            Group.objects.create(name='director')
+
         group = Group.objects.filter(name='moderators').exists()
         if not group:
             Group.objects.create(name='moderators')
@@ -41,4 +46,6 @@ class Command(BaseCommand):
         if not group:
             Group.objects.create(name='students')
 
-
+        config = ConfigSchool.objects.all()
+        if config is None:
+            ConfigSchool.objects.create(name="Школа Вокала Тольятти")

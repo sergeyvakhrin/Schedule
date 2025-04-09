@@ -24,6 +24,8 @@ def create_users(user):
 
     elif user.status == CHOICES_USER.get('staff') or user.status == "staff":
         us = StaffPerson.objects.create(name=user)
+        user.is_staff=True
+        user.save()
         print("Создан", user.status, us)
         if Group.objects.filter(name='staff').exists():
             group = Group.objects.get(name='staff')
@@ -31,8 +33,10 @@ def create_users(user):
                 Group.objects.create(name='staff')
             user.groups.add(group)
 
-    elif user.status == CHOICES_USER.get('moderators') or user.status == "moderators":
+    elif user.status == CHOICES_USER.get('moderator') or user.status == "moderator":
         us = StaffPerson.objects.create(name=user)
+        user.is_staff = True
+        user.save()
         print("Создан", user.status, us)
         if Group.objects.filter(name='moderators').exists():
             group = Group.objects.get(name='moderators')
@@ -40,5 +44,31 @@ def create_users(user):
                 Group.objects.create(name='moderators')
             user.groups.add(group)
 
+    elif user.status == CHOICES_USER.get('director') or user.status == "director":
+        us = StaffPerson.objects.create(name=user)
+        user.is_staff = True
+        user.save()
+        print("Создан", user.status, us)
+        if Group.objects.filter(name='director').exists():
+            group = Group.objects.get(name='director')
+            if not group:
+                Group.objects.create(name='director')
+            user.groups.add(group)
 
 
+def change_group(user, status):
+    """ Меняет группу у пользователя """
+    user.groups.clear()
+    if status == "student":
+        group = Group.objects.get(name='students')
+    elif status == "staff":
+        group = Group.objects.get(name='staff')
+    elif status == "moderator":
+        group = Group.objects.get(name='moderators')
+    elif status == "director":
+        group = Group.objects.get(name='director')
+    else:
+        group = Group.objects.get(name='students')
+    user.groups.add(group)
+    user.save()
+    return True

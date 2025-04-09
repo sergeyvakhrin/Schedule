@@ -1,0 +1,26 @@
+  <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
+
+                        <div class="carousel-inner" style="height: 550px;">
+                            {% for object in blog_all %}
+                                <div class="carousel-item active">
+                                    <img src="{{ object.image | media_filter }}" class="d-block w-100" alt="...">
+                                </div>
+                               {% endfor %}
+                                <div class="carousel-caption d-none d-md-block" style="color:black;">
+                                    <h5>{{ object.title }}</h5>
+                                    <p>{{ object.post | slice:":100" }}</p>
+                                </div>
+
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Предыдущий</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Следующий</span>
+                        </button>
+
+                    </div>

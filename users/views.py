@@ -52,10 +52,11 @@ class RegisterView(CreateView):
         return super().form_valid(form)
 
 
-class UserCreateView(CreateView):
+class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер создания пользователя вручную. """
     model = User
     form_class = UserCreateForm
+    permission_required = 'users.add_user'
     template_name = 'users/register.html'
     # success_url = reverse_lazy('mailing:stud_list')
 
@@ -76,7 +77,7 @@ class UserCreateView(CreateView):
     def get_success_url(self):
         """ Выбираем урл в зависимости от создаваемого объекта """
         obj = self.object
-        if obj.status == 'staff':
+        if obj.status == 'staff' or obj.status == 'moderator':
             return reverse_lazy('mailing:staff_list')
         if obj.status == 'student':
             return reverse_lazy('mailing:stud_list')
@@ -107,16 +108,22 @@ def recovery_password(request):
     return render(request, 'users/recovery_password_form.html')
 
 
-class ProfileView(LoginRequiredMixin,UpdateView):
+class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = User
     form_class = UserProfileForm
-    # permission_required = 'users.change_profile'
-    success_url = reverse_lazy('users:profile')
+    permission_required = 'users.change_user'
+    success_url = reverse_lazy('mailing:home')
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
     def get_object(self, queryset=None):
         return self.request.user
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(ProfileView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
 
 
 class MyLoginView(LoginView):
@@ -137,12 +144,17 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(UserUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
     permission_required = 'users:delete_user'
     success_url = reverse_lazy('users:user_list')
-
 
 
 def email_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию почты

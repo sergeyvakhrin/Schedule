@@ -1,13 +1,20 @@
 import pytz
+from IPython.core.magic_arguments import defaults
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 NULLABLE = {"null": True, "blank": True}
 CHOICES_USER = {
         "student": "Ученик",
-        "staff": "Работник",
-        "moderator": "Директор",
-        "admin": "admin"
+        "staff": "Учитель",
+        "moderator": "Администратор",
+        "director": "Директор"
+    }
+
+CHOICES_STAFF = {
+        "staff": "Учитель",
+        "moderator": "Администратор",
+        "director": "Директор"
     }
 
 class User(AbstractUser):
@@ -16,15 +23,17 @@ class User(AbstractUser):
 
     email = models.EmailField(unique=True, verbose_name="Почта")
     phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE)
-    tg_name = models.CharField(max_length=20, verbose_name='Имя в Телеграм @', **NULLABLE)
+    tg_name = models.CharField(max_length=50, verbose_name='Имя в Телеграм @', default='@', **NULLABLE)
+    tg_id = models.CharField(max_length=50, verbose_name='Телеграм ID', **NULLABLE)
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE)
     country = models.CharField(max_length=50, verbose_name="Страна", choices=pytz.country_names.items(), **NULLABLE)
-    status = models.CharField(max_length=20, verbose_name='Статус', choices=CHOICES_USER, default=CHOICES_USER.get('student'))
-    email_confirm = models.BooleanField(default=False, verbose_name='Проверка почты')
-    phone_confirm = models.BooleanField(default=False, verbose_name='Проверка телефона')
-    tg_confirm = models.BooleanField(default=False, verbose_name='Проверка телеграм')
-    cash_balance = models.FloatField(verbose_name='Денег на балансе', default=0)
+    status = models.CharField(max_length=20, verbose_name='Статус', choices=CHOICES_USER, default=CHOICES_USER.get('student'))  # TODO: Похоже чойс не работает так
+    email_confirm = models.BooleanField(default=False, verbose_name='Получать оповещения на почту')
+    phone_confirm = models.BooleanField(default=False, verbose_name='Получать оповещения по смс')
+    tg_confirm = models.BooleanField(default=False, verbose_name='Получать оповещения на Телеграм')
+    debt = models.FloatField(verbose_name='Баланс', default=0)
+    cash_balance = models.FloatField(verbose_name='Запланированный баланс', default=0)
     is_active = models.BooleanField(default=True, verbose_name="Активация", help_text="Активируйте пользователя")
     token = models.CharField(max_length=100, verbose_name="Токен", **NULLABLE)
 

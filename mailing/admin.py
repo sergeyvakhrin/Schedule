@@ -1,12 +1,13 @@
 from django.contrib import admin
 
 from mailing.forms import AdminLessonForm
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, EmailConfig
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson
 
 
 @admin.register(StaffPerson)
 class StaffPersonAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -16,6 +17,7 @@ class StaffPersonAdmin(admin.ModelAdmin):
 @admin.register(Discipline)
 class DisciplineAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'description', 'price', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -25,6 +27,7 @@ class DisciplineAdmin(admin.ModelAdmin):
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'description', 'discount', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -34,6 +37,7 @@ class StudentAdmin(admin.ModelAdmin):
 @admin.register(GroupStudents)
 class GroupStudentsAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
+    list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -55,15 +59,27 @@ class LessonAdmin(admin.ModelAdmin):
     list_display = ('id', 'date_lesson', 'time_lesson', 'discipline', 'description', 'staffPerson', 'audience', 'price', 'is_active') # TODO: добавить вывод списков ManyToMany 'student', 'groupstudents'
     ordering = ('-date_lesson', '-time_lesson')
     filter_horizontal = ['student', 'groupstudents']
+    actions = ['set_is_active', 'del_all_lesson']
+    list_per_page = 20
+
+    @admin.action(description='Удалить все уроки')
+    def del_all_lesson(self, request, queryset):
+        """ Логика дополнительного действия """
+        count = Lesson.objects.all().delete()
+        self.message_user(request, f'Изменено {count} записей')
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
     #     queryset.update(is_active=False)
 
+    @admin.action(description='Сделать Не пройденным')
+    def set_is_active(self, request, queryset):
+        """ Логика дополнительного действия """
+        count = queryset.update(is_active=False)
+        self.message_user(request, f'Изменено {count} записей')
 
-@admin.register(EmailConfig)
-class EmailConfigAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name', 'details', 'phone', 'description', "smtp_server", "port", "default_sender"]
+
+
 
 
 
