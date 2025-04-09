@@ -11,12 +11,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
-from blog.models import Blog
-from mailing.services import send_mail_recovery_password, send_mail_registerview
-
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER
 from users.services import create_users
+from users.tasks import send_mail_registerview, send_mail_recovery_password
 
 
 class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -47,7 +45,7 @@ class RegisterView(CreateView):
 
         create_users(user)
 
-        send_mail_registerview(token, user.email)
+        send_mail_registerview(token, user.email, self)
 
         return super().form_valid(form)
 

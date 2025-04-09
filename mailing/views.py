@@ -32,7 +32,8 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
     get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete, perms_user_validate, \
-    get_staff, message_ot_users, get_day_content
+    get_staff, get_day_content
+from mailing.tasks import message_ot_users
 from users.forms import UserProfileForm
 from users.models import User
 

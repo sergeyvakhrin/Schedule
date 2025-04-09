@@ -10,10 +10,10 @@ import secrets
 
 from mailing.forms import StyleMixin
 from mailing.models import Student
-from mailing.services import send_mail_userregisterform, send_mail_registerview
 
 from users.models import User, CHOICES_USER, CHOICES_STAFF
 from users.services import create_users, change_group
+from users.tasks import send_mail_userregisterform
 
 
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
