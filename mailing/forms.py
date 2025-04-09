@@ -115,18 +115,19 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         lesson = self.instance
         staff = lesson.staffPerson
 
-        if user != staff.name: # Если чужой урок, запрещаем изменять.
-            self.fields['date_lesson'].disabled = True
-            self.fields['time_lesson'].disabled = True
-            self.fields['discipline'].disabled = True
-            self.fields['staffPerson'].disabled = True
-            self.fields['audience'].disabled = True
-            self.fields['student'].disabled = True
-            self.fields['groupstudents'].disabled = True
-            self.fields['price'].disabled = True
-            self.fields['is_active'].disabled = True
-        else:
-            self.fields['price'].disabled = True
+        if staff:
+            if user != staff.name: # Если чужой урок, запрещаем изменять.
+                self.fields['date_lesson'].disabled = True
+                self.fields['time_lesson'].disabled = True
+                self.fields['discipline'].disabled = True
+                self.fields['staffPerson'].disabled = True
+                self.fields['audience'].disabled = True
+                self.fields['student'].disabled = True
+                self.fields['groupstudents'].disabled = True
+                self.fields['price'].disabled = True
+                self.fields['is_active'].disabled = True
+            else:
+                self.fields['price'].disabled = True
 
         if user.has_perm('mailing.delete_lesson'):
             self.fields['date_lesson'].disabled = False
