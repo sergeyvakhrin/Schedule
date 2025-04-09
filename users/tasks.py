@@ -7,14 +7,13 @@ from celery import shared_task
 
 
 @shared_task
-def send_mail_registerview(token, email, self):
+def send_mail_registerview(token, email, host):
     """ Отправка письма при регистрации. """
     backend, config = get_email_config()
-    host = self.request.get_host() # TODO: включить на рабочем сервере
-    # host = 'localhost.parlamentsv.netcraze.link'
+
     url = f'http://{host}/users/email-confirm/{token}/'
     try:
-        send_mail(
+        server_response = send_mail(
             subject="Подтверждение почты",
             message=f"Перейти по ссылке для подтвеждения почты: {url}",
             from_email=config.default_sender,
@@ -31,7 +30,7 @@ def send_mail_userregisterform(cleaned_data):
     """ Отправка сообщения на почту при регистрации. """
     backend, config = get_email_config()
 
-    try:# TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
+    try:
         server_response = send_mail(
             subject="Регистрация в он-лайн сервисе школы вокала.",
             message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"

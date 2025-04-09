@@ -44,7 +44,7 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
-        server_response = send_mail_userregisterform(cleaned_data)
+        server_response = send_mail_userregisterform.delay(cleaned_data)
 
         if server_response:
             return cleaned_data
@@ -80,7 +80,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
-        server_response = send_mail_userregisterform(cleaned_data)
+        server_response = send_mail_userregisterform.delay(cleaned_data)
 
         if server_response:
             return cleaned_data

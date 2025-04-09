@@ -2,11 +2,9 @@ from calendar import Calendar
 from datetime import datetime, timedelta
 
 import requests
-import smtplib
-
 from celery import shared_task
+
 from django.core.cache import cache
-from django.core.mail import send_mail
 
 from balance.models import ConfigSchool
 from balance.services import create_balance, delete_balance_period_lesson
@@ -14,6 +12,7 @@ from config import settings
 from config.settings import ADMIXTURE_SIZE
 
 from mailing.models import Lesson, StaffPerson, Audience, Student, GroupStudents, CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON, ReportLesson
+import smtplib
 
 from users.models import User
 
@@ -379,6 +378,7 @@ def get_email_config():
 
 
 
+
 #
 # def send_mail_createview(token, email):
 #     """ Отправка письма при создании пользователя. """
@@ -403,7 +403,7 @@ def get_email_config():
 
 ########### ШТЭВМАН ВЛАДИМИР #############################
 
-from django.core.mail import EmailMultiAlternatives
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.core.mail.backends.smtp import EmailBackend
 def get_my_connection(backend=None, fail_silently=False, **kwds):
     """Load an email backend and return an instance of it.
@@ -451,6 +451,28 @@ def send_my_mail(
 
 
 ########################### Рассылка сообщений об изменениях в расписании #############################################
+
+
+def message_ot_users(lesson, staffperson, student_list, group_list):
+    """ Отправка сообщений в Телеграм """
+    user_id_list_tg = get_list_unique_user_to_send_tg(staffperson, student_list, group_list)
+    user_id_list_email = get_list_unique_user_to_send_email(staffperson, student_list, group_list)
+    users_tg = User.objects.filter(pk__in=user_id_list_tg)
+    users_email = User.objects.filter(pk__in=user_id_list_email)
+
+    datetime_lesson_str = f'{lesson.date_lesson} {lesson.time_lesson}'
+    datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
+    datetime_lesson = datetime_lesson.strftime("%d.%m.%Y %H:%M")
+    staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
+
+    message = f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.'
+    for user in users_tg:
+        send_telegram(user.tg_id, message)
+    email_list = []
+    for user in users_email:
+        email_list.append(user.email)
+    send_email.delay(email_list, message)
+    return True
 
 
 def get_list_unique_user_to_send_email(staffperson, student_list, group_list) -> list:
@@ -514,6 +536,8 @@ def send_telegram(chat_id, message):
     return False
 
 
+
+@shared_task
 def send_email(email_list, message):
     """ Отправка сообщения на почту при регистрации. """
     backend, config = get_email_config()

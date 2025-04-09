@@ -45,7 +45,9 @@ class RegisterView(CreateView):
 
         create_users(user)
 
-        send_mail_registerview(token, user.email, self)
+        host = self.request.get_host()  # TODO: включить на рабочем сервере
+        # host = 'localhost.parlamentsv.netcraze.link'
+        send_mail_registerview.delay(token, user.email, host)
 
         return super().form_valid(form)
 
@@ -67,7 +69,7 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
 
         create_users(user)
 
-        send_mail_registerview(token, user.email)
+        send_mail_registerview.delay(token, user.email)
 
         return super().form_valid(form)
 
@@ -95,7 +97,7 @@ def recovery_password(request):
         user_recovery_password.save()
 
         try:
-            server_response = send_mail_recovery_password(token, email)
+            server_response = send_mail_recovery_password.delay(token, email)
         except smtplib.SMTPException as server_response:
             print(server_response)
 
