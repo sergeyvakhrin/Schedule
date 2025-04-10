@@ -96,7 +96,8 @@ class LessonCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         price = self.object.price
         lesson = self.object
 
-        message_ot_users(lesson, staffperson, student_list, group_list)
+        if lesson.period is None:
+            message_ot_users([lesson], staffperson, student_list, group_list)
 
         create_balance(lesson, student_list, group_list, staffperson, price)
 
@@ -200,7 +201,7 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         price = self.object.price
         lesson = self.objectlesson = self.object
 
-        message_ot_users(lesson, staffperson, student_list, group_list)
+        message_ot_users([lesson], staffperson, student_list, group_list)
 
         update_balance(lesson, student_list, group_list, staffperson, price)
 

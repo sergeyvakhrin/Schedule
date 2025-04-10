@@ -10,6 +10,7 @@ import telebot
 import json
 import os
 
+from config.settings import ADMIXTURE_SIZE
 from users.models import User
 
 
@@ -17,10 +18,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
         """ Запускаем Телеграм бота """
+
         configschool = ConfigSchool.objects.all()
         if configschool:
             configschool = configschool.first()
-            BOT_TOKEN = configschool.telegram_bot_token
+            BOT_TOKEN = configschool.telegram_bot_token[:-ADMIXTURE_SIZE*2]
 
             bot = telebot.TeleBot(BOT_TOKEN)
 

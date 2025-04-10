@@ -17,7 +17,7 @@ class SertificateListView(ListView):
 
     def get_queryset(self):
         """  """
-        return Sertificate.objects.all().order_by('user')
+        return Sertificate.objects.all().order_by('is_active', 'user')
 
 
 class SertificateActiveListView(ListView):
@@ -38,6 +38,40 @@ class SertificatePresentationListView(ListView):
     def get_queryset(self):
         """  """
         return Sertificate.objects.filter(presentation=True).order_by('user')
+
+
+class SertificateUserActiveListView(ListView):
+    """  """
+    model = Sertificate
+    permission_required = 'sertificate.view_sertificate'
+
+    def get_queryset(self):
+        """  """
+        user = self.request.user
+        return Sertificate.objects.filter(user=user, is_active=True)
+
+
+class SertificateUserPresentationListView(ListView):
+    """  """
+    model = Sertificate
+    permission_required = 'sertificate.view_sertificate'
+
+    def get_queryset(self):
+        """  """
+        user = self.request.user
+        return Sertificate.objects.filter(user=user, presentation=True)
+
+
+class SertificateFreeListView(ListView):
+    """  """
+    model = Sertificate
+    permission_required = 'sertificate.view_sertificate'
+
+    def get_queryset(self):
+        """  """
+        user = self.request.user
+        return Sertificate.objects.filter(is_active=False, presentation=False)
+
 
 
 class SertificateCreateView(CreateView):

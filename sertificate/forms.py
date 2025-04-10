@@ -18,7 +18,7 @@ class SertificateForm(StyleMixin, ModelForm):
         super(SertificateForm, self).__init__(*args, **kwargs)
         auth_user = self.request.user
 
-        user = self.instance
+        user = self.instance.user
         if user:
             self.fields['user'].disabled = True
         else:

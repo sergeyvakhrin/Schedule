@@ -8,6 +8,7 @@ from django.utils.safestring import mark_safe
 import smtplib
 import secrets
 
+from balance.services import get_balance
 from mailing.forms import StyleMixin
 from mailing.models import Student
 
@@ -112,7 +113,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -123,9 +124,12 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         """ Что бы скрыть в форме "Пароль не задан" """
         self.request = kwargs.pop('request')
         super().__init__(*args, **kwargs)
+
         user = self.instance
+        get_balance(user)
 
         self.fields['debt'].disabled = True
+        self.fields['cash_balance'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
         if user.tg_id != None:
             self.fields['tg_id'].disabled = True
@@ -158,6 +162,6 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         tg_id = self.cleaned_data['tg_id']
         user = self.instance
         if cleaned_data and user.tg_id is None and tg_id is None:
-            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, если знаете, как пользоваться ботом @getmy_idbot. Или зайдите на телеграм бота школы и сообщите Ваш e-mail.')
+            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot. Или зайдите на телеграм бота школы @Parlamentsv_habit_bot и сообщите Ваш e-mail.')
 
         return cleaned_data

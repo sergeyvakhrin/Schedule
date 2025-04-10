@@ -453,19 +453,22 @@ def send_my_mail(
 ########################### Рассылка сообщений об изменениях в расписании #############################################
 
 
-def message_ot_users(lesson, staffperson, student_list, group_list):
+def message_ot_users(lessons, staffperson, student_list, group_list):
     """ Отправка сообщений в Телеграм """
     user_id_list_tg = get_list_unique_user_to_send_tg(staffperson, student_list, group_list)
     user_id_list_email = get_list_unique_user_to_send_email(staffperson, student_list, group_list)
     users_tg = User.objects.filter(pk__in=user_id_list_tg)
     users_email = User.objects.filter(pk__in=user_id_list_email)
 
-    datetime_lesson_str = f'{lesson.date_lesson} {lesson.time_lesson}'
-    datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
-    datetime_lesson = datetime_lesson.strftime("%d.%m.%Y %H:%M")
-    staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
+    message = ''
+    for lesson in lessons:
+        datetime_lesson_str = f'{lesson.date_lesson} {lesson.time_lesson}'
+        datetime_lesson = datetime.strptime(datetime_lesson_str, '%Y-%m-%d %H:%M:%S')
+        datetime_lesson = datetime_lesson.strftime("%d.%m.%Y %H:%M")
+        staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
 
-    message = f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.'
+        message += f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.\n\n'
+
     for user in users_tg:
         send_telegram(user.tg_id, message)
     email_list = []
@@ -564,7 +567,6 @@ def create_period_lesson(self):
     # TODO: Добавить в функцию формирования таблицы расписания фильтрование по новому полю
     # TODO: И тогда не нужно дополнительно создавать дубликат урока, но добавить модель для сохранения связок уроков.
 
-
     ReportLesson.objects.all().delete()
     # Добавляем первый созданный в form_valid_е урок
     report_lesson = ReportLesson.objects.create(
@@ -583,6 +585,7 @@ def create_period_lesson(self):
     groupstudents = self.object.groupstudents.all()
     report_lesson.student.set(students)
     report_lesson.groupstudents.set(groupstudents)
+
 
     lesson_start = self.object
     day_start = lesson_start.date_lesson
@@ -662,12 +665,33 @@ def create_period_lesson(self):
                 report=message_mistake,
                 url_to_update=f'<a class="btn" href="/lesson/create/report/?{str(day_start)}?{str(time_slot)}?{str(self.object.discipline.pk)}?{str(self.object.description)}?{str(staffPerson)}?{str(audience)}?{None}?{None}?{str(self.object.price)}?{str(self.object.is_active)}">'
             )
-
-
             report_lesson.student.set(students)
             report_lesson.groupstudents.set(groupstudents)
 
-    return 0
+    # email_list = []
+    # report = ReportLesson.objects.all()
+    # staff = report.first()
+    # email_list.append(staff.staffPerson.name.email)
+    # for lesson in report:
+    #     students = lesson.student.all().values_list('name__email', flat=True)
+    #     groups = lesson.groupstudents.all().values_list('users__email', flat=True)
+    #     email_list.extend(students)
+    #     email_list.extend(groups)
+    # email_list = set(email_list)
+    # email_list = list(email_list)
+
+    report = ReportLesson.objects.filter(report='Создан')
+    students = []
+    groups = []
+    staffPerson = report.first().staffPerson
+    for lesson in report:
+        stud = lesson.student.all()
+        group = lesson.groupstudents.all()
+        students.extend(stud)
+        groups.extend(group)
+    message_ot_users(report, staffPerson, students, groups)
+
+    return True
 
 
 def lesson_report_delete():
