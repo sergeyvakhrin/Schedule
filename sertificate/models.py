@@ -17,7 +17,7 @@ class Sertificate(models.Model):
     """ Модель для поступления денег """
     name = models.CharField(max_length=50, verbose_name='Наименование', default="Сертификат")
     image = models.ImageField(upload_to="sertificate/image/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
-    description = models.TextField(verbose_name='Описание', default='Описание')
+    description = models.TextField(verbose_name='Описание', default='Сертификат является именным. Его может предъявить на оплату только тот, на кого зарегистрирован данный сертификат.')
     token = models.CharField(max_length=50, verbose_name='Токен сертификата')
     summa = models.IntegerField(verbose_name='Сумма сертификата', choices=CHOICES_SUMM, default=1000)
     validity_period = models.DurationField(verbose_name='Срок действия сертификата', **NULLABLE)

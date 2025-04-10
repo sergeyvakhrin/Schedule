@@ -17,7 +17,7 @@ class SertificateListView(ListView):
 
     def get_queryset(self):
         """  """
-        return Sertificate.objects.all().order_by('is_active', 'user')
+        return Sertificate.objects.all().order_by('is_active', '-created_at', 'user')
 
 
 class SertificateActiveListView(ListView):
@@ -92,7 +92,11 @@ class SertificateGenerationCreateView(CreateView):
     def form_valid(self, form):
         """ Создаем 10шт сертификатов """
         obj = form.save()
-        token = secrets.token_hex(TOKEN_SERTIFICATE_SIZE)
+        sertificates = Sertificate.objects.all().values_list('token', flat=True)
+        while True:
+            token = secrets.token_hex(TOKEN_SERTIFICATE_SIZE)
+            if not token in sertificates:
+                break
         obj.token = token
         obj.save()
         generation_sertificate(obj)
