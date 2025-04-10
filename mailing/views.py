@@ -21,7 +21,7 @@ from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
 from balance.models import Balance
-from balance.services import create_balance, update_balance, delete_balance, get_balance
+from balance.services import create_balance, delete_balance, get_balance, update_balance
 from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \

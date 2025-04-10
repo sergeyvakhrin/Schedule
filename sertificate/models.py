@@ -1,5 +1,7 @@
 from django.db import models
 
+from users.models import User
+
 NULLABLE = {"null": True, "blank": True}
 
 CHOICES_SUMM = {
@@ -21,8 +23,9 @@ class Sertificate(models.Model):
     validity_period = models.DurationField(verbose_name='Срок действия сертификата', **NULLABLE)
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
-    is_active = models.BooleanField(default=True, verbose_name='Сертификат действителен')
+    is_active = models.BooleanField(default=False, verbose_name='Сертификат вручен')
     presentation = models.BooleanField(default=False, verbose_name='Сертификат использован')
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, verbose_name='Пользователь', **NULLABLE)
 
     # TODO: Как доп заработок можно предложить расширить модель "на что действует сертификат"
 
@@ -32,4 +35,8 @@ class Sertificate(models.Model):
     class Meta:
         verbose_name = "Сертификат"
         verbose_name_plural = "Сертификаты"
-
+        permissions = [
+            ('can_edit_is_active', 'can edit is_active'),
+            ('can_edit_presentation', 'can edit presentation'),
+            ('can_edit_user', 'can edit user'),
+        ]

@@ -22,9 +22,9 @@
                             <hr>
                         {% endif %}
                         {% if perms.sertificate.add_sertificate %}
-                                <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Все сертификаты</a></li>
-                                <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_create' %}">Добавить сертификат</a></li>
-                                <li><a class="dropdown-item" href="{% url 'sertificate:generation_sertificate_create' %}">Генерация сертификатов</a></li>
+                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Все сертификаты</a></li>
+                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_create' %}">Добавить сертификат</a></li>
+                            <li><a class="dropdown-item" href="{% url 'sertificate:generation_sertificate_create' %}">Генерация сертификатов</a></li>
                             <hr>
                         {% endif %}
                         {% if perms.balance.add_balance %}

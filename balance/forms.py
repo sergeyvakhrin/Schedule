@@ -3,6 +3,7 @@ from django import forms
 
 from balance.models import Balance, ConfigSchool
 from mailing.forms import StyleMixin
+from sertificate.models import Sertificate
 from users.models import CHOICES_USER, User
 
 
@@ -10,7 +11,7 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
     """ Форма для создания прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'description')
+        fields = ('user', 'amount', 'sertificate', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -21,6 +22,8 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
     def clean_user(self):
         """ Вносятся деньги учащимися за обучение """
         cleaned_data = self.cleaned_data['user']
+        if cleaned_data is None:
+            raise forms.ValidationError('Укажите студента!!!')
         if cleaned_data.status != 'student':
             raise forms.ValidationError("Выберите ученика!!! Вносятся деньги учащимися за обучение.")
         return cleaned_data
@@ -28,8 +31,34 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
     def clean_amount(self):
         """ Введенное число должно быть положительным """
         cleaned_data = self.cleaned_data['amount']
-        if cleaned_data <= 0:
-            raise forms.ValidationError("Сумма должна быть больше Нуля!!!")
+        token = self.data.getlist('sertificate')
+        if token == ['']:
+            token = None
+
+        if token is None and cleaned_data <= 0:
+            raise forms.ValidationError("Укажите Сумму внесения наличных или Сертификат. Сумма должна быть больше Нуля!!!")
+        if token and cleaned_data > 0:
+            raise forms.ValidationError('Не используйте одновременно и оплату наличными и сертификатом! Сделайте два разных прихода.')
+        if token is None and cleaned_data > 0:
+            return cleaned_data
+
+        sertificate = Sertificate.objects.filter(token=token[0]).first()
+        if sertificate:
+            if sertificate.presentation:
+                raise forms.ValidationError(f"Сертификат уже использован {sertificate.user} {sertificate.update_at}")
+            if not sertificate.is_active:
+                raise forms.ValidationError('Сертификат еще не вручался!!!')
+            if sertificate.is_active:
+                user = self.data.getlist('user')[0]
+                if user:
+                    user = User.objects.filter(pk=int(user))[0]
+                    if user != sertificate.user:
+                        raise forms.ValidationError(f'Сертификат принадлежит {sertificate.user}')
+                    cleaned_data = sertificate.summa
+                    sertificate.presentation = True
+                    sertificate.save()
+        else:
+            raise forms.ValidationError('Сертификат не найден!!!')
         return cleaned_data
 
 

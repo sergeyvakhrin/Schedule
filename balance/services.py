@@ -18,8 +18,6 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
             amount=-price * (100 - float(student.discount)) / 100,
             lesson=lesson
         ))
-        student.name.cash_balance -= price * (100 - float(student.discount)) / 100
-        student.name.save()
 
     users_id = []
     for group in group_list:
@@ -36,8 +34,6 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
             amount=-price * (100 - float(user.student.discount)) / 100,
             lesson=lesson
         ))
-        user.cash_balance -= price * (100 - float(user.student.discount)) / 100
-        user.save()
 
     if staffperson:
         list_for_bulk_create.append(Balance(
@@ -47,8 +43,6 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
             amount=(price * len(list_for_bulk_create)) * float(staffperson.salary) / 100,
             lesson=lesson
         ))
-        staffperson.name.cash_balance += (price * (len(list_for_bulk_create)-1) * float(staffperson.salary)) / 100
-        staffperson.name.save()
 
     Balance.objects.bulk_create(list_for_bulk_create)
     return True
@@ -57,13 +51,6 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
 def update_balance(lesson, student_list, group_list, staffperson, price):
     """ Обновляем записи в таблице Balance """
     balance_list = Balance.objects.filter(lesson=lesson)
-
-    # Минусуем балансы пользователей
-    for balance in balance_list:
-        user = balance.user
-        amount = balance.amount
-        user.cash_balance -= amount
-        user.save()
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
@@ -77,13 +64,6 @@ def delete_balance(lesson):
     """ Удаляем записи из таблицы Balance """
     balance_list = Balance.objects.filter(lesson=lesson)
 
-    # Минусуем балансы пользователей
-    for balance in balance_list:
-        user = balance.user
-        amount = balance.amount
-        user.cash_balance -= amount
-        user.save()
-
     # Удаляем записи в таблице Balance
     balance_list.delete()
     return True
@@ -92,13 +72,6 @@ def delete_balance(lesson):
 def delete_balance_period_lesson(lesson_list_pk):
     """ Удаляем записи из таблицы Balance периодических уроков """
     balance_list = Balance.objects.filter(lesson__pk__in=lesson_list_pk)
-
-    # Минусуем балансы пользователей
-    for balance in balance_list:
-        user = balance.user
-        amount = balance.amount
-        user.cash_balance -= amount
-        user.save()
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
@@ -111,12 +84,26 @@ def get_balance(user):
     date_now = datetime_now.date()
     time_now = datetime_now.time()
 
-    if Balance.objects.filter(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True).exists():
-        lesson_is_active = Balance.objects.filter(Q(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True) | Q(user=user, lesson=None)).aggregate(Sum('amount')).get('amount__sum')
+    # if Balance.objects.filter(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True).exists():
+    #     lesson_is_active = Balance.objects.filter(Q(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True) | Q(user=user, lesson=None)).aggregate(Sum('amount')).get('amount__sum')
+    # else:
+    #     lesson_is_active = 0
+
+    balance_user = Balance.objects.filter(user=user)
+    if balance_user:
+        balance_user_all = balance_user.aggregate(Sum('amount')).get('amount__sum')
+    else:
+        balance_user_all = 0
+
+    balance_user_lesson_is_active = Balance.objects.filter(Q(user=user, date_lesson__lte=date_now, time_lesson__lte=time_now, lesson__is_active=True) | Q(user=user, lesson=None))
+    if balance_user_lesson_is_active:
+        lesson_is_active = balance_user_lesson_is_active.aggregate(Sum('amount')).get('amount__sum')
     else:
         lesson_is_active = 0
 
+
     user.debt = lesson_is_active
+    user.cash_balance = balance_user_all
     user.save()
 
     return True

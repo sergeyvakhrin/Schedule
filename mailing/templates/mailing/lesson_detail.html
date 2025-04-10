@@ -14,7 +14,9 @@
                 <p class="card-text">Периодичность: {{ object.period }}</p>
                 <p class="card-text">Дисциплина: {{ object.discipline.name }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
-                <p class="card-text">Преподаватель: {{ object.staffPerson.name }}</p>
+                <p class="card-text">Преподаватель:
+                    <a href="{% url 'mailing:staff_detail' object.staffPerson.name.pk %}">{{ object.staffPerson.name }}</a>
+                </p>
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
                 <p class="card-text">Учащийся:<br>
                                             {% for user in object.student.all %}

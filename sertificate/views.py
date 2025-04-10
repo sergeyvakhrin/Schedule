@@ -2,9 +2,12 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
-from sertificate.forms import SertificateForm, SertificateGenerationForm
+from config.settings import TOKEN_SERTIFICATE_SIZE
+from sertificate.forms import SertificateForm, SertificateGenerationForm, SertificateCreateForm
 from sertificate.models import Sertificate
 from sertificate.services import generation_sertificate
+
+import secrets
 
 
 class SertificateListView(ListView):
@@ -12,11 +15,35 @@ class SertificateListView(ListView):
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
 
+    def get_queryset(self):
+        """  """
+        return Sertificate.objects.all().order_by('user')
+
+
+class SertificateActiveListView(ListView):
+    """ Контроллер вывода всех is_active=True сертификатов """
+    model = Sertificate
+    permission_required = 'sertificate.view_sertificate'
+
+    def get_queryset(self):
+        """  """
+        return Sertificate.objects.filter(is_active=True, presentation=False).order_by('user')
+
+
+class SertificatePresentationListView(ListView):
+    """ Контроллер вывода всех presentation=True сертификатов """
+    model = Sertificate
+    permission_required = 'sertificate.view_sertificate'
+
+    def get_queryset(self):
+        """  """
+        return Sertificate.objects.filter(presentation=True).order_by('user')
+
 
 class SertificateCreateView(CreateView):
     """ Контроллер генерации сертификатов """
     model = Sertificate
-    form_class = SertificateForm
+    form_class = SertificateCreateForm
     permission_required = 'sertificate.add_sertificate'
     success_url = reverse_lazy('sertificate:sertificate_list')
 
@@ -31,6 +58,9 @@ class SertificateGenerationCreateView(CreateView):
     def form_valid(self, form):
         """ Создаем 10шт сертификатов """
         obj = form.save()
+        token = secrets.token_hex(TOKEN_SERTIFICATE_SIZE)
+        obj.token = token
+        obj.save()
         generation_sertificate(obj)
 
         return super().form_valid(form)
@@ -48,6 +78,21 @@ class SertificateUpdateView(UpdateView):
     form_class = SertificateForm
     permission_required = 'sertificate.change_sertificate'
     success_url = reverse_lazy('sertificate:sertificate_list')
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(SertificateUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+    def form_valid(self, form):
+        """ Если сертификат вручили, ставим is_active=False """
+        obj = form.save()
+        if obj.user:
+            obj.is_active = True
+            obj.save()
+
+        return super().form_valid(form)
 
 
 class SertificateDeleteView(DeleteView):
