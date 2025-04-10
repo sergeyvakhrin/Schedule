@@ -163,7 +163,7 @@ def get_head_get_context_data(self, context, object_content):
 def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
 
-    # # Низкоуровневое кеширование данных на Главной странице
+    # Низкоуровневое кеширование данных на Главной странице
     if not settings.CACHE_ENABLED:
         # Если кеширование выключено, получаем данные с базы
         context = get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add)
@@ -177,7 +177,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
         context = get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add)
         print("Получаем из базы")
         # Записываем данные с ключом
-        cache.set(key_lessons, context['time_slot'])
+        cache.set(key_lessons, context['time_slot']) # TODO: Выполнять эту строчку асинхронно
         return context
     context['time_slot'] = time_slot
     return context

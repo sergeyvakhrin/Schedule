@@ -610,7 +610,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                 context = get_day_content(self, context)
                 print("Получаем из базы")
                 # Записываем данные с ключом
-                cache.set(key_lessons, context['time_slot'])
+                cache.set(key_lessons, context['time_slot']) # TODO: Выполнять эту строчку асинхронно
                 return context
             context['time_slot'] = time_slot
             return context

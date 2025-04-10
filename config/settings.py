@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'users',
     'blog',
     'tgbot',
+    'sertificate',
 
     'sass_processor',
 
