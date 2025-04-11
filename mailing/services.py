@@ -170,7 +170,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
         print("CACHE OFF")
         return context
 
-    key_lessons = f'key_lessons_{month}{year}_{hash(tuple(queryset_db))}'
+    key_lessons = f'key_lessons_{auth_user}{month}{year}_{hash(tuple(queryset_db))}'
     # Получаем данные по ключу
     time_slot = cache.get(key_lessons)
     if time_slot is None:
@@ -265,15 +265,9 @@ def get_day_content(self, context):
             day_slot = datetime.now()
         else:
             day_slot = datetime.strptime(date_form, '%d.%m.%Y')
-        context['date_for_date'] = day_slot
         day_slot = day_slot.date()
-        context['head_table'] = ['Кабинет', 'Время']
+
         context['time_slot'] = []
-        for time_slots in CHOICES_TIME_LESSON:
-            time_slot = time_slots[1]
-            if time_slot == '------':
-                continue
-            context['head_table'].append(time_slot)
         if Lesson.objects.filter(date_lesson=day_slot).exists():
             lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
             for audience_slot in audience_db:

@@ -593,8 +593,26 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
     def get_context_data(self, *, object_list=None, **kwargs):
         """ Формируем данные для расписания """
         context = super().get_context_data(**kwargs)
+
+        if self.request.GET.get('datepicker'):
+            date_form = self.request.GET.get('datepicker')
+            date_form = date_form.replace(' ', '.')
+            if date_form == '' or date_form == "Время":
+                day_slot = datetime.now()
+            else:
+                day_slot = datetime.strptime(date_form, '%d.%m.%Y')
+            context['date_for_date'] = day_slot
+
+            context['head_table'] = ['Кабинет', 'Время']
+            for time_slots in CHOICES_TIME_LESSON:
+                time_slot = time_slots[1]
+                if time_slot == '------':
+                    continue
+                context['head_table'].append(time_slot)
+
+
+        auth_user = self.request.user
         key = self.request.GET.getlist('datepicker')[0]
-        print(key)
 
         # # Низкоуровневое кеширование данных на Главной странице
         if not settings.CACHE_ENABLED:
@@ -604,7 +622,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             return context
 
         if key:
-            key_lessons = f'key_lessons_{key}'
+            key_lessons = f'key_lessons_{auth_user}{key}'
             # Получаем данные по ключу
             time_slot = cache.get(key_lessons)
             if time_slot is None:

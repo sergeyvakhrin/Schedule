@@ -15,7 +15,9 @@
                 <p class="card-text">Дисциплина: {{ object.discipline.name }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
                 <p class="card-text">Преподаватель:
-                    <a href="{% url 'mailing:staff_detail' object.staffPerson.name.pk %}">{{ object.staffPerson.name }}</a>
+                    {% if object.staffPerson %}
+                        <a href="{% url 'mailing:staff_detail' object.staffPerson.name.pk %}">{{ object.staffPerson.name }}</a>
+                    {% endif %}
                 </p>
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
                 <p class="card-text">Учащийся:<br>

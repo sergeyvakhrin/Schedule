@@ -1,7 +1,8 @@
 from datetime import datetime
 from itertools import pairwise
 
-from django.contrib.admin.widgets import AdminDateWidget
+from django.contrib.admin import widgets
+from django.contrib.admin.widgets import AdminDateWidget, FilteredSelectMultiple, ManyToManyRawIdWidget
 from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
@@ -30,9 +31,12 @@ class LessonFormCreate(StyleMixin, ModelForm):
     class Meta:
         model = Lesson
         exclude = ('is_active',)
+        widgets = {
+            'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
+            'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
+        }
 
     # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
-
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
