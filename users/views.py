@@ -69,7 +69,9 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
 
         create_users(user)
 
-        send_mail_registerview.delay(token, user.email)
+        host = self.request.get_host()  # TODO: включить на рабочем сервере
+        # host = 'localhost.parlamentsv.netcraze.link'
+        send_mail_registerview.delay(token, user.email, host)
 
         return super().form_valid(form)
 
@@ -153,8 +155,8 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
-    permission_required = 'users:delete_user'
-    success_url = reverse_lazy('users:user_list')
+    permission_required = 'users.delete_user'
+    success_url = reverse_lazy('mailing:home')
 
 
 def email_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию почты

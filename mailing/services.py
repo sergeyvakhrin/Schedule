@@ -170,6 +170,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
         print("CACHE OFF")
         return context
 
+    start_time = datetime.now()
     key_lessons = f'key_lessons_{auth_user}{month}{year}_{hash(tuple(queryset_db))}'
     # Получаем данные по ключу
     time_slot = cache.get(key_lessons)
@@ -177,16 +178,21 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
         context = get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add)
         print("Получаем из базы")
         # Записываем данные с ключом
+        start_time = datetime.now()
         cache.set(key_lessons, context['time_slot']) # TODO: Выполнять эту строчку асинхронно
+        stop_time = datetime.now()
+        print('Время записи в кэш:', stop_time - start_time)
         return context
     context['time_slot'] = time_slot
+    stop_time = datetime.now()
+    print('Время получения из кэша:', stop_time - start_time)
     return context
 
 
 def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
     """ Для кэширования """
     # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
-
+    start_time = datetime.now()
     add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
 
     count_audience = Audience.objects.filter().count()
@@ -199,7 +205,6 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
             if lesson_in_date_timeslot:
-                # lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot)
                 lessons_list_name = []
                 for lesson in lesson_in_date_timeslot:
 
@@ -229,6 +234,8 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
                     discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
                     temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
         context['time_slot'].append(temp_list)
+    stop_time = datetime.now()
+    print('Время создания расписания:', stop_time - start_time)
     return context
 
 
@@ -357,18 +364,19 @@ def get_staff_person(lesson):
 def get_email_config():
     from balance.models import ConfigSchool
     config = ConfigSchool.objects.first()
-    if not config:
-        raise ValueError("Не заданы настройки почтового сервера")
-    backend = EmailBackend(
-        host=config.smtp_server,
-        port=config.port,
-        username=config.username,
-        password=config.password[:-ADMIXTURE_SIZE*2],
-        use_tls=config.use_tls,
-        use_ssl=config.use_ssl,
-        fail_silently=False
-    )
-    return backend, config
+    if config:
+        if config.password and config.smtp_server and config.port and config.username:
+            backend = EmailBackend(
+                host=config.smtp_server,
+                port=config.port,
+                username=config.username,
+                password=config.password[:-ADMIXTURE_SIZE*2],
+                use_tls=config.use_tls,
+                use_ssl=config.use_ssl,
+                fail_silently=False
+            )
+            return backend, config
+    return None, None
 
 
 

@@ -30,7 +30,9 @@
                             Создать
                             {% endif %}
                         </button>
-
+                        {% if perms.users.delete_user %}
+                            <a class="btn btn-primary" href="{% url 'users:user_delete' object.pk %}" role="button">Удалить</a>
+                        {% endif %}
                 </div>
             </form>
 

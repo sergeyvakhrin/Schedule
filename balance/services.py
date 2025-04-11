@@ -112,8 +112,10 @@ def get_balance(user):
 def add_admixture(obj): # TODO: Добавить соль в телеграм
     """ Добавляем примесь в приватные данные """
     admixture = secrets.token_hex(ADMIXTURE_SIZE)
-    pass_email = obj.password
-    telegram_bot_token = obj.telegram_bot_token
+    pass_email = obj.password if obj.password else 'Укажите тут пароль для приложений от почты!'
+    telegram_bot_token = obj.telegram_bot_token if obj.telegram_bot_token else 'Укажите тут токен доступа к Телеграм боту! Он потребуется для рассылки сообщений желающим получать обновления на Телеграм.'
+    obj.password = pass_email
+    obj.telegram_bot_token = telegram_bot_token
     if len(pass_email) <= 16:
         obj.password = f'{pass_email}{admixture}'
     if len(telegram_bot_token) <= 46:

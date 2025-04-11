@@ -40,7 +40,10 @@ from users.models import User
 def home(request):
     """ Контроллер стартовой страницы """
     blogs = Blog.objects.filter(is_published=True).order_by('?')
-    blog_1 = next(blogs.iterator())
+    if blogs:
+        blog_1 = next(blogs.iterator())
+    else:
+        blog_1 = None
 
     context = {
         'blog_list': blogs.order_by('?')[:3],
@@ -313,6 +316,13 @@ class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
 
+class StaffDeleteView(DeleteView):
+    """  """
+    model = StaffPerson
+    permission_required = 'mailing.delete_staffperson'
+    success_url = reverse_lazy('mailing.staff_list')
+
+
 #######################################################
 
 
@@ -520,6 +530,14 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
 
+class StudDeleteView(DeleteView):
+    """  """
+    model = Student
+    permission_required = 'mailing.delete_student'
+    success_url = reverse_lazy('mailing.stud_list')
+
+
+
 #######################################################
 
 
@@ -611,28 +629,28 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                 context['head_table'].append(time_slot)
 
 
-        auth_user = self.request.user
-        key = self.request.GET.getlist('datepicker')[0]
+            auth_user = self.request.user
+            key = day_slot
 
-        # # Низкоуровневое кеширование данных на Главной странице
-        if not settings.CACHE_ENABLED:
-            # Если кеширование выключено, получаем данные с базы
-            context = get_day_content(self, context)
-            print("CACHE OFF")
-            return context
-
-        if key:
-            key_lessons = f'key_lessons_{auth_user}{key}'
-            # Получаем данные по ключу
-            time_slot = cache.get(key_lessons)
-            if time_slot is None:
+            # # Низкоуровневое кеширование данных на Главной странице
+            if not settings.CACHE_ENABLED:
+                # Если кеширование выключено, получаем данные с базы
                 context = get_day_content(self, context)
-                print("Получаем из базы")
-                # Записываем данные с ключом
-                cache.set(key_lessons, context['time_slot']) # TODO: Выполнять эту строчку асинхронно
+                print("CACHE OFF")
                 return context
-            context['time_slot'] = time_slot
-            return context
+
+            if key:
+                key_lessons = f'key_lessons_{auth_user}{key}'
+                # Получаем данные по ключу
+                time_slot = cache.get(key_lessons)
+                if time_slot is None:
+                    context = get_day_content(self, context)
+                    print("Получаем из базы")
+                    # Записываем данные с ключом
+                    cache.set(key_lessons, context['time_slot']) # TODO: Выполнять эту строчку асинхронно
+                    return context
+                context['time_slot'] = time_slot
+                return context
         return context
 
 
