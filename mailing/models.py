@@ -30,7 +30,7 @@ class Discipline(models.Model):
 
 class StaffPerson(models.Model):
     """ Класс для модели Работника Школы """
-    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE)
+    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE, related_name='user_staff')
     discipline = models.ForeignKey(Discipline, **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
     salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(50), validators=PERCENTAGE_VALIDATOR)

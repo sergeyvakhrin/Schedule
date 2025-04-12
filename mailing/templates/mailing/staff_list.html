@@ -6,7 +6,7 @@
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
         {% if perms.users.add_user %}
-            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'users:user_create' %}"> Преподаватели школы </a>
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'users:user_create' %}?None?None?None?None?staffPerson?None?None?None?None?None"> Преподаватели школы </a>
         {% else %}
             <a type="button" class="btn btn-outline-info form-control text-center disabled" href="#"> Преподаватели школы </a>
         {% endif %}

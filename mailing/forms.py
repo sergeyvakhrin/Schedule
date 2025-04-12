@@ -1,5 +1,6 @@
 from datetime import datetime
 from itertools import pairwise
+from os import replace
 
 from django.contrib.admin import widgets
 from django.contrib.admin.widgets import AdminDateWidget, FilteredSelectMultiple, ManyToManyRawIdWidget
@@ -43,16 +44,37 @@ class LessonFormCreate(StyleMixin, ModelForm):
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
 
+        auth_user = self.request.user
+
         if list(self.request.GET.keys()):
             date_time_slot = list(self.request.GET.keys())[0]
             self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            self.discipline = None if self.discipline == "None" else self.discipline
             self.staffPerson = None if self.staffPerson == "None" else self.staffPerson
+            self.audience = None if self.audience == "None" else self.audience
+            self.student = None if self.student == "None" else self.student
+            self.groupstudents = None if self.groupstudents == "None" else self.groupstudents
 
+            if self.discipline:
+                discipline = Discipline.objects.filter(pk=self.discipline).first()
+                self.fields['discipline'].initial = discipline
             if self.staffPerson:
-                staff = StaffPerson.objects.get(pk=self.staffPerson)
-                if staff.name.status == 'staff':
-                    self.fields['staffPerson'].initial = staff
-                    self.fields['staffPerson'].disabled = True
+                staffPerson = StaffPerson.objects.filter(pk=self.staffPerson).first()
+                self.fields['staffPerson'].initial = staffPerson
+            if auth_user.status == 'staff':
+                self.fields['staffPerson'].initial = auth_user.user_staff
+                self.fields['staffPerson'].disabled = True
+            if self.audience:
+                audience = Audience.objects.filter(pk=self.audience).first()
+                self.fields['audience'].initial = audience
+            if self.student:
+                student = Student.objects.filter(pk=self.student).first()
+                self.fields['student'].initial = student
+            if self.groupstudents:
+                groupstudents = GroupStudents.objects.filter(pk=self.groupstudents).first()
+                self.fields['groupstudents'].initial = groupstudents
+
+
 
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
@@ -96,7 +118,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
 
-    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические уроки.
+    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические связанные уроки.
     #     """ Отслеживаем и создаем периодические уроки. """
     #     cleaned_data = self.cleaned_data['period']
     #     cleaned_data = create_period_lesson(cleaned_data)
@@ -114,26 +136,32 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         self.request = kwargs.pop('request')
         super(LessonFormUpdate, self).__init__(*args, **kwargs)
 
-        self.fields['period'].disabled = True
-        user = self.request.user
+        auth_user = self.request.user
         lesson = self.instance
         staff = lesson.staffPerson
 
-        if staff:
-            if user != staff.name: # Если чужой урок, запрещаем изменять.
-                self.fields['date_lesson'].disabled = True
-                self.fields['time_lesson'].disabled = True
-                self.fields['discipline'].disabled = True
-                self.fields['staffPerson'].disabled = True
-                self.fields['audience'].disabled = True
-                self.fields['student'].disabled = True
-                self.fields['groupstudents'].disabled = True
-                self.fields['price'].disabled = True
-                self.fields['is_active'].disabled = True
-            else:
-                self.fields['price'].disabled = True
+        self.fields['period'].disabled = True
+        self.fields['staffPerson'].disabled = True
+        self.fields['date_lesson'].disabled = True
+        self.fields['time_lesson'].disabled = True
+        self.fields['discipline'].disabled = True
+        self.fields['audience'].disabled = True
+        self.fields['student'].disabled = True
+        self.fields['groupstudents'].disabled = True
+        self.fields['price'].disabled = True
+        self.fields['is_active'].disabled = True
 
-        if user.has_perm('mailing.delete_lesson'):
+        if staff:
+            if auth_user == staff.name: # Если свой урок, разрешаем изменять.
+                self.fields['date_lesson'].disabled = False
+                self.fields['time_lesson'].disabled = False
+                self.fields['discipline'].disabled = False
+                self.fields['audience'].disabled = False
+                self.fields['student'].disabled = False
+                self.fields['groupstudents'].disabled = False
+                self.fields['is_active'].disabled = False
+
+        if auth_user.has_perm('mailing.delete_lesson'):
             self.fields['date_lesson'].disabled = False
             self.fields['time_lesson'].disabled = False
             self.fields['discipline'].disabled = False
@@ -153,7 +181,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             self.fields['student'].disabled = True
             self.fields['groupstudents'].disabled = True
             self.fields['price'].disabled = True
-            if not user.has_perm('mailing.can_edit_is_active'):
+            if not auth_user.has_perm('mailing.can_edit_is_active'):
                 self.fields['is_active'].disabled = True
 
 

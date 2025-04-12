@@ -11,6 +11,7 @@ import secrets
 from balance.services import get_balance
 from mailing.forms import StyleMixin
 from mailing.models import Student
+from mailing.services import get_date_time_for_form_create
 
 from users.models import User, CHOICES_USER, CHOICES_STAFF
 from users.services import create_users, change_group
@@ -65,7 +66,15 @@ class UserCreateForm(StyleMixin, UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
         super(UserCreateForm, self).__init__(*args, **kwargs)
+
+        if list(self.request.GET.keys()):
+            date_time_slot = list(self.request.GET.keys())[0]
+            self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            self.staffPerson = None if self.staffPerson == "None" else self.staffPerson
+            self.student = None if self.student == "None" else self.student
+
 
         self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
             'class': 'datepicker form-control',
@@ -74,6 +83,13 @@ class UserCreateForm(StyleMixin, UserCreationForm):
             initial=self.fields['date_of_birth'],
             label='Дата рождения',
         )
+        if self.staffPerson == 'staffPerson':
+            self.fields['status'].initial = 'staff'
+            self.fields['status'].choices = CHOICES_STAFF
+        if self.student == 'student':
+            self.fields['status'].initial = 'student'
+            self.fields['status'].disabled = True
+
 
     def clean_email(self):
         """ Проверяем почту на существование. """

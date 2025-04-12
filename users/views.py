@@ -58,7 +58,12 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     form_class = UserCreateForm
     permission_required = 'users.add_user'
     template_name = 'users/register.html'
-    # success_url = reverse_lazy('mailing:stud_list')
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(UserCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
 
     def form_valid(self, form):
         user = form.save()

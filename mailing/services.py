@@ -11,7 +11,8 @@ from balance.services import create_balance, delete_balance_period_lesson
 from config import settings
 from config.settings import ADMIXTURE_SIZE
 
-from mailing.models import Lesson, StaffPerson, Audience, Student, GroupStudents, CHOICES_TIME_LESSON, CHOICES_PERIOD_LESSON, ReportLesson
+from mailing.models import Lesson, StaffPerson, Audience, Student, GroupStudents, CHOICES_TIME_LESSON, \
+    CHOICES_PERIOD_LESSON, ReportLesson, Discipline
 import smtplib
 
 from users.models import User
@@ -28,20 +29,6 @@ def clean_lessonform_create(self, date_control=False):
     group_list = self.cleaned_data['groupstudents']
     control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
     return control_ok, message_mistake
-
-
-# def clean_reportlessonform(self, date_control=False):
-#     """ Подготовка данных на валидацию при обновлении одного урока из репорта для выдачи ошибки в форму """
-#     lesson = self.instance.lesson
-#     if not date_control:
-#         date_control = lesson.date_lesson if lesson else self.cleaned_data['date_lesson']
-#     time_control = lesson.time_lesson if lesson else self.cleaned_data['time_lesson']
-#     audience_control = lesson.audience if lesson else self.cleaned_data['audience']
-#     staffPerson = lesson.staffPerson if lesson else self.cleaned_data['staffPerson']
-#     student_list = lesson.student.all() if lesson else self.cleaned_data['student']
-#     group_list_in_cleaned_data = lesson.groupstudents.all() if lesson else self.cleaned_data['groupstudents']
-#     control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list_in_cleaned_data)
-#     return control_ok, message_mistake
 
 
 def validata_lesson_period(self, date_control=False):
@@ -160,22 +147,22 @@ def get_head_get_context_data(self, context, object_content):
 
 
 
-def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
+def get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
 
     # Низкоуровневое кеширование данных на Главной странице
     if not settings.CACHE_ENABLED:
         # Если кеширование выключено, получаем данные с базы
-        context = get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add)
+        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
         print("CACHE OFF")
         return context
 
     start_time = datetime.now()
-    key_lessons = f'key_lessons_{auth_user}{month}{year}_{hash(tuple(queryset_db))}'
+    key_lessons = f'key_lessons_{auth_user}{month}{year}{hash(object_content)}_{hash(tuple(queryset_db))}'
     # Получаем данные по ключу
     time_slot = cache.get(key_lessons)
     if time_slot is None:
-        context = get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add)
+        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
         print("Получаем из базы")
         # Записываем данные с ключом
         start_time = datetime.now()
@@ -189,7 +176,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, btn_add=False):
     return context
 
 
-def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
+def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add):
     """ Для кэширования """
     # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
     start_time = datetime.now()
@@ -223,7 +210,7 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
                 if btn_add and add_lesson:
                     lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
                     if count_audience > lesson_list_slot:
-                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
+                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None, None
                         lessons_list_name.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>')
                 temp_list.append('\n'.join(lessons_list_name))
             else:
@@ -231,7 +218,7 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
                 if count_audience <= lesson_list_slot:
                     temp_list.append(f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-secondary" disabled>Каб.занят</a>')
                 else:
-                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
+                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None, None
                     temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
         context['time_slot'].append(temp_list)
     stop_time = datetime.now()
@@ -239,7 +226,7 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, btn_add):
     return context
 
 
-def get_content_else(auth_user, context, month, year):
+def get_content_else(auth_user, context, month, year, object_content=None):
     """ Формируем пустое расписание """
 
     _, disabled_true, _ = perms_user_validate(auth_user)
@@ -251,7 +238,7 @@ def get_content_else(auth_user, context, month, year):
             continue
         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user),None,None,None,None,None
+            discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None,None
             temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
         context['time_slot'].append(temp_list)
     return context
@@ -335,10 +322,13 @@ def get_day_content(self, context):
 def get_date_time_for_form_create(date_time_slot):
     """ Получаем дату и время из переданных параметров из html для создания урока """
     date_slot, time_slot, discipline, description, staffPerson, audience, student, groupstudents, price, is_active = date_time_slot.split('?')
-    date_time_slot = f'{date_slot} {time_slot}'
-    date_time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M:%S')
-    date_slot = date_time_slot.date()
-    time_slot = date_time_slot.time()
+    date_slot = date_slot if date_slot != 'None' else None
+    time_slot = time_slot if time_slot != 'None' else None
+    if date_slot and time_slot:
+        date_time_slot = f'{date_slot} {time_slot}'
+        date_time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M:%S')
+        date_slot = date_time_slot.date()
+        time_slot = date_time_slot.time()
     return date_slot, time_slot, discipline, description, staffPerson, audience, student, groupstudents, price, is_active
 
 
@@ -736,14 +726,46 @@ def perms_user_validate(auth_user, lesson=None):
     return add_lesson, disabled_true, change_disabled_true
 
 
-def get_staff(auth_user):
-    """ Получаем учителя или отдаем None """
-    if auth_user.status != 'student' and not auth_user.is_superuser:
-        return auth_user.staffperson.pk
+# def get_staff(auth_user):
+#     """ Получаем учителя или отдаем None """
+#     if auth_user.status != 'student' and not auth_user.is_superuser:
+#         return auth_user.staffperson.pk
+#     return None
+
+
+def get_discipline(object_content):
+    """ Получаем дисциплину для подстановки в поле при создании урока в расписании по дисциплине """
+    if isinstance(object_content, Discipline):
+        return object_content.pk
     return None
 
 
+def get_audience(object_content):
+    """ Получаем аудитория для подстановки в поле при создании урока в расписании по аудитории """
+    if isinstance(object_content, Audience):
+        return object_content.pk
+    return None
 
+
+def get_student(object_content):
+    """ Получаем учащегося для подстановки в поле при создании урока в расписании по учащемуся """
+    if isinstance(object_content, Student):
+        return object_content.pk
+    return None
+
+
+def get_group(object_content):
+    """ Получаем группу для подстановки в поле при создании урока в расписании по группам """
+    if isinstance(object_content, GroupStudents):
+        return object_content.pk
+    return None
+
+
+def get_staff(object_content):
+    """ Получаем группу для подстановки в поле при создании урока в расписании по группам """
+    if isinstance(object_content, StaffPerson):
+        return object_content.pk
+    return None
 
 
 

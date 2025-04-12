@@ -69,7 +69,7 @@ class LessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         # print(auth_user.groups.values_list('name',flat = True))
 
         if queryset_db:
-            context = get_content_if(auth_user, context, month, year, queryset_db, btn_add=True)
+            context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=True)
         else:
             context = get_content_else(auth_user, context, month, year)
         return context
@@ -184,8 +184,8 @@ class LessonDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
 class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Изменение урока """
     model = Lesson
-    permission_required = 'mailing.change_lesson'
     form_class = LessonFormUpdate
+    permission_required = 'mailing.change_lesson'
 
     def get_form_kwargs(self):
         """ Передаем авторизированного пользователя в forms """
@@ -195,9 +195,6 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def get_success_url(self):
         """ Выбираем куда идем далее """
-        # if ReportLesson.objects.filter(lesson=self.object).exists():
-        #     return reverse_lazy('mailing:creation_report', )
-
         student_list = self.object.student.all()
         group_list = self.object.groupstudents.all()
         staffperson = self.object.staffPerson
@@ -242,11 +239,11 @@ class StaffPersonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
         auth_user = self.request.user
 
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
-            context = get_content_if(auth_user, context, month, year, queryset_db, btn_add=False)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month, staffPerson=object_content)
+        if queryset_db.exists():
+            context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=False)
         else:
-            context = get_content_else(auth_user, context, month, year)
+            context = get_content_else(auth_user, context, month, year, object_content)
         return context
 
 
@@ -340,11 +337,11 @@ class DisciplinesListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
         auth_user = self.request.user
 
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month, discipline=object_content).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month, discipline=object_content)
-            context = get_content_if(auth_user, context, month, year, queryset_db, btn_add=True)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month, discipline=object_content)
+        if queryset_db.exists():
+            context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=True)
         else:
-            context = get_content_else(auth_user, context, month, year)
+            context = get_content_else(auth_user, context, month, year, object_content)
         return context
 
 
@@ -398,11 +395,11 @@ class AudienceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         auth_user = self.request.user
 
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month, audience=object_content).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month, audience=object_content)
-            context = get_content_if(auth_user, context, month, year, queryset_db, btn_add=False)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month, audience=object_content)
+        if queryset_db.exists():
+            context = get_content_if(auth_user, context, month, year, queryset_db, object_content ,btn_add=False)
         else:
-            context = get_content_else(auth_user, context, month, year)
+            context = get_content_else(auth_user, context, month, year, object_content)
         return context
 
 
@@ -456,11 +453,11 @@ class StudentListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         auth_user = self.request.user
 
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month, student=object_content).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month, student=object_content)
-            context = get_content_if(auth_user, context, month, year, queryset_db, btn_add=False)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month, student=object_content)
+        if queryset_db.exists():
+            context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=False)
         else:
-            context = get_content_else(auth_user, context, month, year)
+            context = get_content_else(auth_user, context, month, year, object_content)
         return context
 
 
@@ -556,11 +553,11 @@ class GroupStudentsListView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
         auth_user = self.request.user
 
         # Формируем строки таблицы по временнЫм слотам.
-        if Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content).exists():
-            queryset_db = Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content)
-            context = get_content_if(auth_user, context, month, year, queryset_db, btn_add=False)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month, groupstudents=object_content)
+        if queryset_db.exists():
+            context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=False)
         else:
-            context = get_content_else(auth_user, context, month, year)
+            context = get_content_else(auth_user, context, month, year, object_content)
         return context
 
 
