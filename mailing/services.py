@@ -262,8 +262,9 @@ def get_day_content(self, context):
         day_slot = day_slot.date()
 
         context['time_slot'] = []
-        if Lesson.objects.filter(date_lesson=day_slot).exists():
-            lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
+        lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
+        if lesson_in_date_timeslot.exists():
+            # lesson_in_date_timeslot = Lesson.objects.filter(date_lesson=day_slot)
             for audience_slot in audience_db:
                 temp_list = [audience_slot.name]
                 if len(temp_list) == 1:
@@ -292,7 +293,7 @@ def get_day_content(self, context):
                         # slot = f'<a {STYLE_BTN} type="button" class="btn btn-{color} btn-sm" href="/lesson/{lesson.pk}/">{lesson}<br>{lesson.staffPerson}</a>'
                         temp_list.append(slot)
                     else:
-                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
+                        discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), get_audience(audience_slot), None, None, None, None
                         temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                 context['time_slot'].append(temp_list)
 
@@ -308,7 +309,7 @@ def get_day_content(self, context):
 
                     _, disabled_true, _ = perms_user_validate(auth_user)
 
-                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), None, None, None, None, None
+                    discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), get_audience(audience_slot), None, None, None, None
                     temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
                 context['time_slot'].append(temp_list)
     return context
