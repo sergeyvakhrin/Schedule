@@ -471,7 +471,7 @@ class StudListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Выборка is_active """
         user = self.request.user
         if user.has_perm('mailing.change_student'):
-            return Student.objects.filter()
+            return Student.objects.filter().order_by('-is_active')
         return Student.objects.filter(is_active=True)
 
 

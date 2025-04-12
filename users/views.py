@@ -12,6 +12,7 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
 from balance.models import Balance
+from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER
 from users.services import create_users
@@ -168,11 +169,16 @@ class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
         """ Запрещаем удаление пользователей с движением денег """
         success_url = self.get_success_url()
         balance_user = Balance.objects.filter(user=self.object)
+
         if balance_user:
             self.object.is_active = False
             self.object.save()
-            self.object.user_staff.is_active = False
-            self.object.user_staff.save()
+            if self.object.status != 'student':
+                self.object.user_staff.is_active = False
+                self.object.user_staff.save()
+            else:
+                self.object.student.is_active = False
+                self.object.student.save()
             return HttpResponse(f'Нельзя удалять пользователя по которому было движение денег!!! Пользователь {self.object} переведен в ранг не активных.')
         self.object.delete()
         return HttpResponseRedirect(success_url)

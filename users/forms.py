@@ -129,7 +129,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance', 'is_active')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -141,7 +141,9 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         self.request = kwargs.pop('request')
         super().__init__(*args, **kwargs)
 
+        auth_user = self.request.user
         user = self.instance
+
         get_balance(user)
 
         self.fields['debt'].disabled = True
@@ -150,10 +152,13 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         if user.tg_id != None:
             self.fields['tg_id'].disabled = True
 
-        auth_user = self.request.user
         if auth_user.status != 'director':
             self.fields['status'].disabled = True
+            self.fields['is_active'].widget = forms.HiddenInput()
 
+        if user == auth_user:
+            self.fields['is_active'].widget = forms.HiddenInput()
+            self.fields['status'].disabled = True
 
         if user.status == 'student':
             self.fields['status'].disabled = True
