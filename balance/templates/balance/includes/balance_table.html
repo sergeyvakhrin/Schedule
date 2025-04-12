@@ -73,7 +73,7 @@ th:first-child, td:first-child
                                     <p class="card-text">Учащийся: {{ object.user }}</p>
                                 </a>
                             {% else %}
-                                <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.pk %}">
+                                <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.user_staff.pk %}">
                                     <p class="card-text">Работник: {{ object.user }} Сумма: </p>
                                 </a>
                             {% endif %}

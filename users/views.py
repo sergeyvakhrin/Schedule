@@ -6,11 +6,12 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
+from balance.models import Balance
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER
 from users.services import create_users
@@ -162,6 +163,19 @@ class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
     permission_required = 'users.delete_user'
     success_url = reverse_lazy('mailing:home')
+
+    def form_valid(self, form):
+        """ Запрещаем удаление пользователей с движением денег """
+        success_url = self.get_success_url()
+        balance_user = Balance.objects.filter(user=self.object)
+        if balance_user:
+            self.object.is_active = False
+            self.object.save()
+            self.object.user_staff.is_active = False
+            self.object.user_staff.save()
+            return HttpResponse(f'Нельзя удалять пользователя по которому было движение денег!!! Пользователь {self.object} переведен в ранг не активных.')
+        self.object.delete()
+        return HttpResponseRedirect(success_url)
 
 
 def email_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию почты

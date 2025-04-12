@@ -257,7 +257,7 @@ class StaffListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Выборка is_active """
         user = self.request.user
         if user.has_perm('mailing.change_staffperson'):
-            return StaffPerson.objects.filter()
+            return StaffPerson.objects.filter().order_by('-is_active')
         return StaffPerson.objects.filter(is_active=True)
 
 
