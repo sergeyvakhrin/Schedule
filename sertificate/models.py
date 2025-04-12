@@ -15,17 +15,17 @@ CHOICES_SUMM = {
 
 class Sertificate(models.Model):
     """ Модель для поступления денег """
-    name = models.CharField(max_length=50, verbose_name='Наименование', default="Сертификат")
-    image = models.ImageField(upload_to="sertificate/image/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE)
-    description = models.TextField(verbose_name='Описание', default='Сертификат является именным. Его может предъявить на оплату только тот, на кого зарегистрирован данный сертификат.')
-    token = models.CharField(max_length=50, verbose_name='Токен сертификата')
-    summa = models.IntegerField(verbose_name='Сумма сертификата', choices=CHOICES_SUMM, default=1000)
-    validity_period = models.DurationField(verbose_name='Срок действия сертификата', **NULLABLE)
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
-    is_active = models.BooleanField(default=False, verbose_name='Сертификат вручен')
-    presentation = models.BooleanField(default=False, verbose_name='Сертификат использован')
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, verbose_name='Пользователь', **NULLABLE)
+    name = models.CharField(max_length=50, verbose_name='Наименование', default="Сертификат", db_index=True)
+    image = models.ImageField(upload_to="sertificate/image/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE, db_index=True)
+    description = models.TextField(verbose_name='Описание', default='Сертификат является именным. Его может предъявить на оплату только тот, на кого зарегистрирован данный сертификат.', db_index=True)
+    token = models.CharField(max_length=50, verbose_name='Токен сертификата', db_index=True)
+    summa = models.IntegerField(verbose_name='Сумма сертификата', choices=CHOICES_SUMM, default=1000, db_index=True)
+    validity_period = models.DurationField(verbose_name='Срок действия сертификата', **NULLABLE, db_index=True)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
+    is_active = models.BooleanField(default=False, verbose_name='Сертификат вручен', db_index=True)
+    presentation = models.BooleanField(default=False, verbose_name='Сертификат использован', db_index=True)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, verbose_name='Пользователь', **NULLABLE, db_index=True)
 
     # TODO: Как доп заработок можно предложить расширить модель "на что действует сертификат"
 

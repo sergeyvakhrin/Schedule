@@ -1,3 +1,4 @@
+from django.contrib.auth.models import Group
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import ListView, UpdateView, CreateView
@@ -13,6 +14,11 @@ class ContactListView(ListView):
 
     def get_queryset(self):
         """ Добавляем реквизиты в контакты """
+        group_dir = Group.objects.get(name='director')
+        perms_dir = group_dir.permissions.all()
+        print(perms_dir)
+
+
         contact = Contact.objects.all()
         configschool = ConfigSchool.objects.all().first()
         if contact.count() <= 0 and configschool:

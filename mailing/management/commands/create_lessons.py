@@ -12,7 +12,7 @@ class Command(BaseCommand):
 
         Lesson.objects.all().delete()
         audience = Audience.objects.all()
-        staff = StaffPerson.objects.all()[:5]
+        staff = StaffPerson.objects.all()
         discipline = Discipline.objects.all()
         student = Student.objects.all()
         group = GroupStudents.objects.all()
@@ -20,6 +20,8 @@ class Command(BaseCommand):
         date_time = datetime.now()
         year = date_time.year
         month = date_time.month
+
+        q = min([audience.count(), staff.count(), discipline.count(), student.count()])
 
         count = 0
         for aud in audience:

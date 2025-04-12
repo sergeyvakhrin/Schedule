@@ -86,7 +86,7 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     def get_success_url(self):
         """ Выбираем урл в зависимости от создаваемого объекта """
         obj = self.object
-        if obj.status == 'staff' or obj.status == 'moderator':
+        if obj.status == 'staff' or obj.status == 'moderator' or obj.status == 'director':
             return reverse_lazy('mailing:staff_list')
         if obj.status == 'student':
             return reverse_lazy('mailing:stud_list')

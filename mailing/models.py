@@ -13,12 +13,12 @@ CHOICES_PERIOD_LESSON = {None: '------', 'Каждый день': 'Каждый 
 
 class Discipline(models.Model):
     """ Класс для модели вида урока """
-    name = models.CharField(max_length=50, verbose_name="Наименование дисциплины", unique=True)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0)
-    is_active = models.BooleanField(default=True, verbose_name="Преподается")
+    name = models.CharField(max_length=50, verbose_name="Наименование дисциплины", unique=True, db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0, db_index=True)
+    is_active = models.BooleanField(default=True, verbose_name="Преподается", db_index=True)
     avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
-                               **NULLABLE)
+                               **NULLABLE, db_index=True)
 
     def __str__(self):
         return f'{self.name}'
@@ -30,11 +30,11 @@ class Discipline(models.Model):
 
 class StaffPerson(models.Model):
     """ Класс для модели Работника Школы """
-    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE, related_name='user_staff')
-    discipline = models.ForeignKey(Discipline, **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(50), validators=PERCENTAGE_VALIDATOR)
-    is_active = models.BooleanField(default=True, verbose_name="Работает")
+    name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE, related_name='user_staff', db_index=True)
+    discipline = models.ForeignKey(Discipline, **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(50), validators=PERCENTAGE_VALIDATOR, db_index=True)
+    is_active = models.BooleanField(default=True, verbose_name="Работает", db_index=True)
 
     def __str__(self):
         return f'{self.name.last_name} {self.name.first_name}'
@@ -46,11 +46,11 @@ class StaffPerson(models.Model):
 
 class Student(models.Model):
     """ Класс для модели учащихся """
-    name = models.OneToOneField(User, verbose_name='Студент', on_delete=models.CASCADE)
-    discipline = models.ManyToManyField(Discipline, **NULLABLE, verbose_name='Дисциплина', related_name='discipline')
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR)
-    is_active = models.BooleanField(default=True, verbose_name="Учится")
+    name = models.OneToOneField(User, verbose_name='Студент', on_delete=models.CASCADE, db_index=True)
+    discipline = models.ManyToManyField(Discipline, **NULLABLE, verbose_name='Дисциплина', related_name='discipline', db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0), validators=PERCENTAGE_VALIDATOR, db_index=True)
+    is_active = models.BooleanField(default=True, verbose_name="Учится", db_index=True)
 
     def __str__(self):
         """ Строковое представление данных """
@@ -64,15 +64,15 @@ class Student(models.Model):
 
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
-    name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True)
-    users = models.ManyToManyField(User, verbose_name='Группа', related_name='group_users')
-    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
+    name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True, db_index=True)
+    users = models.ManyToManyField(User, verbose_name='Группа', related_name='group_users', db_index=True)
+    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
-                                   validators=PERCENTAGE_VALIDATOR)
-    is_active = models.BooleanField(default=True, verbose_name="Учится")
+                                   validators=PERCENTAGE_VALIDATOR, db_index=True)
+    is_active = models.BooleanField(default=True, verbose_name="Учится", db_index=True)
     avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
-                               **NULLABLE)
+                               **NULLABLE, db_index=True)
 
     def __str__(self):
         """ Строковое представление данных """
@@ -88,13 +88,13 @@ class Audience(models.Model):
     """ Класс для модели Аудитории """
     CHOICES_AUDIENCE = {"primary": "Синий", "light": "Белый", "success": "Зеленый", "secondary": "Серый",
                         "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", "dark": "Черный"}
-    name = models.CharField(max_length=50, verbose_name='Название аудитории', unique=True)
-    color = models.CharField(max_length=20, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info')
-    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    is_active = models.BooleanField(default=True, verbose_name="Доступна")
+    name = models.CharField(max_length=50, verbose_name='Название аудитории', unique=True, db_index=True)
+    color = models.CharField(max_length=20, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info', db_index=True)
+    discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    is_active = models.BooleanField(default=True, verbose_name="Доступна", db_index=True)
     avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
-                               **NULLABLE)
+                               **NULLABLE, db_index=True)
 
     def __str__(self):
         """ Строковое представление данных """
@@ -108,16 +108,16 @@ class Audience(models.Model):
 
 class Lesson(models.Model):
     """ Класс для модели Главного расписания """
-    date_lesson = models.DateField(verbose_name="Дата урока")
-    time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON)
-    period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE)
-    discipline = models.ForeignKey(Discipline, verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    staffPerson = models.ForeignKey(StaffPerson, verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE)
-    audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE)
-    student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list')
-    groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list')
-    price = models.FloatField(verbose_name='Цена за данный урок', help_text='Цена для каждого пришедшего на урок.', default=0)
+    date_lesson = models.DateField(verbose_name="Дата урока", db_index=True)
+    time_lesson = models.TimeField(verbose_name="Время урока", choices=CHOICES_TIME_LESSON, db_index=True)
+    period = models.CharField(max_length=50, verbose_name='Периодичность урока', choices=CHOICES_PERIOD_LESSON, **NULLABLE, db_index=True)
+    discipline = models.ForeignKey(Discipline, verbose_name="Дисциплина", on_delete=models.SET_NULL, **NULLABLE, db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    staffPerson = models.ForeignKey(StaffPerson, verbose_name="Преподаватель", on_delete=models.SET_NULL, **NULLABLE, db_index=True)
+    audience = models.ForeignKey(Audience, verbose_name="Аудитория", on_delete=models.SET_NULL, **NULLABLE, db_index=True)
+    student = models.ManyToManyField(Student, verbose_name="Студент", **NULLABLE, related_name='student_list', db_index=True)
+    groupstudents = models.ManyToManyField(GroupStudents, verbose_name="Группа", **NULLABLE, related_name='group_list', db_index=True)
+    price = models.FloatField(verbose_name='Цена за данный урок', help_text='Цена для каждого пришедшего на урок.', default=0, db_index=True)
     is_active = models.BooleanField(default=False, verbose_name="Завершен урок")
 
     def __str__(self):

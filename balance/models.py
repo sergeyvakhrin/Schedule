@@ -9,15 +9,15 @@ NULLABLE = {"null": True, "blank": True}
 
 class Balance(models.Model):
     """ Модель для поступления денег """
-    user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE)
-    amount = models.FloatField(verbose_name="Сумма", default=0)
-    sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE)
-    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE)
-    date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE)
-    time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE)
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
+    user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE, db_index=True)
+    amount = models.FloatField(verbose_name="Сумма", default=0, db_index=True)
+    sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE, db_index=True)
+    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, db_index=True)
+    date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE, db_index=True)
+    time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
+    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
 
     def __str__(self):
         return f'{self.user} {self.amount}'
