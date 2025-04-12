@@ -152,9 +152,16 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         if user.tg_id != None:
             self.fields['tg_id'].disabled = True
 
-        if auth_user.status != 'director':
+        # if auth_user.status != 'director':
+        #     self.fields['status'].disabled = True
+        #     self.fields['is_active'].widget = forms.HiddenInput()
+
+        if auth_user.has_perm('users.Can_edit_is_active'):
+            self.fields['status'].disabled = False
+        else:
             self.fields['status'].disabled = True
             self.fields['is_active'].widget = forms.HiddenInput()
+
 
         if user == auth_user:
             self.fields['is_active'].widget = forms.HiddenInput()
