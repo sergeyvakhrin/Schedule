@@ -26,4 +26,6 @@ urlpatterns = [
     path('blog/', include('blog.urls', namespace='blog')),
     path('balance/', include('balance.urls', namespace='balance')),
     path('sertificate/', include('sertificate.urls', namespace='certificate')),
+    path('contact/', include('contact.urls', namespace='contact')),
+
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

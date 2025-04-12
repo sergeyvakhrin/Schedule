@@ -158,7 +158,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
         return context
 
     start_time = datetime.now()
-    key_lessons = f'key_lessons_{auth_user}{month}{year}{hash(object_content)}_{hash(tuple(queryset_db))}'
+    key_lessons = f'key_lessons_{auth_user}{month}{year}_{hash(tuple(queryset_db))}' # TODO: Добавить в ключи цвет аудитории
     # Получаем данные по ключу
     time_slot = cache.get(key_lessons)
     if time_slot is None:
@@ -166,7 +166,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
         print("Получаем из базы")
         # Записываем данные с ключом
         start_time = datetime.now()
-        cache.set(key_lessons, context['time_slot']) # TODO: Выполнять эту строчку асинхронно
+        cache.set(key_lessons, context['time_slot'])
         stop_time = datetime.now()
         print('Время записи в кэш:', stop_time - start_time)
         return context

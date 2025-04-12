@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'blog',
     'tgbot',
     'sertificate',
+    'contact',
 
     'sass_processor',
 
