@@ -174,7 +174,7 @@ if CACHE_ENABLED:
         'default': {
             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
             'LOCATION': os.getenv('CACHE_LOCATION'),
-            'TIMEOUT': 300,
+            'TIMEOUT': os.getenv('CACHES_TIMEOUT'),
         }
     }
 
