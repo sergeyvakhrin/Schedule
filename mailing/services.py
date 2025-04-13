@@ -116,7 +116,7 @@ def lesson_validata(date_control, time_control, audience_control, staffPerson, s
     return True, 0
 
 
-###########################################################################################
+####################################### Формирование основного расписания ####################################################
 
 
 def get_month_year(date_form):
@@ -146,7 +146,6 @@ def get_head_get_context_data(self, context, object_content):
     return context, month, year
 
 
-
 def get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=False):
     """ Формируем строки таблицы по временнЫм слотам. """
 
@@ -162,8 +161,8 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
     # Получаем данные по ключу
     time_slot = cache.get(key_lessons)
     if time_slot is None:
-        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
         print("Получаем из базы")
+        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
         # Записываем данные с ключом
         start_time = datetime.now()
         cache.set(key_lessons, context['time_slot'])
@@ -244,6 +243,7 @@ def get_content_else(auth_user, context, month, year, object_content=None):
     return context
 
 
+################################# Формирование дневного расписания #################################################
 
 
 def get_day_content(self, context):
@@ -368,30 +368,6 @@ def get_email_config():
             )
             return backend, config
     return None, None
-
-
-
-
-#
-# def send_mail_createview(token, email):
-#     """ Отправка письма при создании пользователя. """
-#     # host = self.request.get_host() # TODO: включить на рабочем сервере
-#     host = 'localhost.parlamentsv.netcraze.link'
-#     url = f'http://{host}/users/email-confirm/{token}/'
-#     server_response = send_mail(
-#         subject="Регистрация в он-лайн сервисе школы вокала.",
-#         message=f"Поздравляем!\nВы зарегистрировались в он-лайн сервисе школы вокала!\n"
-#                 f"Теперь Вы можете пользоваться он-лайн расписанием и планировать свое время.\n"
-#                 f"Не забудьте в личном кабинете заполнить номер телефона и телеграм ник, для получения "
-#                 f"информации об обновлениях в расписании и новостях школы.\n\n"
-#                 f"Перейти по ссылке для подтвеждения почты: {url}",
-#         from_email=EMAIL_HOST_USER,
-#         recipient_list=[email]
-#     )
-#     return server_response
-
-
-
 
 
 ########### ШТЭВМАН ВЛАДИМИР #############################
