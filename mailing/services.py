@@ -162,10 +162,16 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
     time_slot = cache.get(key_lessons)
     if time_slot is None:
         print("Получаем из базы")
+
+        reversed!!!
+
         context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
         # Записываем данные с ключом
         start_time = datetime.now()
         cache.set(key_lessons, context['time_slot'])
+
+        reversed!!!
+
         stop_time = datetime.now()
         print('Время записи в кэш:', stop_time - start_time)
         return context
@@ -177,7 +183,6 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
 
 # def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add):
 #     """ Для кэширования """
-#     # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
 #     start_time = datetime.now()
 #     add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
 #
@@ -235,6 +240,9 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
 
     count_audience = Audience.objects.filter().count()
     c = Calendar()
+
+    # TODO: Расширить модель Lesson, записать туда права пользователя. Этим исключится получение прав в цикле.
+
 
     # start_time_test = datetime.now()
     # stop_time_test = datetime.now()
