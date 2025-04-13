@@ -63,7 +63,17 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Для session-timeout
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django_session_timeout.middleware.SessionTimeoutMiddleware',
 ]
+
+
+SESSION_EXPIRE_SECONDS = 1800 # Истечение времени ожидания сеанса
+SESSION_EXPIRE_AFTER_LAST_ACTIVITY = True # Аннулировать сеанс после самой последней активности
+SESSION_TIMEOUT_REDIRECT = '/' # Перенаправьте пользователей на другую страницу
+SESSION_EXPIRE_AT_BROWSER_CLOSE=True # Завершение сеанса при закрытии браузера
+
 
 ROOT_URLCONF = 'config.urls'
 

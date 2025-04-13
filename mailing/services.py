@@ -227,11 +227,11 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
 
 def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add):
     """ Для кэширования """
-    # TODO: Добавить автоматическую подстановку преподавателя (аудитории, ученика, группы в зависимости от типа расписания) в форму создания
     start_time = datetime.now()
 
     # Включить, если запретить студентам смотреть детали всех уроков, даже своих
     # add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
+    lessons_all = Lesson.objects.all()
 
     count_audience = Audience.objects.filter().count()
     c = Calendar()
@@ -240,7 +240,6 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
     # stop_time_test = datetime.now()
     # print('TEST_TIME:', stop_time_test - start_time_test)
 
-    count_iter = 0
     for time_slots in CHOICES_TIME_LESSON:
         time_slot = time_slots[1]
         if time_slot == '------':
@@ -249,15 +248,17 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
 
 
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
-            count_iter += 1
             lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot) # Нулевые потери
-            lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count() # Минимальные потери 0,001 секунды на итерацию 360 итераций
+
+            # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count() # Минимальные потери 0,001 секунды на итерацию 360 итераций
+            lesson_list_slot = lessons_all.filter(date_lesson=day_month, time_lesson=time_slot).count()
 
             # Проверяет конкретный урок. Если студент присутствует в уроке, то он может зайти и посмотреть детали, если нет, то не может смотреть детали
             add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user, lesson_in_date_timeslot.first()) # Потери ~3,5 секунды!!!!!!!!!!!!!
 
             if lesson_in_date_timeslot:
                 lessons_list_name = []
+                # next(lesson_in_date_timeslot.iterator())
                 for lesson in lesson_in_date_timeslot: # Весь блок занимает 0,007 сек на итерацию, 360 итераций!!!!!!!!!!!!!!!!!!!!!
 
                     color_type = 'outline-' if lesson.is_active else ''
@@ -289,7 +290,6 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
         context['time_slot'].append(temp_list)
     stop_time = datetime.now()
     print('Время создания расписания:', stop_time - start_time)
-    print(count_iter)
     return context
 
 
@@ -391,7 +391,7 @@ def get_day_content(self, context):
 
 def perms_user_validate(auth_user, lesson=None):
     """ Проверка прав пользователей """
-
+    # start_time = datetime.now()
     if auth_user.has_perm('mailing.add_lesson'):
         add_lesson = True
         disabled_true = ''
@@ -404,7 +404,7 @@ def perms_user_validate(auth_user, lesson=None):
     else:
         change_disabled_true = 'disabled'
 
-    start_time = datetime.now()
+
     if lesson:
 
         user_id = lesson.student.all().values_list('name', flat=True)
@@ -419,8 +419,8 @@ def perms_user_validate(auth_user, lesson=None):
             change_disabled_true = ''
             return add_lesson, disabled_true, change_disabled_true
 
-    stop_time = datetime.now()
-    print("Perms:", stop_time - start_time)
+    # stop_time = datetime.now()
+    # print("Perms:", stop_time - start_time)
 
     return add_lesson, disabled_true, change_disabled_true
 
