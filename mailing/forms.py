@@ -4,6 +4,7 @@ from os import replace
 
 from django.contrib.admin import widgets
 from django.contrib.admin.widgets import AdminDateWidget, FilteredSelectMultiple, ManyToManyRawIdWidget
+from django.core.cache import cache
 from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
@@ -233,6 +234,8 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         cleaned_data = self.cleaned_data['audience']
         if cleaned_data is None:
             return cleaned_data
+        # Удаляем кеш, если меняется аудитория. Что бы в расписании сменился кеш
+        cache.clear()
         if 'audience' in self.changed_data:
             date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             audience_control = get_object_or_404(Audience, pk=int(self.data.get('audience')))

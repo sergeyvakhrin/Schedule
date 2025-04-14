@@ -35,9 +35,10 @@
 
 <body>
     <div class="container">
+
                 <form method="get"  action="{% url 'mailing:lesson_schedule' %}" class="form-floating m-1" >
                     {% csrf_token %}
-                    <div class="d-flex justify-content-start">
+                    <div class="d-flex justify-content-start text-primary">Календарь
                         <div id="datepicker" data-coreui-locale="ru-RU" class="input-group input-group-sm date me-1" data-date-format="dd.mm.yyyy">
                             <input name="datepicker" class="form-control" type="text" readonly/>
                             <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>

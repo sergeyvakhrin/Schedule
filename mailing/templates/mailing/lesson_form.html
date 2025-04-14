@@ -20,7 +20,7 @@
                         {% csrf_token %}
                         {{ form.as_p }}
                     </div>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" id="infinish">
                         {% if object %}
                         Сохранить
                         {% else %}
@@ -44,5 +44,19 @@
     </div>
 
   <script type="text/javascript" src="/admin/jsi18n/"></script>
+
+<script>
+
+var fin = document.querySelector('#infinish');
+        fin.onmouseup= function()  {
+           reversShow();
+           this.style.display='none';
+}
+function reversShow() {
+      console.log('Start'); //запуск анимации
+      setTimeout('fin.style.display="block";',10000);
+
+}
+</script>
 
 {% endblock %}
