@@ -31,7 +31,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
     class Meta:
         model = Lesson
-        exclude = ('is_active',)
+        exclude = ('is_active', 'add_lesson', 'disabled_true', 'change_disabled_true')
         widgets = {
             'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
             'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
@@ -129,7 +129,8 @@ class LessonFormUpdate(StyleMixin, ModelForm):
     """ Форма для обновления урока """
     class Meta:
         model = Lesson
-        fields = '__all__'
+        exclude = ('add_lesson', 'disabled_true', 'change_disabled_true')
+        # fields = '__all__'
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """

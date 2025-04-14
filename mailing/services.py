@@ -5,6 +5,7 @@ import requests
 from celery import shared_task
 
 from django.core.cache import cache
+from django.db.models import Q
 
 from balance.models import ConfigSchool
 from balance.services import create_balance, delete_balance_period_lesson
@@ -163,14 +164,15 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
     if time_slot is None:
         print("Получаем из базы")
 
-        reversed!!!
+        # TODO: Попробовать вызывать страницу ожидания, что бы не нажимали кнопки пока формируются данные
 
         context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
+
         # Записываем данные с ключом
         start_time = datetime.now()
         cache.set(key_lessons, context['time_slot'])
 
-        reversed!!!
+        # TODO: Вызывать отображение расписания
 
         stop_time = datetime.now()
         print('Время записи в кэш:', stop_time - start_time)
@@ -181,7 +183,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
     return context
 
 
-# def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add):
+# def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add): # !!!!!!!!!!! Выполнение 31 секунда при полдной загрузке расписания
 #     """ Для кэширования """
 #     start_time = datetime.now()
 #     add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
@@ -230,19 +232,89 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
 #     return context
 
 
+# def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add): # !!!!!!!!!!! Выполнение 6,5 секунды при полной загрузке расписания
+#     """ Для кэширования """
+#     start_time = datetime.now()
+#
+#     # Включить, если запретить студентам смотреть детали всех уроков, даже своих
+#     # add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
+#
+#     lessons_all = Lesson.objects.all()
+#
+#     count_audience = Audience.objects.filter().count()
+#     c = Calendar()
+#
+#     # TODO: Расширить модель Lesson, записать туда права пользователя. Этим исключается получение прав в цикле.
+#
+#     # start_time_test = datetime.now()
+#     # stop_time_test = datetime.now()
+#     # print('TEST_TIME:', stop_time_test - start_time_test)
+#
+#     for time_slots in CHOICES_TIME_LESSON:
+#         time_slot = time_slots[1]
+#         if time_slot == '------':
+#             continue
+#         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
+#
+#
+#         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+#             lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot) # Нулевые потери
+#
+#             # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count() # Минимальные потери 0,001 секунды на итерацию 360 итераций
+#             lesson_list_slot = lessons_all.filter(date_lesson=day_month, time_lesson=time_slot).count()
+#
+#             # Проверяет конкретный урок. Если студент присутствует в уроке, то он может зайти и посмотреть детали, если нет, то не может смотреть детали
+#             add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user, lesson_in_date_timeslot.first()) # Потери ~3,5 секунды!!!!!!!!!!!!!
+#
+#             if lesson_in_date_timeslot:
+#                 lessons_list_name = []
+#                 # next(lesson_in_date_timeslot.iterator())
+#                 for lesson in lesson_in_date_timeslot: # Весь блок занимает 0,007 сек на итерацию, 360 итераций!!!!!!!!!!!!!!!!!!!!!
+#
+#                     color_type = 'outline-' if lesson.is_active else ''
+#                     if lesson.audience:
+#                         color = lesson.audience.color
+#                         text_color = 'color: black;' if lesson.audience.color == 'light' else ''
+#                     else:
+#                         text_color = ''
+#                         color = 'dark'
+#
+#                     slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+#                     lessons_list_name.append(slot)
+#
+#                 if btn_add and add_lesson:
+#                     # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
+#                     if count_audience > lesson_list_slot:
+#                         discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None, None
+#                         lessons_list_name.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Добавить</a>')
+#                 temp_list.append('\n'.join(lessons_list_name))
+#
+#             else:
+#                 # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
+#                 if count_audience <= lesson_list_slot:
+#                     temp_list.append(f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-secondary" disabled>Каб.занят</a>')
+#                 else:
+#                     discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None, None
+#                     temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
+#
+#         context['time_slot'].append(temp_list)
+#     stop_time = datetime.now()
+#     print('Время создания расписания:', stop_time - start_time)
+#     return context
+
+
+
 def get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add):
     """ Для кэширования """
     start_time = datetime.now()
 
-    # Включить, если запретить студентам смотреть детали всех уроков, даже своих
-    # add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user)
     lessons_all = Lesson.objects.all()
 
     count_audience = Audience.objects.filter().count()
     c = Calendar()
 
-    # TODO: Расширить модель Lesson, записать туда права пользователя. Этим исключится получение прав в цикле.
-
+    # TODO: Расширить модель Lesson, записать туда права пользователя. Этим исключается получение прав в цикле.
+    queryset_db = perms_user_validate_v2(auth_user, queryset_db)
 
     # start_time_test = datetime.now()
     # stop_time_test = datetime.now()
@@ -254,15 +326,11 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
             continue
         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
 
-
         for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
             lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot) # Нулевые потери
 
             # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count() # Минимальные потери 0,001 секунды на итерацию 360 итераций
             lesson_list_slot = lessons_all.filter(date_lesson=day_month, time_lesson=time_slot).count()
-
-            # Проверяет конкретный урок. Если студент присутствует в уроке, то он может зайти и посмотреть детали, если нет, то не может смотреть детали
-            add_lesson, disabled_true, change_disabled_true = perms_user_validate(auth_user, lesson_in_date_timeslot.first()) # Потери ~3,5 секунды!!!!!!!!!!!!!
 
             if lesson_in_date_timeslot:
                 lessons_list_name = []
@@ -277,10 +345,10 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
                         text_color = ''
                         color = 'dark'
 
-                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
                     lessons_list_name.append(slot)
 
-                if btn_add and add_lesson:
+                if btn_add and lesson.add_lesson:
                     # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
                     if count_audience > lesson_list_slot:
                         discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None, None
@@ -293,7 +361,7 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
                     temp_list.append(f'<a style="height:;width:80px" type="submit" class="btn btn-sm btn-outline-secondary" disabled>Каб.занят</a>')
                 else:
                     discipline, description, staffPerson, audience, student, groupstudents, price, is_active = get_discipline(object_content), None, get_staff(object_content), get_audience(object_content), get_student(object_content), get_group(object_content), None, None
-                    temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
+                    temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {lesson.disabled_true}" href="/lesson/create/?{day_month}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
 
         context['time_slot'].append(temp_list)
     stop_time = datetime.now()
@@ -413,6 +481,7 @@ def perms_user_validate(auth_user, lesson=None):
         change_disabled_true = 'disabled'
 
 
+    # Студентам по умолчанию запрещено просматривать детали уроков. Но если студент в этом уроке, то позволяем заходить смотреть детали
     if lesson:
 
         user_id = lesson.student.all().values_list('name', flat=True)
@@ -431,6 +500,37 @@ def perms_user_validate(auth_user, lesson=None):
     # print("Perms:", stop_time - start_time)
 
     return add_lesson, disabled_true, change_disabled_true
+
+
+def perms_user_validate_v2(auth_user, queryset_db=None):
+    """ Проверка прав пользователей """
+    # start_time = datetime.now()
+    if queryset_db:
+
+        if auth_user.has_perm('mailing.add_lesson'):
+            add_lesson = True
+            disabled_true = ''
+        else:
+            add_lesson = False
+            disabled_true = 'disabled'
+
+        if auth_user.has_perm('mailing.change_lesson'):
+            change_disabled_true = ''
+        else:
+            change_disabled_true = 'disabled'
+
+        queryset_db.update(add_lesson=add_lesson, disabled_true=disabled_true, change_disabled_true=change_disabled_true)
+
+        # Студентам по умолчанию запрещено просматривать детали уроков. Но если студент в этом уроке, то позволяем заходить смотреть детали
+        if auth_user.status == 'student':
+            change_disabled_true = ''
+
+            lessons_stud = queryset_db.filter(Q(student__name=auth_user) | Q(groupstudents__users=auth_user))
+            lessons_stud.update(add_lesson=add_lesson, disabled_true=disabled_true, change_disabled_true=change_disabled_true)
+
+    # stop_time = datetime.now()
+    # print("Perms:", stop_time - start_time)
+    return queryset_db
 
 
 # def get_staff(auth_user):

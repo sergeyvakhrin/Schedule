@@ -120,6 +120,10 @@ class Lesson(models.Model):
     price = models.FloatField(verbose_name='Цена за данный урок', help_text='Цена для каждого пришедшего на урок.', default=0, db_index=True)
     is_active = models.BooleanField(default=False, verbose_name="Завершен урок")
 
+    add_lesson = models.BooleanField(default=False, verbose_name='Права на добавление урока. Кнопка Добавить')
+    disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на на добавление урока. Кнопка Пусто.')
+    change_disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на изменение урока. Активность кнопки урока.')
+
     def __str__(self):
         """ Строковое представление данных """
         return f"{self.discipline}"
@@ -127,6 +131,7 @@ class Lesson(models.Model):
     class Meta:
         verbose_name = "Урок в общем расписании"
         verbose_name_plural = "Уроки в общем расписании"
+        ordering = ['date_lesson', 'time_lesson', 'audience']
         permissions = [
             ('can_edit_is_active', 'Can edit is_active'),
         ]
