@@ -47,8 +47,9 @@
                     </ul>
                 </li>
 
-                {% if auth_user.status == 'student' %}
-                    <li><a style="color:white;padding: 5% 0;" class="dropdown-item" href="{% url 'mailing:student_schedule' user.student.pk %}">Личное расписание</a></li>
+
+                {% if auth_user.student %}
+                        <li><a style="color:white;padding: 5% 0;" class="dropdown-item" href="{% url 'mailing:student_schedule' auth_user.student.pk %}">Личное расписание</a></li>
                 {% else %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink4" role="button"

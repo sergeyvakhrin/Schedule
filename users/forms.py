@@ -83,6 +83,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
             initial=self.fields['date_of_birth'],
             label='Дата рождения',
         )
+        
         if self.staffPerson == 'staffPerson':
             self.fields['status'].initial = 'staff'
             self.fields['status'].choices = CHOICES_STAFF

@@ -21,7 +21,7 @@ class Command(BaseCommand):
                     last_name='SkyPro',
                     is_staff=True,
                     is_superuser=True,
-                    status="admin",
+                    status="director",
                 )
 
                 user.set_password('1234')

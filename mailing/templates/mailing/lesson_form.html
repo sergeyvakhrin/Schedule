@@ -27,15 +27,15 @@
                         Создать
                         {% endif %}
                     </button>
-                    {% if object %}
-                        {% if perms.mailing.delete_lesson %}
-                            {% if object.is_active %}
-                                <p></p>
-                            {% else %}
-                                <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
-                            {% endif %}
-                        {% endif %}
-                    {% endif %}
+<!--                    {% if object %}-->
+<!--                        {% if perms.mailing.delete_lesson %}-->
+<!--                            {% if object.is_active %}-->
+<!--                                <p></p>-->
+<!--                            {% else %}-->
+<!--                                <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>-->
+<!--                            {% endif %}-->
+<!--                        {% endif %}-->
+<!--                    {% endif %}-->
                 </div>
             </div>
     </form>

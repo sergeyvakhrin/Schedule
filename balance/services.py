@@ -10,6 +10,7 @@ from users.models import User
 def create_balance(lesson, student_list, group_list, staffperson, price):
     """ Делаем запись в модели Balance """
     list_for_bulk_create = []
+
     for student in student_list:
         list_for_bulk_create.append(Balance(
             date_lesson=lesson.date_lesson,

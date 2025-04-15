@@ -782,29 +782,27 @@ def create_period_lesson(self):
     # TODO: Добавить в функцию формирования таблицы расписания фильтрование по новому полю
     # TODO: И тогда не нужно дополнительно создавать дубликат урока, но добавить модель для сохранения связок уроков.
 
+    ReportLesson.objects.all().delete()
+    # Добавляем первый созданный в form_valid_е урок
+    report_lesson = ReportLesson.objects.create(
+        date_lesson=self.object.date_lesson,
+        time_lesson=self.object.time_lesson,
+        period=self.object.period,
+        discipline=self.object.discipline,
+        description=self.object.description,
+        staffPerson=self.object.staffPerson,
+        audience=self.object.audience,
+        price=self.object.price,
+        is_active=self.object.is_active,
+        lesson=self.object,
+    )
+    students = self.object.student.all()
+    groupstudents = self.object.groupstudents.all()
+    report_lesson.student.set(students)
+    report_lesson.groupstudents.set(groupstudents)
+
     configschool = ConfigSchool.objects.all().first()
-
     if configschool:
-
-        ReportLesson.objects.all().delete()
-        # Добавляем первый созданный в form_valid_е урок
-        report_lesson = ReportLesson.objects.create(
-            date_lesson=self.object.date_lesson,
-            time_lesson=self.object.time_lesson,
-            period=self.object.period,
-            discipline=self.object.discipline,
-            description=self.object.description,
-            staffPerson=self.object.staffPerson,
-            audience=self.object.audience,
-            price=self.object.price,
-            is_active=self.object.is_active,
-            lesson=self.object,
-        )
-        students = self.object.student.all()
-        groupstudents = self.object.groupstudents.all()
-        report_lesson.student.set(students)
-        report_lesson.groupstudents.set(groupstudents)
-
 
         lesson_start = self.object
         day_start = lesson_start.date_lesson

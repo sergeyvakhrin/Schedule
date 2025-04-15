@@ -15,7 +15,7 @@ th:first-child, td:first-child
         <div class="container-fluid" style="height: 550px; overflow: auto;">
             <table class="table caption-top">
                 <thead style="position: sticky;top: 0;" class="">
-                    <tr class="text-center">
+                    <tr class="">
                         <th style="">Дата</th>
                         <th style="">Время</th>
                         <th style="">Урок</th>
@@ -74,7 +74,7 @@ th:first-child, td:first-child
                                 </a>
                             {% else %}
                                 <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.user_staff.pk %}">
-                                    <p class="card-text">Работник: {{ object.user }} Сумма: </p>
+                                    <p class="card-text">Работник: {{ object.user }} </p>
                                 </a>
                             {% endif %}
                         </td>

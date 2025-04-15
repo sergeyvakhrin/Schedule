@@ -99,6 +99,7 @@ class SertificateGenerationCreateView(CreateView):
                 break
         obj.token = token
         obj.save()
+
         generation_sertificate(obj)
 
         return super().form_valid(form)

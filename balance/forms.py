@@ -72,7 +72,7 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         super(BalanceCreateStaffForm, self).__init__(*args, **kwargs)
 
-        self.fields['user'].queryset = User.objects.filter(status__in=['staff', 'moderator']).order_by('last_name')
+        self.fields['user'].queryset = User.objects.filter(status__in=['staff', 'moderator', 'director']).exclude(is_superuser=True).order_by('last_name')
 
     def clean_user(self):
         """ Вносятся деньги работникам """

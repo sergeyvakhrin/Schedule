@@ -46,9 +46,11 @@ class ConfigSchool(models.Model):
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
 
-    period_day = models.IntegerField(verbose_name="Кол-во создаваемых периодических уроков. Ежедневно.", default=10)
-    period_week = models.IntegerField(verbose_name="Кол-во создаваемых периодических уроков. Еженедельно.", default=10)
-    period_month = models.IntegerField(verbose_name="Кол-во создаваемых периодических уроков. Ежемесячно.", default=5)
+    period_day = models.PositiveIntegerField(verbose_name="Кол-во создаваемых периодических уроков. Ежедневно.", default=10)
+    period_week = models.PositiveIntegerField(verbose_name="Кол-во создаваемых периодических уроков. Еженедельно.", default=10)
+    period_month = models.PositiveIntegerField(verbose_name="Кол-во создаваемых периодических уроков. Ежемесячно.", default=5)
+
+    sertificate_reneration = models.PositiveIntegerField(verbose_name="Кол-во генерируемых сертификатов за один раз.", default=10)
 
     telegram_bot_token = models.CharField(max_length=255, verbose_name='Токен Телеграм Бота', **NULLABLE)
 

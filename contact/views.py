@@ -14,21 +14,17 @@ class ContactListView(ListView):
 
     def get_queryset(self):
         """ Добавляем реквизиты в контакты """
-        group_dir = Group.objects.get(name='director')
-        perms_dir = group_dir.permissions.all()
-        print(perms_dir)
-
-
         contact = Contact.objects.all()
-        configschool = ConfigSchool.objects.all().first()
-        if contact.count() <= 0 and configschool:
-            contact = Contact.objects.create(text=f'{configschool.name}\n{configschool.inn}\n{configschool.ogrn}\n{configschool.rs}\n{configschool.bik}\n{configschool.bank}\n{configschool.ks}\n{configschool.address}\n{configschool.okved}\n{configschool.description}\n')
-            return Contact.objects.all()
-        if len(contact.first().text) == 0 and configschool:
-            contact = contact.first()
-            contact.text = f'{configschool.name}\n{configschool.inn}\n{configschool.ogrn}\n{configschool.rs}\n{configschool.bik}\n{configschool.bank}\n{configschool.ks}\n{configschool.address}\n{configschool.okved}\n{configschool.description}\n'
-            contact.save()
-            return Contact.objects.all()
+        if contact:
+            configschool = ConfigSchool.objects.all().first()
+            if contact.count() <= 0 and configschool:
+                contact = Contact.objects.create(text=f'{configschool.name}\n{configschool.inn}\n{configschool.ogrn}\n{configschool.rs}\n{configschool.bik}\n{configschool.bank}\n{configschool.ks}\n{configschool.address}\n{configschool.okved}\n{configschool.description}\n')
+                return Contact.objects.all()
+            if len(contact.first().text) == 0 and configschool:
+                contact = contact.first()
+                contact.text = f'{configschool.name}\n{configschool.inn}\n{configschool.ogrn}\n{configschool.rs}\n{configschool.bik}\n{configschool.bank}\n{configschool.ks}\n{configschool.address}\n{configschool.okved}\n{configschool.description}\n'
+                contact.save()
+                return Contact.objects.all()
         return contact
 
 
