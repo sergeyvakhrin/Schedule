@@ -149,8 +149,8 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         self.fields['debt'].disabled = True
         self.fields['cash_balance'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
-        if user.tg_id != None:
-            self.fields['tg_id'].disabled = True
+        # if user.tg_id != None: # Уберем это, так как если один раз не верно ввел, то уже не поправишь
+        #     self.fields['tg_id'].disabled = True
 
         # if auth_user.status != 'director':
         #     self.fields['status'].disabled = True

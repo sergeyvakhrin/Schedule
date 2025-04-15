@@ -48,7 +48,7 @@ class SertificateUserActiveListView(ListView):
     def get_queryset(self):
         """  """
         user = self.request.user
-        return Sertificate.objects.filter(user=user, is_active=True)
+        return Sertificate.objects.filter(user=user, is_active=True, presentation=False)
 
 
 class SertificateUserPresentationListView(ListView):

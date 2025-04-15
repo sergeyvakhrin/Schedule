@@ -16,11 +16,14 @@ class SertificateForm(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(SertificateForm, self).__init__(*args, **kwargs)
-        auth_user = self.request.user
 
+        self.fields['token'].widget = forms.HiddenInput()
+
+        auth_user = self.request.user
         user = self.instance.user
         if user:
             self.fields['user'].disabled = True
+            self.fields['summa'].disabled = True
         else:
             self.fields['presentation'].widget = forms.HiddenInput()
 
@@ -30,10 +33,13 @@ class SertificateForm(StyleMixin, ModelForm):
 
         if auth_user.has_perm('sertificate.can_edit_is_active'):
             self.fields['is_active'].disabled = False
+            self.fields['summa'].disabled = False
         if auth_user.has_perm('sertificate.can_edit_presentation'):
             self.fields['presentation'].disabled = False
+            self.fields['summa'].disabled = False
         if auth_user.has_perm('sertificate.can_edit_user'):
             self.fields['user'].disabled = False
+            self.fields['summa'].disabled = False
 
 
 class SertificateCreateForm(StyleMixin, ModelForm):

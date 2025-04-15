@@ -15,7 +15,9 @@
                 {% if object.description != "Описание" %}
                     <p class="card-text">Описание: {{ object.description | slice:":100" }}</p>
                 {% endif %}
-                <p class="card-text">Токен: {{ object.token }}</p>
+                {% if object.user == user %}
+                    <p class="card-text">Токен: {{ object.token }}</p>
+                {% endif %}
                 <p class="card-text">Номинал: {{ object.summa }}</p>
                 {% if object.user %}
                     <p class="card-text">Сертификат вручен: {{ object.user }}</p>
