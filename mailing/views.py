@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta
+
+from django.contrib.auth.models import Group, Permission
 from django.db.models import Q
 import random
 from calendar import Calendar
@@ -66,7 +68,14 @@ class LessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         # Формируем строки таблицы по временнЫм слотам.
         queryset_db = Lesson.objects.filter(date_lesson__month=month)
         auth_user = self.request.user
-        # print(auth_user.groups.values_list('name',flat = True))
+
+        # id_perms_user = auth_user.groups.all().first().permissions.all().values_list('id', flat=True)
+        # print(list(id_perms_user))
+        # # id_perms_dir = [54, 55, 56, 57, 58, 59, 60, 61, 75, 76, 77, 78, 86, 87, 88, 89, 46, 47, 48, 49, 21, 22, 23, 24, 25, 26, 27, 28, 50, 51, 52, 53, 29, 33, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 79, 83, 84, 85, 80, 81, 82, 70, 74, 71, 72, 73]
+        # perms_obj = Permission.objects.filter(pk__in=id_perms_user)
+        # test_group = Group.objects.get(name='test')
+        # test_group.permissions.set(perms_obj)
+        # test_group.save()
 
         if queryset_db:
             context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=True)
