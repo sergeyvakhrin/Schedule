@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 import requests
 from celery import shared_task
+from dateutil.relativedelta import relativedelta
 
 from django.core.cache import cache
 from django.db.models import Q
@@ -446,7 +447,7 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
 
 
 
-########################################### Получение всякого для расписнаия #########################################################
+########################################### Получение всякого для расписния #########################################################
 
 
 
@@ -781,129 +782,140 @@ def create_period_lesson(self):
     # TODO: Добавить в функцию формирования таблицы расписания фильтрование по новому полю
     # TODO: И тогда не нужно дополнительно создавать дубликат урока, но добавить модель для сохранения связок уроков.
 
-    ReportLesson.objects.all().delete()
-    # Добавляем первый созданный в form_valid_е урок
-    report_lesson = ReportLesson.objects.create(
-        date_lesson=self.object.date_lesson,
-        time_lesson=self.object.time_lesson,
-        period=self.object.period,
-        discipline=self.object.discipline,
-        description=self.object.description,
-        staffPerson=self.object.staffPerson,
-        audience=self.object.audience,
-        price=self.object.price,
-        is_active=self.object.is_active,
-        lesson=self.object,
-    )
-    students = self.object.student.all()
-    groupstudents = self.object.groupstudents.all()
-    report_lesson.student.set(students)
-    report_lesson.groupstudents.set(groupstudents)
+    configschool = ConfigSchool.objects.all().first()
+
+    if configschool:
+
+        ReportLesson.objects.all().delete()
+        # Добавляем первый созданный в form_valid_е урок
+        report_lesson = ReportLesson.objects.create(
+            date_lesson=self.object.date_lesson,
+            time_lesson=self.object.time_lesson,
+            period=self.object.period,
+            discipline=self.object.discipline,
+            description=self.object.description,
+            staffPerson=self.object.staffPerson,
+            audience=self.object.audience,
+            price=self.object.price,
+            is_active=self.object.is_active,
+            lesson=self.object,
+        )
+        students = self.object.student.all()
+        groupstudents = self.object.groupstudents.all()
+        report_lesson.student.set(students)
+        report_lesson.groupstudents.set(groupstudents)
 
 
-    lesson_start = self.object
-    day_start = lesson_start.date_lesson
-    period = lesson_start.period
+        lesson_start = self.object
+        day_start = lesson_start.date_lesson
+        period = lesson_start.period
 
-    if period == CHOICES_PERIOD_LESSON['Каждый день']:
-        day_stop = day_start + timedelta(days=29)
-        time_delta = 1
-    elif period == CHOICES_PERIOD_LESSON['Каждую неделю']:
-        day_stop = day_start + timedelta(days=89)
-        time_delta = 7
-    elif period == CHOICES_PERIOD_LESSON['Каждый месяц']:
-        day_stop = day_start + timedelta(days=394)
-        time_delta = 30.41
-    else:
-        day_stop = day_start
-        time_delta = 1
-
-    while day_start <= day_stop:
-        day_start = day_start + timedelta(days=time_delta)
-
-        slot_control, message_mistake = validata_lesson_period(self, day_start)
-
-        if slot_control:
-            lesson = Lesson.objects.create(
-                date_lesson=day_start,
-                time_lesson=self.object.time_lesson,
-                period=self.object.period,
-                discipline=self.object.discipline,
-                description=self.object.description,
-                staffPerson=self.object.staffPerson,
-                audience=self.object.audience,
-                price=self.object.price,
-                is_active=self.object.is_active,
-            )
-            students = self.object.student.all()
-            groupstudents = self.object.groupstudents.all()
-            lesson.student.set(students)
-            lesson.groupstudents.set(groupstudents)
-
-            # Добавляем запись в таблицу Balance
-            create_balance(lesson, students, groupstudents, self.object.staffPerson, self.object.price)
-
-            report_lesson = ReportLesson.objects.create(
-                date_lesson=day_start,
-                time_lesson=self.object.time_lesson,
-                period=self.object.period,
-                discipline=self.object.discipline,
-                description=self.object.description,
-                staffPerson=self.object.staffPerson,
-                audience=self.object.audience,
-                price=self.object.price,
-                is_active=self.object.is_active,
-                lesson=lesson
-            )
-            students = self.object.student.all()
-            groupstudents = self.object.groupstudents.all()
-            report_lesson.student.set(students)
-            report_lesson.groupstudents.set(groupstudents)
+        if period == CHOICES_PERIOD_LESSON['Каждый день']:
+            time_delta = 1
+            day_stop = day_start + timedelta(days=configschool.period_day)
+            choice_range = configschool.period_day
+        elif period == CHOICES_PERIOD_LESSON['Каждую неделю']:
+            time_delta = 7
+            day_stop = day_start + timedelta(days=configschool.period_week * time_delta)
+            choice_range = configschool.period_week
+        elif period == CHOICES_PERIOD_LESSON['Каждый месяц']:
+            time_delta = 31
+            day_stop = day_start + timedelta(days=configschool.period_month * time_delta)
+            choice_range = configschool.period_month
         else:
-            date_time_slot = f'{day_start} {self.object.time_lesson}'
-            time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M:%S').time()
-            staffPerson = self.object.staffPerson.pk if self.object.staffPerson else ''
-            audience = self.object.audience.pk if self.object.audience else ''
-            students = self.object.student.all()
-            groupstudents = self.object.groupstudents.all()
-            report_lesson = ReportLesson.objects.create(
-                date_lesson=day_start,
-                time_lesson=self.object.time_lesson,
-                period=self.object.period,
-                discipline=self.object.discipline,
-                description=self.object.description,
-                staffPerson=self.object.staffPerson,
-                audience=self.object.audience,
-                price=self.object.price,
-                is_active=self.object.is_active,
-                report=message_mistake,
-                url_to_update=f'<a class="btn" href="/lesson/create/report/?{str(day_start)}?{str(time_slot)}?{str(self.object.discipline.pk)}?{str(self.object.description)}?{str(staffPerson)}?{str(audience)}?{None}?{None}?{str(self.object.price)}?{str(self.object.is_active)}">'
-            )
-            report_lesson.student.set(students)
-            report_lesson.groupstudents.set(groupstudents)
+            day_stop = day_start
+            time_delta = 1
+            choice_range = 1
 
-    # email_list = []
-    # report = ReportLesson.objects.all()
-    # staff = report.first()
-    # email_list.append(staff.staffPerson.name.email)
-    # for lesson in report:
-    #     students = lesson.student.all().values_list('name__email', flat=True)
-    #     groups = lesson.groupstudents.all().values_list('users__email', flat=True)
-    #     email_list.extend(students)
-    #     email_list.extend(groups)
-    # email_list = set(email_list)
-    # email_list = list(email_list)
+        for i in range(choice_range - 1):
+            if time_delta == 30.99:
+                day_start = day_start + relativedelta(months=1)
+            else:
+                day_start = day_start + timedelta(days=time_delta)
 
-    report = ReportLesson.objects.filter(report='Создан')
-    students = []
-    groups = []
-    staffPerson = report.first().staffPerson
-    for lesson in report:
-        stud = lesson.student.all()
-        group = lesson.groupstudents.all()
-        students.extend(stud)
-        groups.extend(group)
-    message_ot_users(report, staffPerson, students, groups)
+            slot_control, message_mistake = validata_lesson_period(self, day_start)
+
+            if slot_control:
+                lesson = Lesson.objects.create(
+                    date_lesson=day_start,
+                    time_lesson=self.object.time_lesson,
+                    period=self.object.period,
+                    discipline=self.object.discipline,
+                    description=self.object.description,
+                    staffPerson=self.object.staffPerson,
+                    audience=self.object.audience,
+                    price=self.object.price,
+                    is_active=self.object.is_active,
+                )
+                students = self.object.student.all()
+                groupstudents = self.object.groupstudents.all()
+                lesson.student.set(students)
+                lesson.groupstudents.set(groupstudents)
+
+                # Добавляем запись в таблицу Balance
+                create_balance(lesson, students, groupstudents, self.object.staffPerson, self.object.price)
+
+                report_lesson = ReportLesson.objects.create(
+                    date_lesson=day_start,
+                    time_lesson=self.object.time_lesson,
+                    period=self.object.period,
+                    discipline=self.object.discipline,
+                    description=self.object.description,
+                    staffPerson=self.object.staffPerson,
+                    audience=self.object.audience,
+                    price=self.object.price,
+                    is_active=self.object.is_active,
+                    lesson=lesson
+                )
+                students = self.object.student.all()
+                groupstudents = self.object.groupstudents.all()
+                report_lesson.student.set(students)
+                report_lesson.groupstudents.set(groupstudents)
+            else:
+                date_time_slot = f'{day_start} {self.object.time_lesson}'
+                time_slot = datetime.strptime(date_time_slot, '%Y-%m-%d %H:%M:%S').time()
+                staffPerson = self.object.staffPerson.pk if self.object.staffPerson else ''
+                audience = self.object.audience.pk if self.object.audience else ''
+                students = self.object.student.all()
+                groupstudents = self.object.groupstudents.all()
+                report_lesson = ReportLesson.objects.create(
+                    date_lesson=day_start,
+                    time_lesson=self.object.time_lesson,
+                    period=self.object.period,
+                    discipline=self.object.discipline,
+                    description=self.object.description,
+                    staffPerson=self.object.staffPerson,
+                    audience=self.object.audience,
+                    price=self.object.price,
+                    is_active=self.object.is_active,
+                    report=message_mistake,
+                    url_to_update=f'<a class="btn" href="/lesson/create/report/?{str(day_start)}?{str(time_slot)}?{str(self.object.discipline.pk)}?{str(self.object.description)}?{str(staffPerson)}?{str(audience)}?{None}?{None}?{str(self.object.price)}?{str(self.object.is_active)}">'
+                )
+                report_lesson.student.set(students)
+                report_lesson.groupstudents.set(groupstudents)
+
+        # email_list = []
+        # report = ReportLesson.objects.all()
+        # staff = report.first()
+        # email_list.append(staff.staffPerson.name.email)
+        # for lesson in report:
+        #     students = lesson.student.all().values_list('name__email', flat=True)
+        #     groups = lesson.groupstudents.all().values_list('users__email', flat=True)
+        #     email_list.extend(students)
+        #     email_list.extend(groups)
+        # email_list = set(email_list)
+        # email_list = list(email_list)
+
+        report = ReportLesson.objects.filter(report='Создан')
+        students = []
+        groups = []
+        staffPerson = report.first().staffPerson
+        for lesson in report:
+            stud = lesson.student.all()
+            group = lesson.groupstudents.all()
+            students.extend(stud)
+            groups.extend(group)
+        message_ot_users(report, staffPerson, students, groups)
 
     return True
 
