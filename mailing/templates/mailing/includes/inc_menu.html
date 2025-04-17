@@ -18,7 +18,16 @@
                     </button>
                     <ul class="dropdown-menu">
                         {% if perms.users.add_user %}
-                            <li><a class="dropdown-item" href="{% url 'users:user_create' %}">Новый пользователь</a></li>
+                            <li><a class="dropdown-item" href="{% url 'users:user_create' %}?None?None?None?None?None?None?None?None?None?None">Новый пользователь</a></li>
+                            <hr>
+                        {% endif %}
+                        {% if perms.sertificate.add_sertificate %}
+                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Все сертификаты</a></li>
+                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_create' %}">Добавить сертификат</a></li>
+                            <li><a class="dropdown-item" href="{% url 'sertificate:generation_sertificate_create' %}">Генерация сертификатов</a></li>
+                            <hr>
+                        {% else %}
+                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Сертификаты</a></li>
                             <hr>
                         {% endif %}
                         {% if perms.balance.add_balance %}

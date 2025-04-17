@@ -14,7 +14,11 @@
                 <p class="card-text">Периодичность: {{ object.period }}</p>
                 <p class="card-text">Дисциплина: {{ object.discipline.name }}</p>
                 <p class="card-text">Описание: {{ object.description }}</p>
-                <p class="card-text">Преподаватель: {{ object.staffPerson.name }}</p>
+                <p class="card-text">Преподаватель:
+                    {% if object.staffPerson %}
+                        <a href="{% url 'mailing:staff_detail' object.staffPerson.pk %}">{{ object.staffPerson }}</a>
+                    {% endif %}
+                </p>
                 <p class="card-text">Аудитория: {{ object.audience.name }}</p>
                 <p class="card-text">Учащийся:<br>
                                             {% for user in object.student.all %}
@@ -37,7 +41,11 @@
                             <a class="btn btn-primary" href="{% url 'mailing:lesson_update' object.pk %}" role="button">Изменить</a>
                         {% endif %}
                         {% if perms.mailing.delete_lesson %}
-                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
+                            {% if object.is_active %}
+                                <p></p>
+                            {% else %}
+                                <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
+                            {% endif %}
                         {% endif %}
                     </div>
 
@@ -48,4 +56,5 @@
         </div>
     </div>
 </div>
+
 {% endblock %}

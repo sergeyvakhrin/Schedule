@@ -1,0 +1,45 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+        {% if perms.sertificate.add_sertificate %}
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'sertificate:sertificate_create' %}"> Добавить сертификат </a>
+            <hr>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:sertificate_list' %}"> Все сертификаты </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:sertificate_is_active_list' %}"> Врученные сертификаты </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:sertificate_presentation_list' %}"> Использованные сертификаты </a>
+        {% else %}
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'sertificate:sertificate_free_list' %}"> Сертификаты </a>
+            <hr>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:sertificate_user_is_active_list' %}"> Врученные сертификаты </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:sertificate_user_presentation_list' %}"> Использованные сертификаты </a>
+        {% endif %}
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+
+            {% for object in object_list %}
+
+            <a class="btn" href="{% url 'sertificate:sertificate_detail' object.pk %}">
+            <div class="col">
+                <div class="card shadow-sm">
+                    {% if perms.sertificate.view_sertificate %}
+                     <img src="{{ object.image | media_filter }}">
+                    <div class="card-body">
+                        <p class="card-text">{{ object.name }}</p>
+                        <p class="card-text">{{ object.summa }} руб.</p>
+                        {% if object.user %}
+                            <p class="card-text">{{ object.user }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

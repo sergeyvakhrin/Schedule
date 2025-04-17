@@ -73,12 +73,13 @@ class ConfigSchoolListView(ListView):
     model = ConfigSchool
     permission_required = 'balance.view_configschool'
 
-class ConfigSchoolUpdateView(UpdateView):
-    """ Контроллер обновления настроек школы """
+
+class ConfigSchoolCreateView(CreateView):
+    """  """
     model = ConfigSchool
-    success_url = reverse_lazy('mailing:home')
-    permission_required = 'balance.change_configschool'
     form_class = ConfigSchoolUpdateForm
+    permission_required = 'balance.add_configschool'
+    success_url = reverse_lazy('balance:configschool_list')
 
     def form_valid(self, form):
         """ Добавляем примесь в приватные данные """
@@ -88,4 +89,26 @@ class ConfigSchoolUpdateView(UpdateView):
 
         return super().form_valid(form)
 
+
+class ConfigSchoolUpdateView(UpdateView):
+    """ Контроллер обновления настроек школы """
+    model = ConfigSchool
+    form_class = ConfigSchoolUpdateForm
+    permission_required = 'balance.change_configschool'
+    success_url = reverse_lazy('balance:configschool_list')
+
+    def form_valid(self, form):
+        """ Добавляем примесь в приватные данные """
+        obj = form.save()
+
+        add_admixture(obj)
+
+        return super().form_valid(form)
+
+
+class ConfigSchoolDeleteView(DeleteView):
+    """  """
+    model = ConfigSchool
+    permission_required = 'balance.delete_configschool'
+    success_url = reverse_lazy('balance:configschool_list')
 

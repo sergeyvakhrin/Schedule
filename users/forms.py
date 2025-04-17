@@ -8,12 +8,14 @@ from django.utils.safestring import mark_safe
 import smtplib
 import secrets
 
+from balance.services import get_balance
 from mailing.forms import StyleMixin
 from mailing.models import Student
-from mailing.services import send_mail_userregisterform, send_mail_registerview
+from mailing.services import get_date_time_for_form_create
 
 from users.models import User, CHOICES_USER, CHOICES_STAFF
 from users.services import create_users, change_group
+from users.tasks import send_mail_userregisterform
 
 
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
@@ -44,7 +46,7 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
-        server_response = send_mail_userregisterform(cleaned_data)
+        server_response = send_mail_userregisterform.delay(cleaned_data)
 
         if server_response:
             return cleaned_data
@@ -64,7 +66,15 @@ class UserCreateForm(StyleMixin, UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
         super(UserCreateForm, self).__init__(*args, **kwargs)
+
+        if list(self.request.GET.keys()):
+            date_time_slot = list(self.request.GET.keys())[0]
+            self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            self.staffPerson = None if self.staffPerson == "None" else self.staffPerson
+            self.student = None if self.student == "None" else self.student
+
 
         self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
             'class': 'datepicker form-control',
@@ -73,6 +83,14 @@ class UserCreateForm(StyleMixin, UserCreationForm):
             initial=self.fields['date_of_birth'],
             label='Дата рождения',
         )
+        
+        if self.staffPerson == 'staffPerson':
+            self.fields['status'].initial = 'staff'
+            self.fields['status'].choices = CHOICES_STAFF
+        if self.student == 'student':
+            self.fields['status'].initial = 'student'
+            self.fields['status'].disabled = True
+
 
     def clean_email(self):
         """ Проверяем почту на существование. """
@@ -80,7 +98,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
-        server_response = send_mail_userregisterform(cleaned_data)
+        server_response = send_mail_userregisterform.delay(cleaned_data)
 
         if server_response:
             return cleaned_data
@@ -112,7 +130,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance', 'is_active')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -123,17 +141,32 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         """ Что бы скрыть в форме "Пароль не задан" """
         self.request = kwargs.pop('request')
         super().__init__(*args, **kwargs)
-        user = self.instance
-
-        self.fields['debt'].disabled = True
-        self.fields['password'].widget = forms.HiddenInput()
-        if user.tg_id != None:
-            self.fields['tg_id'].disabled = True
 
         auth_user = self.request.user
-        if auth_user.status != 'director':
-            self.fields['status'].disabled = True
+        user = self.instance
 
+        get_balance(user)
+
+        self.fields['debt'].disabled = True
+        self.fields['cash_balance'].disabled = True
+        self.fields['password'].widget = forms.HiddenInput()
+        # if user.tg_id != None: # Уберем это, так как если один раз не верно ввел, то уже не поправишь
+        #     self.fields['tg_id'].disabled = True
+
+        # if auth_user.status != 'director':
+        #     self.fields['status'].disabled = True
+        #     self.fields['is_active'].widget = forms.HiddenInput()
+
+        if auth_user.has_perm('users.Can_edit_is_active'):
+            self.fields['status'].disabled = False
+        else:
+            self.fields['status'].disabled = True
+            self.fields['is_active'].widget = forms.HiddenInput()
+
+
+        if user == auth_user:
+            self.fields['is_active'].widget = forms.HiddenInput()
+            self.fields['status'].disabled = True
 
         if user.status == 'student':
             self.fields['status'].disabled = True
@@ -158,6 +191,6 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         tg_id = self.cleaned_data['tg_id']
         user = self.instance
         if cleaned_data and user.tg_id is None and tg_id is None:
-            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, если знаете, как пользоваться ботом @getmy_idbot. Или зайдите на телеграм бота школы и сообщите Ваш e-mail.')
+            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot. Или зайдите на телеграм бота школы @Parlamentsv_habit_bot и сообщите Ваш e-mail.')
 
         return cleaned_data
