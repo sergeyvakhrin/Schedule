@@ -65,12 +65,12 @@ class Student(models.Model):
 class GroupStudents(models.Model):
     """ Класс для модели Группы учащихся """
     name = models.CharField(max_length=100, verbose_name='Название группы', default='Группа', unique=True, db_index=True)
-    users = models.ManyToManyField(User, verbose_name='Группа', related_name='group_users', db_index=True)
+    users = models.ManyToManyField(User, verbose_name='Состав группы', related_name='group_users', db_index=True)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
                                    validators=PERCENTAGE_VALIDATOR, db_index=True)
-    is_active = models.BooleanField(default=True, verbose_name="Учится", db_index=True)
+    is_active = models.BooleanField(default=True, verbose_name="Учатся", db_index=True)
     avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 

@@ -23,7 +23,7 @@ class User(AbstractUser):
 
     email = models.EmailField(unique=True, verbose_name="Почта", db_index=True)
     phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE, db_index=True)
-    tg_name = models.CharField(max_length=50, verbose_name='Имя в Телеграм @', default='@', **NULLABLE, db_index=True)
+    tg_name = models.CharField(max_length=50, verbose_name='Имя в Телеграм @', **NULLABLE, db_index=True)
     tg_id = models.CharField(max_length=50, verbose_name='Телеграм ID', **NULLABLE, db_index=True)
     avatar = models.ImageField(upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE, db_index=True)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE, db_index=True)

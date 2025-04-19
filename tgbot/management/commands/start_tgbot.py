@@ -43,8 +43,8 @@ class Command(BaseCommand):
                     if user.tg_id:
                         bot.reply_to(message, "У этого пользователя уже заполнено поле Телеграм ID.")
                     else:
-                        # user.tg_id = message.from_user.id # TODO: Не будем автоматом присваивать id в профиль, так как пользователи могут указать не свою почту и получать чужие сообщения
-                        # user.save()
+                        user.tg_id = message.from_user.id
+                        user.save()
                         bot.reply_to(message,f'Ваш Телеграм ID {message.from_user.id}. Добавьте ID в профиль и сможете получать оповещения на телеграм.')
                 else:
                     bot.reply_to(message, 'Такой пользователь не зарегистрирован!!!')

@@ -11,16 +11,24 @@
              <img src="{{ object.avatar | media_filter }}">
 
             <div class="card-body">
-                <p class="card-text">Наименование: {{ object.name }}</p>
+                <p class="card-text">{{ object.name }}</p>
                 <p class="card-text">Учащиеся:<br>
                                             {% for user in object.users.all %}
                                                 <a href="{% url 'mailing:stud_detail' user.student.pk %}">{{ user }}</a><br>
                                             {% endfor %}
                 </p>
-                <p class="card-text">Дисциплина: {{ object.discipline }}</p>
-                <p class="card-text">Описание: {{ object.description }}</p>
+                {% if object.discipline %}
+                    <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                {% endif %}
+                {% if object.description %}
+                    <p class="card-text">{{ object.description }}</p>
+                {% endif %}
                 {% if perms.mailing.change_groupstudents %}
-                    <p class="card-text">Учатся:{{ object.is_active }}</p>
+                    {% if object.is_active %}
+                        <p class="card-text">Учатся</p>
+                    {% else %}
+                        <p class="card-text">Не учатся</p>
+                    {% endif %}
                 {% else %}
                     <p></p>
                 {% endif %}
