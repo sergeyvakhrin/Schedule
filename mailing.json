@@ -1,0 +1,3135 @@
+[
+  {
+    "model": "admin.logentry",
+    "pk": 1,
+    "fields": {
+      "action_time": "2025-04-17T07:50:40.404Z",
+      "user": 1,
+      "content_type": 12,
+      "object_id": "1",
+      "object_repr": "Белая",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 2,
+    "fields": {
+      "action_time": "2025-04-17T07:50:40.404Z",
+      "user": 1,
+      "content_type": 12,
+      "object_id": "2",
+      "object_repr": "Голубая",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 3,
+    "fields": {
+      "action_time": "2025-04-17T07:50:40.404Z",
+      "user": 1,
+      "content_type": 12,
+      "object_id": "3",
+      "object_repr": "Зеленая",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 4,
+    "fields": {
+      "action_time": "2025-04-17T07:50:40.404Z",
+      "user": 1,
+      "content_type": 12,
+      "object_id": "4",
+      "object_repr": "Красная",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 5,
+    "fields": {
+      "action_time": "2025-04-17T07:50:40.404Z",
+      "user": 1,
+      "content_type": 12,
+      "object_id": "5",
+      "object_repr": "Синяя",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 6,
+    "fields": {
+      "action_time": "2025-04-17T07:50:45.721Z",
+      "user": 1,
+      "content_type": 13,
+      "object_id": "1",
+      "object_repr": "Группа 1",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 7,
+    "fields": {
+      "action_time": "2025-04-17T07:50:51.276Z",
+      "user": 1,
+      "content_type": 7,
+      "object_id": "5",
+      "object_repr": "Пианино",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 8,
+    "fields": {
+      "action_time": "2025-04-17T07:50:51.276Z",
+      "user": 1,
+      "content_type": 7,
+      "object_id": "4",
+      "object_repr": "Сольфеджио",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 9,
+    "fields": {
+      "action_time": "2025-04-17T07:50:51.277Z",
+      "user": 1,
+      "content_type": 7,
+      "object_id": "3",
+      "object_repr": "Вокал",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 10,
+    "fields": {
+      "action_time": "2025-04-17T07:50:51.277Z",
+      "user": 1,
+      "content_type": 7,
+      "object_id": "2",
+      "object_repr": "Гитара",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 11,
+    "fields": {
+      "action_time": "2025-04-17T07:50:51.277Z",
+      "user": 1,
+      "content_type": 7,
+      "object_id": "1",
+      "object_repr": "Хор",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 12,
+    "fields": {
+      "action_time": "2025-04-17T07:50:57.069Z",
+      "user": 1,
+      "content_type": 10,
+      "object_id": "5",
+      "object_repr": "фыаф ваффа",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 13,
+    "fields": {
+      "action_time": "2025-04-17T07:50:57.069Z",
+      "user": 1,
+      "content_type": 10,
+      "object_id": "4",
+      "object_repr": "№1 Розничная",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 14,
+    "fields": {
+      "action_time": "2025-04-17T07:50:57.069Z",
+      "user": 1,
+      "content_type": 10,
+      "object_id": "3",
+      "object_repr": "dir dir",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 15,
+    "fields": {
+      "action_time": "2025-04-17T07:50:57.069Z",
+      "user": 1,
+      "content_type": 10,
+      "object_id": "2",
+      "object_repr": "adm adm",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 16,
+    "fields": {
+      "action_time": "2025-04-17T07:50:57.069Z",
+      "user": 1,
+      "content_type": 10,
+      "object_id": "1",
+      "object_repr": "staff staff",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 17,
+    "fields": {
+      "action_time": "2025-04-17T07:51:13.271Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "7",
+      "object_repr": "фыаф ваффа",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 18,
+    "fields": {
+      "action_time": "2025-04-17T07:51:13.271Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "6",
+      "object_repr": "№1 Розничная",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 19,
+    "fields": {
+      "action_time": "2025-04-17T07:51:13.271Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "5",
+      "object_repr": "Сергей Сергей",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 20,
+    "fields": {
+      "action_time": "2025-04-17T07:51:13.271Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "3",
+      "object_repr": "adm adm",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 21,
+    "fields": {
+      "action_time": "2025-04-17T07:51:13.271Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "2",
+      "object_repr": "staff staff",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 22,
+    "fields": {
+      "action_time": "2025-04-17T07:51:29.863Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "4",
+      "object_repr": "dir dir",
+      "action_flag": 2,
+      "change_message": "[{\"changed\": {\"fields\": [\"Password\"]}}]"
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 23,
+    "fields": {
+      "action_time": "2025-04-17T08:11:40.118Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "8",
+      "object_repr": "Вахрин Сергей",
+      "action_flag": 3,
+      "change_message": ""
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 24,
+    "fields": {
+      "action_time": "2025-04-18T05:39:38.358Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "9",
+      "object_repr": "adm adm",
+      "action_flag": 2,
+      "change_message": "[{\"changed\": {\"fields\": [\"Password\"]}}]"
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 25,
+    "fields": {
+      "action_time": "2025-04-18T05:43:00.229Z",
+      "user": 1,
+      "content_type": 10,
+      "object_id": "7",
+      "object_repr": "dir dir",
+      "action_flag": 1,
+      "change_message": "[{\"added\": {}}]"
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 26,
+    "fields": {
+      "action_time": "2025-04-18T09:09:53.975Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "12",
+      "object_repr": "staff staff",
+      "action_flag": 2,
+      "change_message": "[{\"changed\": {\"fields\": [\"Password\"]}}]"
+    }
+  },
+  {
+    "model": "admin.logentry",
+    "pk": 27,
+    "fields": {
+      "action_time": "2025-04-18T09:11:34.964Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "13",
+      "object_repr": "Сергей Сергей",
+      "action_flag": 2,
+      "change_message": "[{\"changed\": {\"fields\": [\"Password\"]}}]"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 1,
+    "fields": {
+      "name": "Can add log entry",
+      "content_type": 1,
+      "codename": "add_logentry"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 2,
+    "fields": {
+      "name": "Can change log entry",
+      "content_type": 1,
+      "codename": "change_logentry"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 3,
+    "fields": {
+      "name": "Can delete log entry",
+      "content_type": 1,
+      "codename": "delete_logentry"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 4,
+    "fields": {
+      "name": "Can view log entry",
+      "content_type": 1,
+      "codename": "view_logentry"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 5,
+    "fields": {
+      "name": "Can add permission",
+      "content_type": 2,
+      "codename": "add_permission"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 6,
+    "fields": {
+      "name": "Can change permission",
+      "content_type": 2,
+      "codename": "change_permission"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 7,
+    "fields": {
+      "name": "Can delete permission",
+      "content_type": 2,
+      "codename": "delete_permission"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 8,
+    "fields": {
+      "name": "Can view permission",
+      "content_type": 2,
+      "codename": "view_permission"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 9,
+    "fields": {
+      "name": "Can add group",
+      "content_type": 3,
+      "codename": "add_group"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 10,
+    "fields": {
+      "name": "Can change group",
+      "content_type": 3,
+      "codename": "change_group"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 11,
+    "fields": {
+      "name": "Can delete group",
+      "content_type": 3,
+      "codename": "delete_group"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 12,
+    "fields": {
+      "name": "Can view group",
+      "content_type": 3,
+      "codename": "view_group"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 13,
+    "fields": {
+      "name": "Can add content type",
+      "content_type": 4,
+      "codename": "add_contenttype"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 14,
+    "fields": {
+      "name": "Can change content type",
+      "content_type": 4,
+      "codename": "change_contenttype"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 15,
+    "fields": {
+      "name": "Can delete content type",
+      "content_type": 4,
+      "codename": "delete_contenttype"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 16,
+    "fields": {
+      "name": "Can view content type",
+      "content_type": 4,
+      "codename": "view_contenttype"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 17,
+    "fields": {
+      "name": "Can add session",
+      "content_type": 5,
+      "codename": "add_session"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 18,
+    "fields": {
+      "name": "Can change session",
+      "content_type": 5,
+      "codename": "change_session"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 19,
+    "fields": {
+      "name": "Can delete session",
+      "content_type": 5,
+      "codename": "delete_session"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 20,
+    "fields": {
+      "name": "Can view session",
+      "content_type": 5,
+      "codename": "view_session"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 21,
+    "fields": {
+      "name": "Can add Дневное расписание",
+      "content_type": 6,
+      "codename": "add_dateschedule"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 22,
+    "fields": {
+      "name": "Can change Дневное расписание",
+      "content_type": 6,
+      "codename": "change_dateschedule"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 23,
+    "fields": {
+      "name": "Can delete Дневное расписание",
+      "content_type": 6,
+      "codename": "delete_dateschedule"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 24,
+    "fields": {
+      "name": "Can view Дневное расписание",
+      "content_type": 6,
+      "codename": "view_dateschedule"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 25,
+    "fields": {
+      "name": "Can add Дисциплина",
+      "content_type": 7,
+      "codename": "add_discipline"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 26,
+    "fields": {
+      "name": "Can change Дисциплина",
+      "content_type": 7,
+      "codename": "change_discipline"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 27,
+    "fields": {
+      "name": "Can delete Дисциплина",
+      "content_type": 7,
+      "codename": "delete_discipline"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 28,
+    "fields": {
+      "name": "Can view Дисциплина",
+      "content_type": 7,
+      "codename": "view_discipline"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 29,
+    "fields": {
+      "name": "Can add Урок в общем расписании",
+      "content_type": 8,
+      "codename": "add_lesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 30,
+    "fields": {
+      "name": "Can change Урок в общем расписании",
+      "content_type": 8,
+      "codename": "change_lesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 31,
+    "fields": {
+      "name": "Can delete Урок в общем расписании",
+      "content_type": 8,
+      "codename": "delete_lesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 32,
+    "fields": {
+      "name": "Can view Урок в общем расписании",
+      "content_type": 8,
+      "codename": "view_lesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 33,
+    "fields": {
+      "name": "Can edit is_active",
+      "content_type": 8,
+      "codename": "can_edit_is_active"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 34,
+    "fields": {
+      "name": "Can add Отчет",
+      "content_type": 9,
+      "codename": "add_reportlesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 35,
+    "fields": {
+      "name": "Can change Отчет",
+      "content_type": 9,
+      "codename": "change_reportlesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 36,
+    "fields": {
+      "name": "Can delete Отчет",
+      "content_type": 9,
+      "codename": "delete_reportlesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 37,
+    "fields": {
+      "name": "Can view Отчет",
+      "content_type": 9,
+      "codename": "view_reportlesson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 38,
+    "fields": {
+      "name": "Can add Работник",
+      "content_type": 10,
+      "codename": "add_staffperson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 39,
+    "fields": {
+      "name": "Can change Работник",
+      "content_type": 10,
+      "codename": "change_staffperson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 40,
+    "fields": {
+      "name": "Can delete Работник",
+      "content_type": 10,
+      "codename": "delete_staffperson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 41,
+    "fields": {
+      "name": "Can view Работник",
+      "content_type": 10,
+      "codename": "view_staffperson"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 42,
+    "fields": {
+      "name": "Can add Студент",
+      "content_type": 11,
+      "codename": "add_student"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 43,
+    "fields": {
+      "name": "Can change Студент",
+      "content_type": 11,
+      "codename": "change_student"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 44,
+    "fields": {
+      "name": "Can delete Студент",
+      "content_type": 11,
+      "codename": "delete_student"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 45,
+    "fields": {
+      "name": "Can view Студент",
+      "content_type": 11,
+      "codename": "view_student"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 46,
+    "fields": {
+      "name": "Can add Аудитория",
+      "content_type": 12,
+      "codename": "add_audience"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 47,
+    "fields": {
+      "name": "Can change Аудитория",
+      "content_type": 12,
+      "codename": "change_audience"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 48,
+    "fields": {
+      "name": "Can delete Аудитория",
+      "content_type": 12,
+      "codename": "delete_audience"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 49,
+    "fields": {
+      "name": "Can view Аудитория",
+      "content_type": 12,
+      "codename": "view_audience"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 50,
+    "fields": {
+      "name": "Can add Группа",
+      "content_type": 13,
+      "codename": "add_groupstudents"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 51,
+    "fields": {
+      "name": "Can change Группа",
+      "content_type": 13,
+      "codename": "change_groupstudents"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 52,
+    "fields": {
+      "name": "Can delete Группа",
+      "content_type": 13,
+      "codename": "delete_groupstudents"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 53,
+    "fields": {
+      "name": "Can view Группа",
+      "content_type": 13,
+      "codename": "view_groupstudents"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 54,
+    "fields": {
+      "name": "Can add Баланс",
+      "content_type": 14,
+      "codename": "add_balance"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 55,
+    "fields": {
+      "name": "Can change Баланс",
+      "content_type": 14,
+      "codename": "change_balance"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 56,
+    "fields": {
+      "name": "Can delete Баланс",
+      "content_type": 14,
+      "codename": "delete_balance"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 57,
+    "fields": {
+      "name": "Can view Баланс",
+      "content_type": 14,
+      "codename": "view_balance"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 58,
+    "fields": {
+      "name": "Can add Настройки почты",
+      "content_type": 15,
+      "codename": "add_configschool"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 59,
+    "fields": {
+      "name": "Can change Настройки почты",
+      "content_type": 15,
+      "codename": "change_configschool"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 60,
+    "fields": {
+      "name": "Can delete Настройки почты",
+      "content_type": 15,
+      "codename": "delete_configschool"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 61,
+    "fields": {
+      "name": "Can view Настройки почты",
+      "content_type": 15,
+      "codename": "view_configschool"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 62,
+    "fields": {
+      "name": "Can add django job",
+      "content_type": 16,
+      "codename": "add_djangojob"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 63,
+    "fields": {
+      "name": "Can change django job",
+      "content_type": 16,
+      "codename": "change_djangojob"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 64,
+    "fields": {
+      "name": "Can delete django job",
+      "content_type": 16,
+      "codename": "delete_djangojob"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 65,
+    "fields": {
+      "name": "Can view django job",
+      "content_type": 16,
+      "codename": "view_djangojob"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 66,
+    "fields": {
+      "name": "Can add django job execution",
+      "content_type": 17,
+      "codename": "add_djangojobexecution"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 67,
+    "fields": {
+      "name": "Can change django job execution",
+      "content_type": 17,
+      "codename": "change_djangojobexecution"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 68,
+    "fields": {
+      "name": "Can delete django job execution",
+      "content_type": 17,
+      "codename": "delete_djangojobexecution"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 69,
+    "fields": {
+      "name": "Can view django job execution",
+      "content_type": 17,
+      "codename": "view_djangojobexecution"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 70,
+    "fields": {
+      "name": "Can add Пользователь",
+      "content_type": 18,
+      "codename": "add_user"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 71,
+    "fields": {
+      "name": "Can change Пользователь",
+      "content_type": 18,
+      "codename": "change_user"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 72,
+    "fields": {
+      "name": "Can delete Пользователь",
+      "content_type": 18,
+      "codename": "delete_user"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 73,
+    "fields": {
+      "name": "Can view Пользователь",
+      "content_type": 18,
+      "codename": "view_user"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 74,
+    "fields": {
+      "name": "Can edit is active",
+      "content_type": 18,
+      "codename": "Can_edit_is_active"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 75,
+    "fields": {
+      "name": "Can add Статья",
+      "content_type": 19,
+      "codename": "add_blog"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 76,
+    "fields": {
+      "name": "Can change Статья",
+      "content_type": 19,
+      "codename": "change_blog"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 77,
+    "fields": {
+      "name": "Can delete Статья",
+      "content_type": 19,
+      "codename": "delete_blog"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 78,
+    "fields": {
+      "name": "Can view Статья",
+      "content_type": 19,
+      "codename": "view_blog"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 79,
+    "fields": {
+      "name": "Can add Сертификат",
+      "content_type": 20,
+      "codename": "add_sertificate"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 80,
+    "fields": {
+      "name": "Can change Сертификат",
+      "content_type": 20,
+      "codename": "change_sertificate"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 81,
+    "fields": {
+      "name": "Can delete Сертификат",
+      "content_type": 20,
+      "codename": "delete_sertificate"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 82,
+    "fields": {
+      "name": "Can view Сертификат",
+      "content_type": 20,
+      "codename": "view_sertificate"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 83,
+    "fields": {
+      "name": "can edit is_active",
+      "content_type": 20,
+      "codename": "can_edit_is_active"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 84,
+    "fields": {
+      "name": "can edit presentation",
+      "content_type": 20,
+      "codename": "can_edit_presentation"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 85,
+    "fields": {
+      "name": "can edit user",
+      "content_type": 20,
+      "codename": "can_edit_user"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 86,
+    "fields": {
+      "name": "Can add Контакт",
+      "content_type": 21,
+      "codename": "add_contact"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 87,
+    "fields": {
+      "name": "Can change Контакт",
+      "content_type": 21,
+      "codename": "change_contact"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 88,
+    "fields": {
+      "name": "Can delete Контакт",
+      "content_type": 21,
+      "codename": "delete_contact"
+    }
+  },
+  {
+    "model": "auth.permission",
+    "pk": 89,
+    "fields": {
+      "name": "Can view Контакт",
+      "content_type": 21,
+      "codename": "view_contact"
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 1,
+    "fields": {
+      "name": "admin",
+      "permissions": []
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 2,
+    "fields": {
+      "name": "director",
+      "permissions": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        75,
+        76,
+        77,
+        78,
+        86,
+        87,
+        88,
+        89,
+        46,
+        47,
+        48,
+        49,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        50,
+        51,
+        52,
+        53,
+        29,
+        33,
+        30,
+        31,
+        32,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        79,
+        83,
+        84,
+        85,
+        80,
+        81,
+        82,
+        74,
+        70,
+        71,
+        72,
+        73
+      ]
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 3,
+    "fields": {
+      "name": "moderators",
+      "permissions": [
+        54,
+        55,
+        57,
+        59,
+        61,
+        75,
+        76,
+        77,
+        78,
+        86,
+        87,
+        88,
+        89,
+        46,
+        47,
+        49,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        50,
+        51,
+        53,
+        29,
+        30,
+        31,
+        32,
+        36,
+        37,
+        38,
+        39,
+        41,
+        42,
+        43,
+        45,
+        79,
+        80,
+        82,
+        70,
+        71,
+        73
+      ]
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 4,
+    "fields": {
+      "name": "staff",
+      "permissions": [
+        78,
+        89,
+        49,
+        21,
+        22,
+        24,
+        28,
+        53,
+        29,
+        30,
+        32,
+        41,
+        45,
+        71,
+        73
+      ]
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 5,
+    "fields": {
+      "name": "students",
+      "permissions": [
+        78,
+        89,
+        49,
+        24,
+        28,
+        53,
+        32,
+        41,
+        45,
+        82,
+        71,
+        73
+      ]
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 1,
+    "fields": {
+      "app_label": "admin",
+      "model": "logentry"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 2,
+    "fields": {
+      "app_label": "auth",
+      "model": "permission"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 3,
+    "fields": {
+      "app_label": "auth",
+      "model": "group"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 4,
+    "fields": {
+      "app_label": "contenttypes",
+      "model": "contenttype"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 5,
+    "fields": {
+      "app_label": "sessions",
+      "model": "session"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 6,
+    "fields": {
+      "app_label": "mailing",
+      "model": "dateschedule"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 7,
+    "fields": {
+      "app_label": "mailing",
+      "model": "discipline"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 8,
+    "fields": {
+      "app_label": "mailing",
+      "model": "lesson"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 9,
+    "fields": {
+      "app_label": "mailing",
+      "model": "reportlesson"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 10,
+    "fields": {
+      "app_label": "mailing",
+      "model": "staffperson"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 11,
+    "fields": {
+      "app_label": "mailing",
+      "model": "student"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 12,
+    "fields": {
+      "app_label": "mailing",
+      "model": "audience"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 13,
+    "fields": {
+      "app_label": "mailing",
+      "model": "groupstudents"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 14,
+    "fields": {
+      "app_label": "balance",
+      "model": "balance"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 15,
+    "fields": {
+      "app_label": "balance",
+      "model": "configschool"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 16,
+    "fields": {
+      "app_label": "django_apscheduler",
+      "model": "djangojob"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 17,
+    "fields": {
+      "app_label": "django_apscheduler",
+      "model": "djangojobexecution"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 18,
+    "fields": {
+      "app_label": "users",
+      "model": "user"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 19,
+    "fields": {
+      "app_label": "blog",
+      "model": "blog"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 20,
+    "fields": {
+      "app_label": "sertificate",
+      "model": "sertificate"
+    }
+  },
+  {
+    "model": "contenttypes.contenttype",
+    "pk": 21,
+    "fields": {
+      "app_label": "contact",
+      "model": "contact"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "5q7scktvv38fnol3tva0lx94ybhqleps",
+    "fields": {
+      "session_data": ".eJxVjDsOwjAQBe_iGlnrXxKnpOcM1q4_xEAcFDsV4u4QKQW0b-bNiznc2uS2GleXAxuZ6NnpdyT091h2Em5Yrgv3S2lrJr4r_KCVX5YQH-fD_QtMWKfvOw0kRCCSg1TKUwDQRkdINsYOZVIgNRJZ9J0XygdACl4hyKQtQTBij9ZYa16KyyU31_Ica8P56dgoeq2t7bpecQECjNHvD9fVR0k:1u5pLd:xiZuJ700Pno2-ES2q2wT15sue1rIM4azTnZqBz3R24Q",
+      "expire_date": "2025-05-02T17:17:53.214Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "5td0w3kizspy12qrm92ufg4k3a3c3u91",
+    "fields": {
+      "session_data": ".eJxVjEsOwiAUAO_C2pBHgVK6dO8ZyANeLX7AFLoy3t2QdKHbmcm8mcO9rW6vtLkU2cwGYKdf6DHcKXcTb5ivhYeS25Y87wk_bOWXEulxPtq_wYp17d-IWsSglLRgJRjyoBSMBCagMMaDXEYKfhykJi2sR6EFGjlNAGQXkH1aqdZUsks5NdfSk2rD58uxWRilQSuQik_KCDPIzxdKI0V5:1u64Go:J69xaHuJmQ_r4xGjn5gfbdTzNi_Y89lr-ElAojTefiQ",
+      "expire_date": "2025-05-03T09:13:54.932Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "aeam1wn27yxvegfqw0maowe4m9njhd3d",
+    "fields": {
+      "session_data": ".eJxVjEEOwiAQRe_C2pBSoEO7dO8ZyJQZLGqpKXRlvLs26UK3_73_XsLjVie_FV59IjEIZcXpdxwx3DnvhG6Yr4sMS65rGuWuyIMWeVmIH-fD_QtMWKbvWwPT2KKhRgWnqCULEREMqJYba7Ejx2Ok4CI2sQdtgnVaB81tZ6Ny_R4tXEpask85VV_TzKXi_PRiUGBM3yvVgQTrbAPw_gC6HkbS:1u5nup:lm3tBK8QatJ0b9rSvGPNTxqEBfFmSKzIrcTCX7XAi1I",
+      "expire_date": "2025-05-02T15:46:07.847Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "c973x8la4wm0r03eb1v7xyekscryppd2",
+    "fields": {
+      "session_data": ".eJxVjLsOwyAUQ_-FuUK8CRm79xvQJdw09AFVIFPVfy-RMrSLJfvYfhMPW1v8VnH1KZKRcHL6zQJMd8w7iDfI10KnktuaAt0r9KCVXkrEx_no_h0sUJe-dhqVkA4ZUzhYAVI7boyTUhkDkkWhZwOzCrynnMnubGBcTRyMYBLdflqx1lSyTzk139ITa4Pny5ORW6UZk84q2mXgg_l8Ac51RHg:1u5rFO:dilvvnaHsZ_-g4c6Wbn44w5QO8cka1Q3LFXZy4amEbs",
+      "expire_date": "2025-05-02T19:19:34.473Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "cjwj7kp9tzzg99vg9r03djpefwfcpafh",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAQRf-FtSElHcrQpXu_gQAzWHxQU-jK-O9a04Vu7zn3PIXza5vcWnlxmcQoFIjD7xh8vHLZCF18Oc8yzqUtOchNkTut8jQT3467-xeYfJ0-bwCtQDMp0v1g0Bplui4h-5Sw0z15hJQSWKaoNWE_hA7NwMEGNkjxG61ca56LyyU31_Kda_P3hxOjMgDWGsRBgkUEhNcbjgZG2g:1u5pfD:Z6fSqa6xp9hfbiN0UhNRMmsWAZRgTdq3bpyhixrmwjQ",
+      "expire_date": "2025-05-02T17:38:07.739Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "ew2ku4yu9a2qwtze56ahvmqzzc3dm9l8",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAUBf-FtSHlcQt06d5vIDwuFrVgCl0Z_12bdKHbM3PmRazb-my3hqvNkUxEktPv5l24Y9lBvLlyrTTU0tfs6a7QgzZ6qREf58P9C8yuzd-3cGlkyauYGE_AhxjBcJOM5qP3iAJ0MIMJGLUBkIqD5IIJHFQS4FCoPdqwtVyLzSV32_OCrbvlacnElJRGCQ2SChhB6vcHGEtFwA:1u5jPa:4kI4q7-wuuWwiIBKYslo0l1rgN2QmmUO3oS4pSMkBlE",
+      "expire_date": "2025-05-02T10:57:34.441Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "fmyqgolqxmegstv90lj5i16tp3vzmg1y",
+    "fields": {
+      "session_data": ".eJxVjDsOwjAQRO_iGllef3FKes5grZMNMRAbxU6FuDuJlALKeW9m3izg2qawVlpCGljHgJ1-WcT-QXkXwx3zrfC-5LakyPcKP2zl1zLQ83J0_w4mrNO29oa0VJ6E0HR2EpXxYK1XSluLSgzSjBZHHWGjINSWXBSge0ArhSK_n1aqNZUcUk4ttDRTbTi_AuvAaSMMKAtcSu2ct58vzftEbA:1u63Zh:36PjmjNI53SgQciMhsSIyPCN_Fk-QG_rB70a6axGcGg",
+      "expire_date": "2025-05-03T08:29:21.302Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "h16dnoctvaknc921b6agd16io3qu68j6",
+    "fields": {
+      "session_data": "eyJfc2Vzc2lvbl9pbml0X3RpbWVzdGFtcF8iOjE3NDQ4Nzc4MTQuNTU2ODU2Mn0:1u5KQY:nUNFc09UXXzX_DurynPzat2Laxljc8IRbY9guJ1ndwM",
+      "expire_date": "2025-05-01T08:16:54.569Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "mgu9rsymtm7hffin7ak30uyau25ug04r",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAQRf-FtSHAQKEu3fsNZMoMFh_UCK6M_65NutDtPeeel4j47HN8Nn7EQmIvtBO733HCdOG6EjpjPS0yLbU_yiRXRW60yeNCfD1s7l9gxjZ_3-CZJoOWlE5BkyHnM6K3XhtWzuFAgadMKWRUefRgkwsACdgMLuswrtHGrZWlxlJLj73cuHW83aPYa2_tOGrljNQAygO8P7loRrg:1u5nsy:twLkzdyHHArkcz4G7SyM_wHOseLmNLuDuSFJqbvSkQo",
+      "expire_date": "2025-05-02T15:44:12.188Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "o7yrenm20vc4qblxvecwxvckbnioivy2",
+    "fields": {
+      "session_data": ".eJxVjDsOwyAQRO9CHSEWMBiX6XMGtJh1TD4QGVxFuXtsyY3LefNmvsxXqjWV7FNOzbf0ptrw_fFsAKt1D0K6njuwDpS9MI9rm_1aafEpsoEBO7GA45PyXsQH5nvhY8ltSYHvCj_aym8l0ut6uKeDGeu8rV1HWipHQmjqrUTVOTDGKaWNQSWi7CaDkw6wURBqSzYI0COgkUKRY78_x-pEdw:1u52rb:UYCxQrtpdSROSF54rfuptKHbgdOq14MRC3QJvkL0H9A",
+      "expire_date": "2025-04-30T13:31:39.145Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "pdmgjz502ieriv7bi013mkz7mgqc4g0v",
+    "fields": {
+      "session_data": ".eJxVjL0OwyAQg9-FuUIcHBAydu8zoEtyaegPqQKZqr57EylDO3iwP9tvEWmtU1wLLzENohUgTr9ZR_2d8w6GG-XrLPs51yV1cq_IgxZ5mQd-nI_u38FEZdrWwTJqE1gp5MZrMjaAc8EYdI6MGrQdHY3YwZaCMpvznQLsgZxWhsN-WriUNOeYcqqxpieXSs9XFC14xGYTWokeFIL_fAHOoERu:1u5JYK:mFAVxwE_KzQ8HlMZ2AXRjWYdgG8RXELhCzUsBObN_Bk",
+      "expire_date": "2025-05-01T07:20:52.318Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "q2ddcy1ykr25j8jpq9010pyzcvhtgce6",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAQAP-FsyFLgW7p0bvfQBbYWnxQU-jJ-O-mSQ96nZnMW3ja2uy3yqvPSYyiA3H6hYHinctu0o3KdZFxKW3NQe6JPGyVlyXx43y0f4OZ6rx_E1mVojHagdOAHMAY6BkwkkIMoKeeY-g7bdkqF0hZRaiHAYDdBHqfVq41L8Xnkptv-cm10fPlxajQWLDdgCAHh6rD_vMFSpFFhw:1u63y2:1dH4EbGdtuwo8rQbSuFixY2d9qeSGfKa_mJGLlgvjwM",
+      "expire_date": "2025-05-03T08:54:30.913Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "qks863uyqu8u7gib8s9pi9th60j0fv43",
+    "fields": {
+      "session_data": ".eJxVjDsOwyAQRO9CHaHlYzAu0-cMaDHrmHwgMriKcvfYkouknPdm5s08rm32a6XFp8gGJtjplwUc75R3EW-Yr4WPJbclBb5X-GErv5RIj_PR_TuYsc7b2nWkpXIEoKm3ElXnhDFOKW0MKoiymwxOOoiNClBbsgGEHgUaCYrcflqp1lSyTzk139KTasPny7NBWN2BASstV9b2YM3nC85cRHM:1u660l:3CrgSSrk9E9Vt1_0pyKrUzvJhD4DGxna0_NE7Wvz-aU",
+      "expire_date": "2025-05-03T11:05:27.597Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "qxmap51ykzbzunqc7txmvimgt7yngha1",
+    "fields": {
+      "session_data": ".eJxVjMEOwiAQBf-FsyFQgUKP3v0GsrBbi1owhZ6M_26b9KDXNzPvzTysbfJrpcUnZAOTkp1-xwDxQXkneId8KzyW3JYU-K7wg1Z-LUjPy-H-HUxQp63WI6Dt0ChpbVQEwZydUWhkFDRCiBGd60Ifo0V1hnF0orNSaUfCSkQU-2mlWlPJPuXUfEsz1Qbzy7NB9ko5p410XAuzVf3nC9BsRzY:1u5p4d:Iyres0rQV92X3WFvT6Y_W8CM3uo7y7zHKt6YhgX33LM",
+      "expire_date": "2025-05-02T17:00:19.573Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "szcyowmhhg757p7qk0my0nfcrhi0feyf",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAQRf-FtSHDo7R06d5vIDNALWrBFLoy_rs26UK395x7Xszh1ma31bi6FNjIRM9OvyOhv8e8k3DDfC3cl9zWRHxX-EErv5QQH-fD_QvMWOfvexpIiEAkB6mUpwCgOx1hsjEalJMCqZHIojdeKB8AKXiFICdtCUIn9miNtaaSXcqpuZaWWBsuT8dG0WttrRkkcGOVBdO9P9gpR1k:1u5pO0:tJ1HYSdQFIw-dV3jWHIov41qB199V4zmIwmwogiXv4Q",
+      "expire_date": "2025-05-02T17:20:20.697Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "uuf0p04n7j7ej1mgw2enc9lojxaffco6",
+    "fields": {
+      "session_data": ".eJxVjDsOwjAQBe_iGln-bexQ0nMGa-1d4wBypDipEHeHSCmgfTPzXiLitta4dV7iROIsNIjT75gwP7jthO7YbrPMc1uXKcldkQft8joTPy-H-3dQsddvbT1TMuhI6Rw0GQJfEL3z2rACwIECp0I5FFRl9NZlCNZmy2aAosMo3h8gQzhq:1u5nn4:D-_PH8GDlb-AvvnIZnFO-mCzRrjUfuxsIzSTR2NIdog",
+      "expire_date": "2025-05-02T15:38:06.942Z"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 6,
+    "fields": {
+      "name": "Вокал",
+      "description": "Описание",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 7,
+    "fields": {
+      "name": "Вокальное Сольфеджио",
+      "description": "Описание",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 8,
+    "fields": {
+      "name": "Видеомастерская Л.И.Ц.А",
+      "description": "Курс \"Клип на коленке\"",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 9,
+    "fields": {
+      "name": "Вокальная йога",
+      "description": "Способ гармонизовать голос и тело",
+      "price": 1500.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 10,
+    "fields": {
+      "name": "Гитара",
+      "description": "Описание",
+      "price": 1200.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 11,
+    "fields": {
+      "name": "Театральная мастерская, Сценическая речь",
+      "description": "Описание",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 12,
+    "fields": {
+      "name": "Ансамбль",
+      "description": "Групповое занятие с детьми от 7 до 13 лет",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 13,
+    "fields": {
+      "name": "Администратор",
+      "description": "Администратор с правами администратора",
+      "price": 1500.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 6,
+    "fields": {
+      "name": 9,
+      "discipline": null,
+      "description": "Описание",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 7,
+    "fields": {
+      "name": 4,
+      "discipline": null,
+      "description": "Описание",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 9,
+    "fields": {
+      "name": 11,
+      "discipline": 6,
+      "description": "вокальное сольфеджио капелла ансамбль фортепиано",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 11,
+    "fields": {
+      "name": 14,
+      "discipline": 6,
+      "description": "Сборка песен для записи в студии, ансамбль, музицирование",
+      "salary": "75",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 12,
+    "fields": {
+      "name": 15,
+      "discipline": 8,
+      "description": "Курс \"Клип на коленке\"",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 13,
+    "fields": {
+      "name": 16,
+      "discipline": 9,
+      "description": "Гармонизация голоса и тела",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 14,
+    "fields": {
+      "name": 17,
+      "discipline": 10,
+      "description": "Акустическая, электронная и бас гитара",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 15,
+    "fields": {
+      "name": 18,
+      "discipline": 11,
+      "description": "Постановка сценической речи, участие в театральных постановках",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 16,
+    "fields": {
+      "name": 20,
+      "discipline": 13,
+      "description": "права администратора",
+      "salary": "100",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 17,
+    "fields": {
+      "name": 21,
+      "discipline": null,
+      "description": "Описание",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 3,
+    "fields": {
+      "name": 13,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 4,
+    "fields": {
+      "name": 19,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 6,
+    "fields": {
+      "name": "Синяя",
+      "color": "primary",
+      "discipline": null,
+      "description": "Кабинет вокала",
+      "is_active": true,
+      "avatar": "mailing/avatar/DSC03809.jpg"
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 7,
+    "fields": {
+      "name": "Белая",
+      "color": "light",
+      "discipline": null,
+      "description": "Вокал. Хор . Ансамбль. Школа Раннего Музыкального Развития.",
+      "is_active": true,
+      "avatar": "mailing/avatar/DSC04349.jpg"
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 8,
+    "fields": {
+      "name": "Зелёная",
+      "color": "success",
+      "discipline": null,
+      "description": "Вокал Вокальное Сольфеджио Фортепиано Ансамбль",
+      "is_active": true,
+      "avatar": "mailing/avatar/1000002160.jpg"
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 9,
+    "fields": {
+      "name": "Красная",
+      "color": "danger",
+      "discipline": null,
+      "description": "Студия звукозаписи",
+      "is_active": true,
+      "avatar": "mailing/avatar/DSC03747.jpg"
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2881,
+    "fields": {
+      "date_lesson": "2025-04-19",
+      "time_lesson": "10:00:00",
+      "period": null,
+      "discipline": 6,
+      "description": "Детский ансамбль",
+      "staffPerson": 9,
+      "audience": 7,
+      "price": 0.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2882,
+    "fields": {
+      "date_lesson": "2025-04-19",
+      "time_lesson": "11:00:00",
+      "period": null,
+      "discipline": 6,
+      "description": "Ваня Гилёв",
+      "staffPerson": 9,
+      "audience": 8,
+      "price": 0.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2883,
+    "fields": {
+      "date_lesson": "2025-04-19",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        4
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2884,
+    "fields": {
+      "date_lesson": "2025-04-26",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2885,
+    "fields": {
+      "date_lesson": "2025-05-03",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2886,
+    "fields": {
+      "date_lesson": "2025-05-10",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2887,
+    "fields": {
+      "date_lesson": "2025-05-17",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2888,
+    "fields": {
+      "date_lesson": "2025-05-24",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2889,
+    "fields": {
+      "date_lesson": "2025-05-31",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2890,
+    "fields": {
+      "date_lesson": "2025-06-07",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2891,
+    "fields": {
+      "date_lesson": "2025-06-14",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2892,
+    "fields": {
+      "date_lesson": "2025-06-21",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": false,
+      "disabled_true": "disabled",
+      "change_disabled_true": "disabled",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2893,
+    "fields": {
+      "date_lesson": "2025-04-22",
+      "time_lesson": "14:00:00",
+      "period": null,
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        4
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 2894,
+    "fields": {
+      "date_lesson": "2025-04-21",
+      "time_lesson": "11:00:00",
+      "period": null,
+      "discipline": 7,
+      "description": "Описание",
+      "staffPerson": 9,
+      "audience": 8,
+      "price": 1500.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        4
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 1,
+    "fields": {
+      "date_lesson": "2025-04-19",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2883,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 2,
+    "fields": {
+      "date_lesson": "2025-04-26",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2884,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 3,
+    "fields": {
+      "date_lesson": "2025-05-03",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2885,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 4,
+    "fields": {
+      "date_lesson": "2025-05-10",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2886,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 5,
+    "fields": {
+      "date_lesson": "2025-05-17",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2887,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 6,
+    "fields": {
+      "date_lesson": "2025-05-24",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2888,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 7,
+    "fields": {
+      "date_lesson": "2025-05-31",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2889,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 8,
+    "fields": {
+      "date_lesson": "2025-06-07",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2890,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 9,
+    "fields": {
+      "date_lesson": "2025-06-14",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2891,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 10,
+    "fields": {
+      "date_lesson": "2025-06-21",
+      "time_lesson": "11:00:00",
+      "period": "Каждую неделю",
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 11,
+      "audience": 7,
+      "price": 2000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 2892,
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 7,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2884,
+      "date_lesson": "2025-04-26",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:11.820Z",
+      "update_at": "2025-04-18T17:17:11.820Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 8,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2885,
+      "date_lesson": "2025-05-03",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:11.847Z",
+      "update_at": "2025-04-18T17:17:11.847Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 9,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2886,
+      "date_lesson": "2025-05-10",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:11.874Z",
+      "update_at": "2025-04-18T17:17:11.874Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 10,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2887,
+      "date_lesson": "2025-05-17",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:11.901Z",
+      "update_at": "2025-04-18T17:17:11.901Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 11,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2888,
+      "date_lesson": "2025-05-24",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:11.927Z",
+      "update_at": "2025-04-18T17:17:11.927Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 12,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2889,
+      "date_lesson": "2025-05-31",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:11.957Z",
+      "update_at": "2025-04-18T17:17:11.957Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 13,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2890,
+      "date_lesson": "2025-06-07",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:12.008Z",
+      "update_at": "2025-04-18T17:17:12.008Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 14,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2891,
+      "date_lesson": "2025-06-14",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:12.047Z",
+      "update_at": "2025-04-18T17:17:12.047Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 15,
+    "fields": {
+      "user": 14,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2892,
+      "date_lesson": "2025-06-21",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:17:12.079Z",
+      "update_at": "2025-04-18T17:17:12.079Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 16,
+    "fields": {
+      "user": 19,
+      "amount": -2000.0,
+      "sertificate": null,
+      "lesson": 2883,
+      "date_lesson": "2025-04-19",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:28:04.077Z",
+      "update_at": "2025-04-18T17:28:04.077Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 17,
+    "fields": {
+      "user": 14,
+      "amount": 1500.0,
+      "sertificate": null,
+      "lesson": 2883,
+      "date_lesson": "2025-04-19",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:28:04.077Z",
+      "update_at": "2025-04-18T17:28:04.077Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 18,
+    "fields": {
+      "user": 11,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2881,
+      "date_lesson": "2025-04-19",
+      "time_lesson": "10:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:31:21.377Z",
+      "update_at": "2025-04-18T17:31:21.377Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 19,
+    "fields": {
+      "user": 11,
+      "amount": 0.0,
+      "sertificate": null,
+      "lesson": 2882,
+      "date_lesson": "2025-04-19",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-18T17:31:42.524Z",
+      "update_at": "2025-04-18T17:31:42.524Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 20,
+    "fields": {
+      "user": 19,
+      "amount": -2000.0,
+      "sertificate": null,
+      "lesson": 2893,
+      "date_lesson": "2025-04-22",
+      "time_lesson": "14:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-19T09:05:40.999Z",
+      "update_at": "2025-04-19T09:05:40.999Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 21,
+    "fields": {
+      "user": 14,
+      "amount": 1500.0,
+      "sertificate": null,
+      "lesson": 2893,
+      "date_lesson": "2025-04-22",
+      "time_lesson": "14:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-19T09:05:40.999Z",
+      "update_at": "2025-04-19T09:05:40.999Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 22,
+    "fields": {
+      "user": 19,
+      "amount": -1500.0,
+      "sertificate": null,
+      "lesson": 2894,
+      "date_lesson": "2025-04-21",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-19T09:07:13.466Z",
+      "update_at": "2025-04-19T09:07:13.466Z"
+    }
+  },
+  {
+    "model": "balance.balance",
+    "pk": 23,
+    "fields": {
+      "user": 11,
+      "amount": 750.0,
+      "sertificate": null,
+      "lesson": 2894,
+      "date_lesson": "2025-04-21",
+      "time_lesson": "11:00:00",
+      "description": "Описание",
+      "created_at": "2025-04-19T09:07:13.466Z",
+      "update_at": "2025-04-19T09:07:13.466Z"
+    }
+  },
+  {
+    "model": "balance.configschool",
+    "pk": 1,
+    "fields": {
+      "name": "Школа Вокала Тольятти",
+      "inn": null,
+      "ogrn": null,
+      "rs": null,
+      "bik": null,
+      "bank": null,
+      "ks": null,
+      "address": null,
+      "director": null,
+      "buhgalter": null,
+      "okved": null,
+      "phone": null,
+      "description": "Описание",
+      "created_at": "2025-04-18T09:18:54.053Z",
+      "update_at": "2025-04-18T09:18:54.089Z",
+      "period_day": 10,
+      "period_week": 10,
+      "period_month": 5,
+      "sertificate_reneration": 10,
+      "telegram_bot_token": "7969657188:AAEtVGuAYjbWFBPpvF6QtwrU9FNTnMuMTgk3494aea00f5c860a90dad05941041072",
+      "smtp_server": "smtp.yandex.ru",
+      "port": 465,
+      "use_tls": false,
+      "use_ssl": true,
+      "username": "sergvahrin",
+      "password": "vgaanjotajqalhia3494aea00f5c860a90dad05941041072",
+      "default_sender": "sergvahrin@yandex.ru"
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$YLjJzNYl2pM6z8WAcMVBP1$932pT85+i8vtoKEErn9CZoL1Rp6X0TEz/ifGbL0T7Pk=",
+      "last_login": "2025-04-19T10:13:30.060Z",
+      "is_superuser": true,
+      "first_name": "Admin",
+      "last_name": "SkyPro",
+      "is_staff": true,
+      "date_joined": "2025-04-16T12:53:26.310Z",
+      "email": "admin@sky.pro",
+      "phone": null,
+      "tg_name": "@",
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "director",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": null,
+      "groups": [
+        1
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 4,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$WfzFHsO1Ij2uY2Zn3mdLpn$GVm9EfkPCIUFcvjgfc0n+1FHHrzWxW8CoYAWV9DgMa0=",
+      "last_login": "2025-04-18T14:02:32.052Z",
+      "is_superuser": false,
+      "first_name": "dir",
+      "last_name": "dir",
+      "is_staff": true,
+      "date_joined": "2025-04-16T13:07:15Z",
+      "email": "parlamentsv_dir@mail.ru",
+      "phone": "8987966681",
+      "tg_name": "@",
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": "2025-04-03",
+      "country": "RU",
+      "status": "director",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "dcd4d9a7fa8a5d55f082c3bc7dd1ef1b",
+      "groups": [
+        2
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 9,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$NQCoks5nyRwI2as0mniBvW$58dJDDjGPC2Hc87hBBeJEl7S4e2Qd1IvTerG5dylo0U=",
+      "last_login": "2025-04-19T08:35:59.241Z",
+      "is_superuser": false,
+      "first_name": "adm",
+      "last_name": "adm",
+      "is_staff": true,
+      "date_joined": "2025-04-18T05:39:03Z",
+      "email": "parlamentsv_adm@mail.ru",
+      "phone": null,
+      "tg_name": "@",
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": "2025-04-02",
+      "country": "RU",
+      "status": "moderator",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "88b9421d7d26239059170971c8f50ddc",
+      "groups": [
+        3
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 11,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$7FkCqnIgCzIHQrKZOfDO51$WYehaHf18KBXdiFMakNH+AMUlkeVk/tCRPwbRTF6z7U=",
+      "last_login": "2025-04-18T16:44:37.109Z",
+      "is_superuser": false,
+      "first_name": "Анна Георгиевна",
+      "last_name": "Калинина",
+      "is_staff": true,
+      "date_joined": "2025-04-18T08:42:11.415Z",
+      "email": "toryamos82@yandex.ru",
+      "phone": "89372312902",
+      "tg_name": "@",
+      "tg_id": "1709686431",
+      "avatar": "users/avatars/Калинина_Анна_1.jpg",
+      "date_of_birth": "1982-04-11",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "e37d73a686945dfdf56955974d6a6d1b",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 13,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$plLInl5V4n6PMeJxKE8GQD$cUls8ALFtdY9QZuv7GjzSk+OG1nlWl/eqS8jxySnQ70=",
+      "last_login": "2025-04-18T09:11:43.258Z",
+      "is_superuser": false,
+      "first_name": "Сергей",
+      "last_name": "Сергей",
+      "is_staff": false,
+      "date_joined": "2025-04-18T09:11:09Z",
+      "email": "parlamentsv@mail.ru",
+      "phone": null,
+      "tg_name": "@",
+      "tg_id": "960030035",
+      "avatar": "users/avatars/photo_5336902795980304081_y.jpg",
+      "date_of_birth": "2025-04-10",
+      "country": "RU",
+      "status": "student",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "c943085604ab86a4ecfae982d78d6090",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 14,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$5q8EQeZSNIURqvQpvTQ0eB$HH48Tv6dWguxIHhYgY08SB/8Os5R05Xunnoj5B3Gwso=",
+      "last_login": "2025-04-19T08:11:19.058Z",
+      "is_superuser": false,
+      "first_name": "Татьяна Владимировна",
+      "last_name": "Сахарова",
+      "is_staff": true,
+      "date_joined": "2025-04-18T14:04:50.402Z",
+      "email": "agata72@mail.ru",
+      "phone": "89272127787",
+      "tg_name": "@",
+      "tg_id": "714327370",
+      "avatar": "users/avatars/1000002147.jpg",
+      "date_of_birth": "1972-07-01",
+      "country": "RU",
+      "status": "director",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "f8645c15fc4b6bee10eaad6ad0418b7e",
+      "groups": [
+        2
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 15,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$zLeqp80PtUnepQkYPSUC4H$rmgXtVQcw0bDFzV9bgQJ8mfbIj3cOrMrj0Hnqn1rEvI=",
+      "last_login": "2025-04-18T15:46:05.215Z",
+      "is_superuser": false,
+      "first_name": "Наталья Евгеньевна",
+      "last_name": "Мозгунова",
+      "is_staff": true,
+      "date_joined": "2025-04-18T14:25:53.431Z",
+      "email": "mozgunova75@inbox.ru",
+      "phone": "89277712331",
+      "tg_name": "@",
+      "tg_id": "867069027",
+      "avatar": "users/avatars/1000002148.jpg",
+      "date_of_birth": "1975-10-19",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "253ba0be0660f8f77c4e8843e2d5322b",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 16,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$egzteWnVJlLZRyPdqsfnx8$uBcyHkwUY+V6+c62bSqo2GiKostN2sRZTEOmA334Ezc=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Гаянэ Врежевна",
+      "last_name": "Яйлян",
+      "is_staff": true,
+      "date_joined": "2025-04-18T14:49:51.143Z",
+      "email": "happygayane@gmail.com",
+      "phone": "89276177966",
+      "tg_name": "@",
+      "tg_id": "379175808",
+      "avatar": "users/avatars/1000002149.jpg",
+      "date_of_birth": "1975-09-15",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "3f972f75f304fb4074644adbd250b620",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 17,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$9sZFS7wDKkZV9ecAkziLv0$PJBrSK0j4dx/v5MQzj0Qntk7e8Ec8Am+sle7qWqlGX8=",
+      "last_login": "2025-04-18T17:19:34.650Z",
+      "is_superuser": false,
+      "first_name": "Максим Олегович",
+      "last_name": "Максимов",
+      "is_staff": true,
+      "date_joined": "2025-04-18T15:57:36.349Z",
+      "email": "ttttrrrrb@yandex.ru",
+      "phone": "89021832933",
+      "tg_name": "@",
+      "tg_id": "@maximusmax94",
+      "avatar": "users/avatars/1000002151.jpg",
+      "date_of_birth": "1994-07-16",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": true,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "8aed3056be3f3492465de18b19f225c6",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 18,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$R0SUke1vNzCYgGr6n6YJ71$fVjB0bASz1PKFssSJIm7z4jyIXelTbLg0Lkyka+NEg4=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Ольга Александровна",
+      "last_name": "Зудина",
+      "is_staff": true,
+      "date_joined": "2025-04-18T16:07:35.707Z",
+      "email": "oliazudina@mail.ru",
+      "phone": "89277728917",
+      "tg_name": "@",
+      "tg_id": null,
+      "avatar": "users/avatars/1000002152.jpg",
+      "date_of_birth": "1972-12-18",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "1be13684f7a91f610dc6a6ad5fd9894c",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 19,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$1VVfm4Ge3di4f6SSr8f6B4$ziPHkloMYXXodo+HHF9jOkxQVjeaHlwEF6Dy+LjFqJE=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Евгений",
+      "last_name": "Клочков",
+      "is_staff": false,
+      "date_joined": "2025-04-18T17:26:13.240Z",
+      "email": "evgenkkx@gmail.com",
+      "phone": "89397104746",
+      "tg_name": "@",
+      "tg_id": null,
+      "avatar": "users/avatars/1000001618.jpg",
+      "date_of_birth": "1991-10-29",
+      "country": "RU",
+      "status": "student",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": -5500.0,
+      "is_active": true,
+      "token": "ef78e66f0b1554bf466093340c062ef2",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 20,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$UrtdqTYWc02LD0NRXtqm9R$FlSdfQXz+z2Gr3kV72fjldYqFm3mWDRheFf2X6Hv6xw=",
+      "last_login": "2025-04-19T08:54:26.465Z",
+      "is_superuser": false,
+      "first_name": "Маргарита Сергеевна",
+      "last_name": "Сахарова",
+      "is_staff": true,
+      "date_joined": "2025-04-19T08:39:38.042Z",
+      "email": "sugarr16@inbox.ru",
+      "phone": "89278962142",
+      "tg_name": "@",
+      "tg_id": "695343498",
+      "avatar": "users/avatars/Сахарова_Маргарита.jpg",
+      "date_of_birth": "2000-11-16",
+      "country": "RU",
+      "status": "moderator",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "f4bfcf2e28fa875493bd84b4a611995c",
+      "groups": [
+        3
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 21,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$tk6oDOmCYeOfyitUNfD3UG$rHFL0xcMzIQ8zO4iM31eLE+N/8ThPTNFqNAbtl0NhzM=",
+      "last_login": "2025-04-19T08:50:39.468Z",
+      "is_superuser": false,
+      "first_name": "Анастасия Вячеславовна",
+      "last_name": "Копнева",
+      "is_staff": true,
+      "date_joined": "2025-04-19T08:49:32.683Z",
+      "email": "ankopneva@mail.ru",
+      "phone": "89376650085",
+      "tg_name": "@",
+      "tg_id": null,
+      "avatar": "users/avatars/DSC06694_1.jpg",
+      "date_of_birth": "1985-06-14",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "20210f5adf6cc727be6e5b11278601e1",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "blog.blog",
+    "pk": 1,
+    "fields": {
+      "title": "XXI ОТЧЁТНЫЙ КОНЦЕРТ ЧЕРНО-БЕЛОЕ",
+      "post": "27 апреля в 18.30 приглашаем на 21 ОТЧЕТНЫЙ концерт СТудии Вокала СТВ \"ЧЁРНО-БЕЛОЕ \" в бар-клуб ШТАНЫ\r\nЭтот концерт- вокально-инструментальное party в стиле РОК-ДЖАЗ🔥 с \"живым\" звуком и кавер группой  Courage style (Кураж стайл).\r\n\r\nО чем мы в этот раз поразмышляем вместе с вами?\r\nЧеловеку всегда хочется занять твердую позицию и сказать — это Черное или Белое, круглое или квадратное. Но самое сложное в жизни — понять, что ответы никогда не лежат в области одной или другой крайней точки. Это всегда баланс, твоя собственная уникальная формула. \r\n\r\nКоличество зрителей ограничено, за билетами обращайтесь к участникам концерта или по тел. +79179775199 Екатерина Панова. \r\nС нетерпением ждём встречи со своими зрителями и близкими людьми!@@",
+      "image": "blog/1000002154.jpg",
+      "views_count": 4,
+      "created_at": "2025-04-18T16:22:17.418Z",
+      "updated_at": "2025-04-19T08:35:26.943Z",
+      "is_published": true,
+      "owner": 14
+    }
+  },
+  {
+    "model": "blog.blog",
+    "pk": 2,
+    "fields": {
+      "title": "СТУДИЯ ЗВУКОЗАПИСИ STV 🎙",
+      "post": "Студия звукозаписи СТВ- это аккустически подготовленное помещение для достижения великолепного звучания вашего голоса с качественным оборудованием и профессиональным звукорежиссером.\r\nМноголетний опыт сотрудничества с Денисом Кузнецовым и более 160 записанных совместно с ним песен- это абсолютная уверенность в наилучшем результате. \r\n\r\nКузнецов Денис Александрович \r\nРуководитель звукозаписывающей студии\r\nВыпускник Нижегородской консерватории по классу скрипки. Там же закончил аспирантуру ассистентуру стажировку по классу “камерный ансамбль”.\r\nИграл в камерном муниципальном оркестре”Солисты Нижнего Новгорода “.\r\nРаботал концертмейстером и солистом в Тольяттинском симфоническом оркестре..\r\nУчастник и создатель дуэта “Шеннон”,Проекта “Денс Мафия”.Действующий участник квартета Ярослава Сапожинского “ JEO Бэнд”.\r\nС 2016 года плотно работаю со звуком на базе тон-студии “ 5 элемент “\r\nЧем может быть полезен?\r\n-Запись вокала\r\n-Запись любого инструмента.\r\n-Изготовление аранжировки \r\n-Песня под ключ. Придумывание слов, музыки и аранжировки.\r\nПриглашаем оценить все преимущества и записать свой голос в Студии звукозаписи СТВ.\r\nТел. 89022900333",
+      "image": "blog/1000002158.jpg",
+      "views_count": 2,
+      "created_at": "2025-04-18T16:31:57.592Z",
+      "updated_at": "2025-04-19T10:13:33.201Z",
+      "is_published": true,
+      "owner": 14
+    }
+  },
+  {
+    "model": "blog.blog",
+    "pk": 3,
+    "fields": {
+      "title": "🧋🫘ВОКАЛ или ЭКОНОМИЯ НА ВРАЧАХ И МЕДИКАМЕНТАХ? 🎤",
+      "post": "📍ЗАНЯТИЯ ВОКАЛОМ – отличный способ выразить себя и раскрасить жизнь новыми красками!\r\n‼️ Но очень немногие знают, что помимо эмоций радости и прилива сил после каждого занятия, можно существенно вырастить себя как личность и в разы улучшить состояние своего здоровья.\r\n\r\n1⃣ Развитие личности через вокал:\r\nЗанятия вокалом требуют физической и психологической работы. \r\nКак после фитнеса - прилив сил, легкость и гордость за себя! Только в вокале бонусом мы ещё освобождаемся от зажимов, которые накопили в течении жизни и обретаем уверенность в себе! \r\n\r\n2⃣ Здоровье благодаря вокалу:\r\nЗанятия ВОКАЛОМ это тренировка дыхательной системы и выработка красивой осанки. Укрепятся мышцы гортани и грудной клетки. Астма или бронхит обойдут вас стороной. \r\nНаладится состояние здоровья в целом. ❓Каким образом? \r\n✅ Во первых вокал - это массаж внутренних органов а пропевание определённых звуков способствует профилактике различных органов. \r\n\r\n✔️Например:\r\n\r\n🔷 пропевание буквы «А» отлично снимает спазмы, положительно влияет на сердечную мышцу и желчный пузырь; \r\n🔶 буква «И» воздействует на кишечник, глаза, нос и уши; \r\n🔷 «О» купирует сердечные проблемы и активизирует деятельность поджелудочной железы;\r\n 🔶 «У» положительно влияет на органы дыхания, а также на половые органы мужчин и женщин; \r\n🔷 «Ы» избавляет от болезней ушей и нормализует дыхание; \r\n🔶 «Э» хорошо сказывается на функциональности головного мозга\r\n\r\n3⃣ Экономия на походах к врачам:\r\nЗанятия вокалом могут снизить уровень стресса, улучшить настроение и повысить иммунитет. Позитивные эмоции – залог красоты и здоровья. \r\n\r\n🪩 Таким образом, регулярное пение не только экономит на походах к врачам, но и способствует общему улучшению физического и психического состояния.\r\n\r\n🪷 Вокал – это путь к координальным изменениям в своей жизни!",
+      "image": "blog/1000002159.jpg",
+      "views_count": 1,
+      "created_at": "2025-04-18T16:39:56.101Z",
+      "updated_at": "2025-04-19T08:27:11.901Z",
+      "is_published": true,
+      "owner": 14
+    }
+  },
+  {
+    "model": "contact.contact",
+    "pk": 1,
+    "fields": {
+      "text": "СТудия Вокала СТВ Сахаровой Татьяны Владимировны \r\nАдрес \r\nТорговый центр Сириус. Автостроителей,50А.\r\n2 этаж. Офис 216.\r\nВход с левой стороны здания, рядом с автомойкой\r\nТелефон \r\n89022900333",
+      "created_at": "2025-04-18T09:19:00.547Z",
+      "update_at": "2025-04-18T16:53:12.868Z"
+    }
+  }
+]
