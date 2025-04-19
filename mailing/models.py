@@ -3,7 +3,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from decimal import Decimal
 import datetime as dt
 
-from users.models import User
+from users.models import User, resize_and_pad_image
 
 NULLABLE = {"null": True, "blank": True}
 PERCENTAGE_VALIDATOR = [MinValueValidator(0), MaxValueValidator(100)]
@@ -17,7 +17,7 @@ class Discipline(models.Model):
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Преподается", db_index=True)
-    avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -26,6 +26,11 @@ class Discipline(models.Model):
     class Meta:
         verbose_name = "Дисциплина"
         verbose_name_plural = "Дисциплины"
+
+    def save(self, *args, **kwargs):
+        if self.avatar:
+            self.avatar = resize_and_pad_image(self.avatar)
+        super().save(*args, **kwargs)
 
 
 class StaffPerson(models.Model):
@@ -71,7 +76,7 @@ class GroupStudents(models.Model):
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
                                    validators=PERCENTAGE_VALIDATOR, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Учатся", db_index=True)
-    avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -83,6 +88,11 @@ class GroupStudents(models.Model):
         verbose_name_plural = "Группы"
         ordering = ("name",)
 
+    def save(self, *args, **kwargs):
+        if self.avatar:
+            self.avatar = resize_and_pad_image(self.avatar)
+        super().save(*args, **kwargs)
+
 
 class Audience(models.Model):
     """ Класс для модели Аудитории """
@@ -93,7 +103,7 @@ class Audience(models.Model):
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Доступна", db_index=True)
-    avatar = models.ImageField(upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="mailing/avatar/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -104,6 +114,11 @@ class Audience(models.Model):
         verbose_name = "Аудитория"
         verbose_name_plural = "Аудитории"
         ordering = ("name",)
+
+    def save(self, *args, **kwargs):
+        if self.avatar:
+            self.avatar = resize_and_pad_image(self.avatar)
+        super().save(*args, **kwargs)
 
 
 class Lesson(models.Model):
