@@ -69,14 +69,6 @@ class LessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         queryset_db = Lesson.objects.filter(date_lesson__month=month)
         auth_user = self.request.user
 
-        # id_perms_user = auth_user.groups.all().first().permissions.all().values_list('id', flat=True)
-        # print(list(id_perms_user))
-        # # id_perms_dir = [54, 55, 56, 57, 58, 59, 60, 61, 75, 76, 77, 78, 86, 87, 88, 89, 46, 47, 48, 49, 21, 22, 23, 24, 25, 26, 27, 28, 50, 51, 52, 53, 29, 33, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 79, 83, 84, 85, 80, 81, 82, 70, 74, 71, 72, 73]
-        # perms_obj = Permission.objects.filter(pk__in=id_perms_user)
-        # test_group = Group.objects.get(name='test')
-        # test_group.permissions.set(perms_obj)
-        # test_group.save()
-
         if queryset_db:
             context = get_content_if(auth_user, context, month, year, queryset_db, object_content, btn_add=True)
         else:
@@ -89,7 +81,6 @@ class LessonCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Lesson
     form_class = LessonFormCreate
     permission_required = 'mailing.add_lesson'
-    # success_url = reverse_lazy('mailing:creation_report',)
 
     # TODO реализовать def get_queryset передача в форму доступных слотов времени
 
@@ -288,9 +279,9 @@ class StaffDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
 class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления работника """
     model = User
+    form_class = UserProfileForm
     template_name = 'mailing/staff_form.html'
     permission_required = 'mailing.change_staffperson'
-    form_class = UserProfileForm
     success_url = reverse_lazy('mailing:staff_list', )
 
     def get_form_kwargs(self):
@@ -502,9 +493,9 @@ class StudDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
 class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления данных учащегося """
     model = User
+    form_class = UserProfileForm
     permission_required = 'mailing.change_student'
     template_name = 'mailing/stud_form.html'
-    form_class = UserProfileForm
     success_url = reverse_lazy('mailing:stud_list', )
 
     def get_form_kwargs(self):

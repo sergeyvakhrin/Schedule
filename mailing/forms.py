@@ -2,6 +2,7 @@ from datetime import datetime
 from itertools import pairwise
 from os import replace
 
+from django.contrib import admin
 from django.contrib.admin import widgets
 from django.contrib.admin.widgets import AdminDateWidget, FilteredSelectMultiple, ManyToManyRawIdWidget
 from django.core.cache import cache
@@ -28,11 +29,23 @@ class StyleMixin:
                 fild.widget.attrs['class'] = 'form-control'
 
 
-class LessonFormCreate(StyleMixin, ModelForm):
+class LessonFormCreate(StyleMixin, ModelForm, admin.ModelAdmin):
     """ Форма для создания урока """
+    # authors = forms.ModelMultipleChoiceField(queryset=User.objects.all(), widget=forms.CheckboxSelectMultiple)
+    # categories = forms.ModelMultipleChoiceField(
+    #     queryset=User.objects.all(),
+    #     widget=forms.CheckboxSelectMultiple
+    # )
+    # books = forms.ModelMultipleChoiceField(
+    #     queryset=User.objects.all(),
+    #     widget=admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+    # )
+    filter_horizontal = ['student', 'groupstudents']
+
     class Meta:
         model = Lesson
         exclude = ('is_active', 'add_lesson', 'disabled_true', 'change_disabled_true')
+
         widgets = {
             'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
             'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
@@ -44,6 +57,10 @@ class LessonFormCreate(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
+
+        # self.fields['student'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+        # self.fields['groupstudents'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+
 
         auth_user = self.request.user
 

@@ -31,6 +31,7 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода списка всех внесений денег """
     model = Balance
     permission_required = 'balance.view_balance'
+    paginate_by = 10
 
 
 class BalanceUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):

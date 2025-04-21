@@ -26,19 +26,19 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('email', 'avatar', 'first_name', 'last_name', 'date_of_birth', 'phone', 'tg_name', 'country', 'password1', 'password2')
+        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'password1', 'password2')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         super(UserRegisterForm, self).__init__(*args, **kwargs)
 
-        self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
-            'class': 'datepicker form-control',
-            'type': 'date',
-        }),
-            initial=self.fields['date_of_birth'],
-            label='Дата рождения',
-        )
+        # self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
+        #     'class': 'datepicker form-control',
+        #     'type': 'date',
+        # }),
+        #     initial=self.fields['date_of_birth'],
+        #     label='Дата рождения',
+        # )
 
     def clean_email(self):
         """ Проверяем почту на существование. """
@@ -60,7 +60,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name', 'date_of_birth', 'email', 'phone', 'tg_id', 'country')
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone')
 
     # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
 
@@ -76,13 +76,13 @@ class UserCreateForm(StyleMixin, UserCreationForm):
             self.student = None if self.student == "None" else self.student
 
 
-        self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
-            'class': 'datepicker form-control',
-            'type': 'date',
-        }),
-            initial=self.fields['date_of_birth'],
-            label='Дата рождения',
-        )
+        # self.fields['date_of_birth'] = forms.DateField(widget=forms.TextInput(attrs={
+        #     'class': 'datepicker form-control',
+        #     'type': 'date',
+        # }),
+        #     initial=self.fields['date_of_birth'],
+        #     label='Дата рождения',
+        # )
         
         if self.staffPerson == 'staffPerson':
             self.fields['status'].initial = 'staff'
@@ -130,7 +130,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance', 'is_active')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance', 'is_active')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',

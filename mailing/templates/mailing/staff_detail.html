@@ -11,23 +11,46 @@
             <img src="{{ object.name.avatar | media_filter }}">
 
             <div class="card-body">
-                <p class="card-text">Имя: {{ object.name.first_name }} {{ object.name.last_name }}</p>
+                {% if object.name.first_name or object.name.last_name %}
+                    <p class="card-text">{{ object.name.first_name }} {{ object.name.last_name }}</p>
+                {% else %}
+                    <p class="card-text">{{ object.name.email }}</p>
+                {% endif %}
+
                 {% if perms.mailing.add_staffperson %}
-                    <p class="card-text">Дата рождения: {{ object.name.date_of_birth }}</p>
-                    <p class="card-text">Почта: {{ object.name.email }}</p>
-                    <p class="card-text">Телефон: {{ object.name.phone }}</p>
-                    <p class="card-text">Телеграм: {{ object.name.tg_name }}</p>
+
+                    {% if object.name.date_of_birth %}
+                        <p class="card-text">Дата рождения: {{ object.name.date_of_birth }}</p>
+                    {% endif %}
+
+                        <p class="card-text">Почта: {{ object.name.email }}</p>
+
+                    {% if object.name.phone %}
+                        <p class="card-text">Телефон: {{ object.name.phone }}</p>
+                    {% endif %}
+
+                    {% if object.name.tg_name %}
+                        <p class="card-text">Телеграм Имя: {{ object.name.tg_name }}</p>
+                    {% endif %}
+
                 {% else %}
                     <p></p>
                 {% endif %}
-                <p class="card-text">Дисциплина: {{ object.discipline }}</p>
-                <p class="card-text">Описание: {{ object.description }}</p>
+
+                {% if object.discipline %}
+                    <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                {% endif %}
+
+                {% if object.description %}
+                    <p class="card-text">{{ object.description }}</p>
+                {% endif %}
+
                 {% if perms.mailing.add_staffperson %}
-                    <p class="card-text">Страна: {{ object.name.country }}</p>
-                    <p class="card-text">Почта подтверждена: {{ object.name.email_confirm }}</p>
-                    <p class="card-text">Телефон подтвержден: {{ object.name.phone_confirm }}</p>
-                    <p class="card-text">Телеграм подтвержден: {{ object.name.tg_confirm }}</p>
-                    <p class="card-text">Работает: {{ object.is_active }}</p>
+                    {% if object.is_active %}
+                        <p class="card-text">Работает</p>
+                    {% else %}
+                        <p class="card-text">Не работает</p>
+                    {% endif %}
                     <p class="card-text">Процент за урок: {{ object.salary }}%</p>
                     <a style="color:green;text-decoration: none;" href="{% url 'balance:user_balance_list' object.name.pk %}" class="card-text">Текущий баланс: {{ object.name.debt }}</a>
                     <a style="color:silver;text-decoration: none;" href="{% url 'balance:user_balance_all_list' object.name.pk %}" class="card-text">Баланс с учетом запланированных уроков: {{ object.name.cash_balance }}</a>
