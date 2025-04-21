@@ -1,6 +1,6 @@
 from django.db import models
 
-from users.models import User, resize_and_pad_image
+from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
 
@@ -16,7 +16,7 @@ CHOICES_SUMM = {
 class Sertificate(models.Model):
     """ Модель для поступления денег """
     name = models.CharField(max_length=50, verbose_name='Наименование', default="Сертификат", db_index=True)
-    image = models.ImageField(max_length=500, upload_to="sertificate/image/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE, db_index=True)
+    image = models.ImageField(max_length=500, upload_to="sertificate/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE, db_index=True)
     description = models.TextField(verbose_name='Описание', default='Сертификат является именным. Его может предъявить на оплату только тот, на кого зарегистрирован данный сертификат.', db_index=True)
     token = models.CharField(max_length=50, verbose_name='Токен сертификата', db_index=True)
     summa = models.IntegerField(verbose_name='Сумма сертификата', choices=CHOICES_SUMM, default=1000, db_index=True)
@@ -41,8 +41,8 @@ class Sertificate(models.Model):
             ('can_edit_user', 'can edit user'),
         ]
 
-    def save(self, *args, **kwargs):
-        if self.image:
-            self.image = resize_and_pad_image(self.image)
-        super().save(*args, **kwargs)
+    # def save(self, *args, **kwargs):
+    #     if self.image:
+    #         self.image = resize_and_pad_image(self.image)
+    #     super().save(*args, **kwargs)
 

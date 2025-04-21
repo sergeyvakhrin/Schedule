@@ -351,6 +351,19 @@
     }
   },
   {
+    "model": "admin.logentry",
+    "pk": 28,
+    "fields": {
+      "action_time": "2025-04-19T15:17:26.404Z",
+      "user": 1,
+      "content_type": 18,
+      "object_id": "13",
+      "object_repr": "Сергей Сергей",
+      "action_flag": 2,
+      "change_message": "[{\"changed\": {\"fields\": [\"\\u0424\\u043e\\u0442\\u043e\"]}}]"
+    }
+  },
+  {
     "model": "auth.permission",
     "pk": 1,
     "fields": {
@@ -1497,6 +1510,30 @@
   },
   {
     "model": "sessions.session",
+    "pk": "1cphh8ia4vxjmqukswaxwl86m4ym4b66",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAUBf-FtSFQuAJduvcbyOVlUQum0JXx322TLnR7Zs68icW1T3ZtcbE5kJEIRk6_o0P_iGUn4Y7lVqmvpS_Z0V2hB230WkN8Xg73LzBhm7a3S9yLqLUHMAKj0Z4nyRQM0iCawHTSUintkneATJwhqoBGbrIPjAvcoy22lmuxueRue55j6zi_LBm5ksBhGEBTMEoBl58vmDdGdQ:1u6Tp4:SWAJvKJOZLcv2QlvoToMK46f29R3Kutne1DLCTE77Yo",
+      "expire_date": "2025-05-04T12:30:58.677Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "3niun6mtn4wjaix4sspm80fr4bj7kemp",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAUBf-FtSFAL_TSpXu_gfC0qAVT6Mr479qkC92emTMvYuzWZ7O1uJocyETEQE6_o7P-HstOws2Wa6W-lr5mR3eFHrTRSw3xcT7cv8Bs2_x9ay840w4BLUTh-egVD2oYEzoXQAhEpZ0C0FHKGAIOMgEkb9EnNiSLe7TF1nItJpfcTc9LbN0uT0MmPoLkwATXlCHXWsH7A4TaRng:1u6Qgt:51HplRqgfksHOHLBaaSsrw3mBjNoIKfqLfqbHv9qvMs",
+      "expire_date": "2025-05-04T09:10:19.154Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "4wie8pvr7lzsl3z9kemeudhx299xqirr",
+    "fields": {
+      "session_data": ".eJxVjM0OgjAQhN-lZ9Nsf9hajt59hmahi1SlGFpOxncXEg56nO-bmbcItNYxrIWXkKJohRKnX9ZR_-C8i3infJtlP-e6pE7uFXnYIq9z5Ofl6P4djFTGbe0bttp4BrB8dppM4xWiN8YikoGomwFpsJ3aqAKzJdeBsr0i1GDY76eFS0lzDimnGmqauFSaXkG0ytkG0IFHCdp7APx8Ac5nRG0:1u67fU:sWEtKWcjqLw0Iy7THmq6aMo5rZ2lSDNjWuX54X7fXA8",
+      "expire_date": "2025-05-03T12:51:36.191Z"
+    }
+  },
+  {
+    "model": "sessions.session",
     "pk": "5q7scktvv38fnol3tva0lx94ybhqleps",
     "fields": {
       "session_data": ".eJxVjDsOwjAQBe_iGlnrXxKnpOcM1q4_xEAcFDsV4u4QKQW0b-bNiznc2uS2GleXAxuZ6NnpdyT091h2Em5Yrgv3S2lrJr4r_KCVX5YQH-fD_QtMWKfvOw0kRCCSg1TKUwDQRkdINsYOZVIgNRJZ9J0XygdACl4hyKQtQTBij9ZYa16KyyU31_Ica8P56dgoeq2t7bpecQECjNHvD9fVR0k:1u5pLd:xiZuJ700Pno2-ES2q2wT15sue1rIM4azTnZqBz3R24Q",
@@ -1509,6 +1546,38 @@
     "fields": {
       "session_data": ".eJxVjEsOwiAUAO_C2pBHgVK6dO8ZyANeLX7AFLoy3t2QdKHbmcm8mcO9rW6vtLkU2cwGYKdf6DHcKXcTb5ivhYeS25Y87wk_bOWXEulxPtq_wYp17d-IWsSglLRgJRjyoBSMBCagMMaDXEYKfhykJi2sR6EFGjlNAGQXkH1aqdZUsks5NdfSk2rD58uxWRilQSuQik_KCDPIzxdKI0V5:1u64Go:J69xaHuJmQ_r4xGjn5gfbdTzNi_Y89lr-ElAojTefiQ",
       "expire_date": "2025-05-03T09:13:54.932Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "5v45guyo3c5rqy6trtkjjfggersy44ep",
+    "fields": {
+      "session_data": ".eJxVjDsOwyAQRO9CHSEWMBiX6XMGtJh1TD4QGVxFuXtsyUVSznsz82Ye1zb7tdLiU2QDA3b6ZQHHO-VdxBvma-FjyW1Jge8VftjKLyXS43x0_w5mrPO2dh1pqRwJoam3ElXnwBinlDYGlYiymwxOOsBGQagt2SBAj4BGCkVuP61UayrZp5yab-lJteHz5dkAVndghbCGa9tLKeHzBc4xRGY:1u6YSS:e0yS4zEJlJj6eJgLxP65Q4RLjDfRb32EAIAB0HTkpHs",
+      "expire_date": "2025-05-04T17:27:56.605Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "5wtfmgz7xn82lxcl3y97r30rymzl9hhn",
+    "fields": {
+      "session_data": ".eJxVjs0OwiAQhN-FsyGwpbDt0bvPQBbYWPyhptCT8d21pge9zvfNZJ7C09omv1ZefE5iFKDF4TcMFK9cNpIuVM6zjHNpSw5yU-ROqzzNiW_H3f0bmKhOnzaTdUFxNJowOLY4DNboCEAuIhmFkDpUjgBNTIistBkUcVI2Rlbm-6pyrXkuPpfcfMt3ro3uDy9G7Uyve91ZlM4BaOheb4B2Rhw:1u6Tai:F2T3AK_JIfCj9Itvt5KCsDo2PnQdr7MYB1PSXdRtwx0",
+      "expire_date": "2025-05-04T12:16:08.866Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "7n8020vsp3kemyf8k80dfqk3j18ifpmv",
+    "fields": {
+      "session_data": ".eJxVjDsOwyAQRO9CHaHFfAwu0-cMaDHrmHwgMriKcvfYkouknPdm5s08rm32a6XFp8gGJtjplwUc75R3EW-Yr4WPJbclBb5X-GErv5RIj_PR_TuYsc7b2mlSnXQEoMj2HUrthDFOSmUMSoidngxOKoiNCpBb6gMINQo0HUhy-2mlWlPJPuXUfEtPqg2fL88G0SsNFrQx3FnttP18AYqOREw:1u6BAm:FdpjyFI5DswTusgxsyVM48T9GNEkBk2PVx9bfCMeOSs",
+      "expire_date": "2025-05-03T16:36:08.530Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "85d02hlwq06c58r2cis4yc8inzix3f4f",
+    "fields": {
+      "session_data": ".eJxVjLsSwiAUBf-F2mFCeKe09xsY4F4MaogTSOX47yZOCm3P7tkXcX5to1srLi4DGQgT5PQ7Bh_vWHYCN1-uM41zaUsOdFfoQSu9zICP8-H-BUZfx-0thGRCIjCQXGljNdNdlwz6lEwnOXgjUkrCIkQpwXAVOqMVBhtQG4jfaMVa81xcLrm5lieszU9PRwamt7rse9tTbhlX1rw_jIhGuw:1u6Tpc:oGRv8ult8pwNneLufBpzfsNdjaQ0BIvoDGZtDfcaI2s",
+      "expire_date": "2025-05-04T12:31:32.537Z"
     }
   },
   {
@@ -1561,6 +1630,14 @@
   },
   {
     "model": "sessions.session",
+    "pk": "iapjw3f732wx53sukdg4b0hbn19o16ez",
+    "fields": {
+      "session_data": ".eJxVjMsOwiAQRf-FtSEdHgW6dO83kAGmFrXUFLoy_rs26UK395x7Xszj1ia_VVp9TmxgEtjpdwwY71R2km5YrguPS2lrDnxX-EErvyyJHufD_QtMWKfvW0Ay0QFFiYiAHdgIRLa3mKCzsUtWCRMDBbTGjSSickJLYyWGsXc47tFKteal-Fxy8y3PVBvOT88GMEpD32mluZS9BifeH8agRxI:1u6Vyj:s_Wrv8FLs8seBbqnqFDTwJeM23Y2Wy34cGv486IVhVI",
+      "expire_date": "2025-05-04T14:49:05.389Z"
+    }
+  },
+  {
+    "model": "sessions.session",
     "pk": "mgu9rsymtm7hffin7ak30uyau25ug04r",
     "fields": {
       "session_data": ".eJxVjMsOwiAQRf-FtSHAQKEu3fsNZMoMFh_UCK6M_65NutDtPeeel4j47HN8Nn7EQmIvtBO733HCdOG6EjpjPS0yLbU_yiRXRW60yeNCfD1s7l9gxjZ_3-CZJoOWlE5BkyHnM6K3XhtWzuFAgadMKWRUefRgkwsACdgMLuswrtHGrZWlxlJLj73cuHW83aPYa2_tOGrljNQAygO8P7loRrg:1u5nsy:twLkzdyHHArkcz4G7SyM_wHOseLmNLuDuSFJqbvSkQo",
@@ -1593,14 +1670,6 @@
   },
   {
     "model": "sessions.session",
-    "pk": "qks863uyqu8u7gib8s9pi9th60j0fv43",
-    "fields": {
-      "session_data": ".eJxVjDsOwyAQRO9CHaHlYzAu0-cMaDHrmHwgMriKcvfYkouknPdm5s08rm32a6XFp8gGJtjplwUc75R3EW-Yr4WPJbclBb5X-GErv5RIj_PR_TuYsc7b2nWkpXIEoKm3ElXnhDFOKW0MKoiymwxOOoiNClBbsgGEHgUaCYrcflqp1lSyTzk139KTasPny7NBWN2BASstV9b2YM3nC85cRHM:1u660l:3CrgSSrk9E9Vt1_0pyKrUzvJhD4DGxna0_NE7Wvz-aU",
-      "expire_date": "2025-05-03T11:05:27.597Z"
-    }
-  },
-  {
-    "model": "sessions.session",
     "pk": "qxmap51ykzbzunqc7txmvimgt7yngha1",
     "fields": {
       "session_data": ".eJxVjMEOwiAQBf-FsyFQgUKP3v0GsrBbi1owhZ6M_26b9KDXNzPvzTysbfJrpcUnZAOTkp1-xwDxQXkneId8KzyW3JYU-K7wg1Z-LUjPy-H-HUxQp63WI6Dt0ChpbVQEwZydUWhkFDRCiBGd60Ifo0V1hnF0orNSaUfCSkQU-2mlWlPJPuXUfEsz1Qbzy7NB9ko5p410XAuzVf3nC9BsRzY:1u5p4d:Iyres0rQV92X3WFvT6Y_W8CM3uo7y7zHKt6YhgX33LM",
@@ -1621,6 +1690,14 @@
     "fields": {
       "session_data": ".eJxVjDsOwjAQBe_iGln-bexQ0nMGa-1d4wBypDipEHeHSCmgfTPzXiLitta4dV7iROIsNIjT75gwP7jthO7YbrPMc1uXKcldkQft8joTPy-H-3dQsddvbT1TMuhI6Rw0GQJfEL3z2rACwIECp0I5FFRl9NZlCNZmy2aAosMo3h8gQzhq:1u5nn4:D-_PH8GDlb-AvvnIZnFO-mCzRrjUfuxsIzSTR2NIdog",
       "expire_date": "2025-05-02T15:38:06.942Z"
+    }
+  },
+  {
+    "model": "sessions.session",
+    "pk": "z3bxo5khx9dcfytxkmedcjey48xgbetl",
+    "fields": {
+      "session_data": ".eJxVjssOwiAURP-FtSFcbkuhS_d-A-FxsailptCV8d9NTRe6nXNmMi9m3dYmu1VabY5sZNKw02_oXbhT2Um8uXJdeFhKW7Pnu8IPWvllifQ4H-7fwOTqtLdxECi9TsnppLEz3vhBCYgEUaNWaTCUQjIGiAIEmVQv0Imk0EHQ8fuqUq15KTaX3GzLM9Xm5qdlIwxdDz0IRC46lBreH25LRpc:1u6TVJ:1L5-WSoOYxMIUQWXlkJyOWy7kgUl_je1wzbPIb_cePo",
+      "expire_date": "2025-05-04T12:10:33.060Z"
     }
   },
   {
@@ -1707,6 +1784,28 @@
       "name": "Администратор",
       "description": "Администратор с правами администратора",
       "price": 1500.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 14,
+    "fields": {
+      "name": "Студия звукозаписи",
+      "description": "запись песен, сведение, песня под ключ",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 15,
+    "fields": {
+      "name": "Школа Раннего Музыкального Развития",
+      "description": "работа в группе с детьми от 3 до 5 лет с их родителями",
+      "price": 600.0,
       "is_active": true,
       "avatar": "mailing/avatar/pic.jpg"
     }
@@ -1815,8 +1914,41 @@
     "pk": 17,
     "fields": {
       "name": 21,
-      "discipline": null,
-      "description": "Описание",
+      "discipline": 6,
+      "description": "Вокал Ансамбль",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 18,
+    "fields": {
+      "name": 23,
+      "discipline": 14,
+      "description": "запись песен, сведение, песня под ключ",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 19,
+    "fields": {
+      "name": 24,
+      "discipline": 15,
+      "description": "работа в группе с детьми от 3 до 5 лет с их родителями",
+      "salary": "50",
+      "is_active": true
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 20,
+    "fields": {
+      "name": 29,
+      "discipline": 6,
+      "description": "Вокал",
       "salary": "50",
       "is_active": true
     }
@@ -1826,7 +1958,7 @@
     "pk": 3,
     "fields": {
       "name": 13,
-      "description": "Описание",
+      "description": "",
       "discount": "0",
       "is_active": true,
       "discipline": []
@@ -1837,6 +1969,72 @@
     "pk": 4,
     "fields": {
       "name": 19,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 5,
+    "fields": {
+      "name": 22,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 6,
+    "fields": {
+      "name": 25,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 7,
+    "fields": {
+      "name": 26,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 8,
+    "fields": {
+      "name": 28,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 9,
+    "fields": {
+      "name": 30,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 10,
+    "fields": {
+      "name": 31,
       "description": "Описание",
       "discount": "0",
       "is_active": true,
@@ -2670,7 +2868,7 @@
     "pk": 1,
     "fields": {
       "password": "pbkdf2_sha256$1000000$YLjJzNYl2pM6z8WAcMVBP1$932pT85+i8vtoKEErn9CZoL1Rp6X0TEz/ifGbL0T7Pk=",
-      "last_login": "2025-04-19T10:13:30.060Z",
+      "last_login": "2025-04-20T17:02:41.181Z",
       "is_superuser": true,
       "first_name": "Admin",
       "last_name": "SkyPro",
@@ -2784,7 +2982,7 @@
       "phone_confirm": false,
       "tg_confirm": true,
       "debt": 0.0,
-      "cash_balance": 0.0,
+      "cash_balance": 750.0,
       "is_active": true,
       "token": "e37d73a686945dfdf56955974d6a6d1b",
       "groups": [
@@ -2798,7 +2996,7 @@
     "pk": 13,
     "fields": {
       "password": "pbkdf2_sha256$1000000$plLInl5V4n6PMeJxKE8GQD$cUls8ALFtdY9QZuv7GjzSk+OG1nlWl/eqS8jxySnQ70=",
-      "last_login": "2025-04-18T09:11:43.258Z",
+      "last_login": "2025-04-18T09:11:43Z",
       "is_superuser": false,
       "first_name": "Сергей",
       "last_name": "Сергей",
@@ -2806,9 +3004,9 @@
       "date_joined": "2025-04-18T09:11:09Z",
       "email": "parlamentsv@mail.ru",
       "phone": null,
-      "tg_name": "@",
+      "tg_name": null,
       "tg_id": "960030035",
-      "avatar": "users/avatars/photo_5336902795980304081_y.jpg",
+      "avatar": "users/avatars/IMG_20250419_162644.jpg",
       "date_of_birth": "2025-04-10",
       "country": "RU",
       "status": "student",
@@ -2818,7 +3016,7 @@
       "debt": 0.0,
       "cash_balance": 0.0,
       "is_active": true,
-      "token": "c943085604ab86a4ecfae982d78d6090",
+      "token": "d625dcd178d34ea24f06ba81f57c8953",
       "groups": [
         5
       ],
@@ -2830,7 +3028,7 @@
     "pk": 14,
     "fields": {
       "password": "pbkdf2_sha256$1000000$5q8EQeZSNIURqvQpvTQ0eB$HH48Tv6dWguxIHhYgY08SB/8Os5R05Xunnoj5B3Gwso=",
-      "last_login": "2025-04-19T08:11:19.058Z",
+      "last_login": "2025-04-20T12:05:53.579Z",
       "is_superuser": false,
       "first_name": "Татьяна Владимировна",
       "last_name": "Сахарова",
@@ -2840,7 +3038,7 @@
       "phone": "89272127787",
       "tg_name": "@",
       "tg_id": "714327370",
-      "avatar": "users/avatars/1000002147.jpg",
+      "avatar": "users/avatars/DSC01836.jpg",
       "date_of_birth": "1972-07-01",
       "country": "RU",
       "status": "director",
@@ -2848,7 +3046,7 @@
       "phone_confirm": false,
       "tg_confirm": true,
       "debt": 0.0,
-      "cash_balance": 0.0,
+      "cash_balance": 3000.0,
       "is_active": true,
       "token": "f8645c15fc4b6bee10eaad6ad0418b7e",
       "groups": [
@@ -2872,7 +3070,7 @@
       "phone": "89277712331",
       "tg_name": "@",
       "tg_id": "867069027",
-      "avatar": "users/avatars/1000002148.jpg",
+      "avatar": "users/avatars/Мозгунова_Наталья_1.jpg",
       "date_of_birth": "1975-10-19",
       "country": "RU",
       "status": "staff",
@@ -2904,7 +3102,7 @@
       "phone": "89276177966",
       "tg_name": "@",
       "tg_id": "379175808",
-      "avatar": "users/avatars/1000002149.jpg",
+      "avatar": "users/avatars/Яйлян_Гаянэ.jpg",
       "date_of_birth": "1975-09-15",
       "country": "RU",
       "status": "staff",
@@ -2936,7 +3134,7 @@
       "phone": "89021832933",
       "tg_name": "@",
       "tg_id": "@maximusmax94",
-      "avatar": "users/avatars/1000002151.jpg",
+      "avatar": "users/avatars/DSC02118чб.jpg",
       "date_of_birth": "1994-07-16",
       "country": "RU",
       "status": "staff",
@@ -2968,7 +3166,7 @@
       "phone": "89277728917",
       "tg_name": "@",
       "tg_id": null,
-      "avatar": "users/avatars/1000002152.jpg",
+      "avatar": "users/avatars/Зудина_Ольга_1.jpg",
       "date_of_birth": "1972-12-18",
       "country": "RU",
       "status": "staff",
@@ -3054,7 +3252,7 @@
     "pk": 21,
     "fields": {
       "password": "pbkdf2_sha256$1000000$tk6oDOmCYeOfyitUNfD3UG$rHFL0xcMzIQ8zO4iM31eLE+N/8ThPTNFqNAbtl0NhzM=",
-      "last_login": "2025-04-19T08:50:39.468Z",
+      "last_login": "2025-04-20T12:16:08.606Z",
       "is_superuser": false,
       "first_name": "Анастасия Вячеславовна",
       "last_name": "Копнева",
@@ -3062,8 +3260,8 @@
       "date_joined": "2025-04-19T08:49:32.683Z",
       "email": "ankopneva@mail.ru",
       "phone": "89376650085",
-      "tg_name": "@",
-      "tg_id": null,
+      "tg_name": null,
+      "tg_id": "306490461",
       "avatar": "users/avatars/DSC06694_1.jpg",
       "date_of_birth": "1985-06-14",
       "country": "RU",
@@ -3082,15 +3280,333 @@
     }
   },
   {
+    "model": "users.user",
+    "pk": 22,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$s8ByBisyMuI5tP2uqgIUJT$iKstyIngwhhdCdpyJBP5G9aqfg1Wbzgkx72ZTIKnQTk=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "stud",
+      "last_name": "stud",
+      "is_staff": false,
+      "date_joined": "2025-04-19T16:30:00.746Z",
+      "email": "parlamentsv_stud@mail.ru",
+      "phone": null,
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/Птичка_с_видом_на_бассейн_mQh6rNT.jpg",
+      "date_of_birth": "2025-04-15",
+      "country": null,
+      "status": "student",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "38e5682cf8000c81eb164e6f17c50aed",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 23,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$X9GxSgVSzkY38Qn8iF6erc$axcMEhWvlUg7pVjOjd7rFwqJqgEtnys78Tn5qqYx/xw=",
+      "last_login": "2025-04-20T09:10:18.994Z",
+      "is_superuser": false,
+      "first_name": "Денис Александрович",
+      "last_name": "Кузнецов",
+      "is_staff": true,
+      "date_joined": "2025-04-20T09:07:38.232Z",
+      "email": "kuznetdenis@yandex.ru",
+      "phone": "89297167233",
+      "tg_name": null,
+      "tg_id": "1995599483",
+      "avatar": "users/avatars/Кузнецов_Денис_1.jpg",
+      "date_of_birth": "1973-10-07",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "be8eb2b2c9d577f83220f7859b1ed7b8",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 24,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$JDPb7fQ87KgknLDSe4vvfU$7DMj0QBGRx+RGgCK0//DI+R7y+aXeOa8lqeVrcqAfGs=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Светлана Юрьевна",
+      "last_name": "Смольникова",
+      "is_staff": true,
+      "date_joined": "2025-04-20T09:26:38.612Z",
+      "email": "ptizunja@yandex.ru",
+      "phone": "89063383403",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "",
+      "date_of_birth": "1975-10-20",
+      "country": null,
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "76468b8ac9ffcd8235c16974d2853a5f",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 25,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$2KqdnJDtfCqhm2pZBa5lJe$nsjLeIZlxHBtJEddEPPNpkRGQSErtMpzEAJMaR52whs=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Наталья",
+      "last_name": "Кравцова",
+      "is_staff": false,
+      "date_joined": "2025-04-20T09:54:53.595Z",
+      "email": "nenataza@mail.ru",
+      "phone": "+79272110724",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/1000082693.jpeg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "Ученик",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "1c84c5489e8900f8c240d56fbd100072",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 26,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$pq2eOXS4vDlJtrhtN2Mc3N$0iEx+jTSxGXCDbMYMlcNSPibaOPV7IvK4X22tZ3RbKc=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Дарья",
+      "last_name": "Смирнова",
+      "is_staff": false,
+      "date_joined": "2025-04-20T10:01:42.856Z",
+      "email": "iran-1949@mail.ru",
+      "phone": "89047486694",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "Ученик",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "16a885beb379cdaefa5604dfb016e5e7",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 27,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$aHoiWPQKUMJiZpYZviMuOF$iErGI5qKqUDTWE+5JKiCeZXxDhqzq/sQbtrOdB8OQz0=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Дарья",
+      "last_name": "Смирнова",
+      "is_staff": false,
+      "date_joined": "2025-04-20T10:01:44.514Z",
+      "email": "Iran-1949@mail.ru",
+      "phone": "89047486694",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "Ученик",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": null,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 28,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$711UkeKNSz9vnmJFsGu4v9$38cOXnUpzsunNG3NrUmJv3h0zBie9F7F59h47q9CTU0=",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Мария",
+      "last_name": "Правосудова",
+      "is_staff": false,
+      "date_joined": "2025-04-20T11:34:53.060Z",
+      "email": "marysia83@rambler.ru",
+      "phone": "89608442659",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/IMG_4745.jpeg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "Ученик",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "4fa8c8c14c66abe500051960521a7394",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 29,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$egQHiKbSJV78bHtjtZs06o$hL50FrVVMjOzur6WtTdGBQIFxtJNqSuaDW38OCi42Ss=",
+      "last_login": "2025-04-20T12:10:31.295Z",
+      "is_superuser": false,
+      "first_name": "Наталья Владимировна",
+      "last_name": "Сорокина",
+      "is_staff": true,
+      "date_joined": "2025-04-20T12:08:27.453Z",
+      "email": "sirocco_gold@mail.ru",
+      "phone": "89252721814",
+      "tg_name": null,
+      "tg_id": "1175185889",
+      "avatar": "users/avatars/Сорокина_Наталья_1.jpg",
+      "date_of_birth": "1982-02-22",
+      "country": "RU",
+      "status": "staff",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": true,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "1005711db6baff5784acae220f0b8b5b",
+      "groups": [
+        4
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 30,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$QU5CZfW1E59AL3gKo2M07p$rwWo1EcN4l9+Tq01+cuVA2LS5l9PSIUiQLgL6jVF5q0=",
+      "last_login": "2025-04-20T12:27:46.188Z",
+      "is_superuser": false,
+      "first_name": "Екатерина",
+      "last_name": "Седлецкая",
+      "is_staff": false,
+      "date_joined": "2025-04-20T12:27:17.318Z",
+      "email": "sedletskaja.ekaterina@yandex.ru",
+      "phone": "+79093636767",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "Ученик",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "0b4830ff3561ad0b31a0c85260f61ed0",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 31,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$gqihRvK9fX7gD4ibfCyxbm$sWrxX/5dnkAGA3chU7gUE5F3yOaxs6kGz4W25zvfMuY=",
+      "last_login": "2025-04-20T14:43:45.823Z",
+      "is_superuser": false,
+      "first_name": "Lilia",
+      "last_name": "Rudenko",
+      "is_staff": false,
+      "date_joined": "2025-04-20T14:43:34.227Z",
+      "email": "liliarudenko1972@gmail.com",
+      "phone": "89033330050",
+      "tg_name": null,
+      "tg_id": null,
+      "avatar": "users/avatars/pic.jpg",
+      "date_of_birth": null,
+      "country": null,
+      "status": "Ученик",
+      "email_confirm": false,
+      "phone_confirm": false,
+      "tg_confirm": false,
+      "debt": 0.0,
+      "cash_balance": 0.0,
+      "is_active": true,
+      "token": "c8d8bc15c903eef763f15aaac418051f",
+      "groups": [
+        5
+      ],
+      "user_permissions": []
+    }
+  },
+  {
     "model": "blog.blog",
     "pk": 1,
     "fields": {
       "title": "XXI ОТЧЁТНЫЙ КОНЦЕРТ ЧЕРНО-БЕЛОЕ",
       "post": "27 апреля в 18.30 приглашаем на 21 ОТЧЕТНЫЙ концерт СТудии Вокала СТВ \"ЧЁРНО-БЕЛОЕ \" в бар-клуб ШТАНЫ\r\nЭтот концерт- вокально-инструментальное party в стиле РОК-ДЖАЗ🔥 с \"живым\" звуком и кавер группой  Courage style (Кураж стайл).\r\n\r\nО чем мы в этот раз поразмышляем вместе с вами?\r\nЧеловеку всегда хочется занять твердую позицию и сказать — это Черное или Белое, круглое или квадратное. Но самое сложное в жизни — понять, что ответы никогда не лежат в области одной или другой крайней точки. Это всегда баланс, твоя собственная уникальная формула. \r\n\r\nКоличество зрителей ограничено, за билетами обращайтесь к участникам концерта или по тел. +79179775199 Екатерина Панова. \r\nС нетерпением ждём встречи со своими зрителями и близкими людьми!@@",
-      "image": "blog/1000002154.jpg",
-      "views_count": 4,
+      "image": "blog/афиша.jpg",
+      "views_count": 9,
       "created_at": "2025-04-18T16:22:17.418Z",
-      "updated_at": "2025-04-19T08:35:26.943Z",
+      "updated_at": "2025-04-20T11:49:54.457Z",
       "is_published": true,
       "owner": 14
     }
@@ -3101,10 +3617,10 @@
     "fields": {
       "title": "СТУДИЯ ЗВУКОЗАПИСИ STV 🎙",
       "post": "Студия звукозаписи СТВ- это аккустически подготовленное помещение для достижения великолепного звучания вашего голоса с качественным оборудованием и профессиональным звукорежиссером.\r\nМноголетний опыт сотрудничества с Денисом Кузнецовым и более 160 записанных совместно с ним песен- это абсолютная уверенность в наилучшем результате. \r\n\r\nКузнецов Денис Александрович \r\nРуководитель звукозаписывающей студии\r\nВыпускник Нижегородской консерватории по классу скрипки. Там же закончил аспирантуру ассистентуру стажировку по классу “камерный ансамбль”.\r\nИграл в камерном муниципальном оркестре”Солисты Нижнего Новгорода “.\r\nРаботал концертмейстером и солистом в Тольяттинском симфоническом оркестре..\r\nУчастник и создатель дуэта “Шеннон”,Проекта “Денс Мафия”.Действующий участник квартета Ярослава Сапожинского “ JEO Бэнд”.\r\nС 2016 года плотно работаю со звуком на базе тон-студии “ 5 элемент “\r\nЧем может быть полезен?\r\n-Запись вокала\r\n-Запись любого инструмента.\r\n-Изготовление аранжировки \r\n-Песня под ключ. Придумывание слов, музыки и аранжировки.\r\nПриглашаем оценить все преимущества и записать свой голос в Студии звукозаписи СТВ.\r\nТел. 89022900333",
-      "image": "blog/1000002158.jpg",
-      "views_count": 2,
+      "image": "blog/DSC03747.jpg",
+      "views_count": 5,
       "created_at": "2025-04-18T16:31:57.592Z",
-      "updated_at": "2025-04-19T10:13:33.201Z",
+      "updated_at": "2025-04-20T09:30:01.277Z",
       "is_published": true,
       "owner": 14
     }
@@ -3115,10 +3631,10 @@
     "fields": {
       "title": "🧋🫘ВОКАЛ или ЭКОНОМИЯ НА ВРАЧАХ И МЕДИКАМЕНТАХ? 🎤",
       "post": "📍ЗАНЯТИЯ ВОКАЛОМ – отличный способ выразить себя и раскрасить жизнь новыми красками!\r\n‼️ Но очень немногие знают, что помимо эмоций радости и прилива сил после каждого занятия, можно существенно вырастить себя как личность и в разы улучшить состояние своего здоровья.\r\n\r\n1⃣ Развитие личности через вокал:\r\nЗанятия вокалом требуют физической и психологической работы. \r\nКак после фитнеса - прилив сил, легкость и гордость за себя! Только в вокале бонусом мы ещё освобождаемся от зажимов, которые накопили в течении жизни и обретаем уверенность в себе! \r\n\r\n2⃣ Здоровье благодаря вокалу:\r\nЗанятия ВОКАЛОМ это тренировка дыхательной системы и выработка красивой осанки. Укрепятся мышцы гортани и грудной клетки. Астма или бронхит обойдут вас стороной. \r\nНаладится состояние здоровья в целом. ❓Каким образом? \r\n✅ Во первых вокал - это массаж внутренних органов а пропевание определённых звуков способствует профилактике различных органов. \r\n\r\n✔️Например:\r\n\r\n🔷 пропевание буквы «А» отлично снимает спазмы, положительно влияет на сердечную мышцу и желчный пузырь; \r\n🔶 буква «И» воздействует на кишечник, глаза, нос и уши; \r\n🔷 «О» купирует сердечные проблемы и активизирует деятельность поджелудочной железы;\r\n 🔶 «У» положительно влияет на органы дыхания, а также на половые органы мужчин и женщин; \r\n🔷 «Ы» избавляет от болезней ушей и нормализует дыхание; \r\n🔶 «Э» хорошо сказывается на функциональности головного мозга\r\n\r\n3⃣ Экономия на походах к врачам:\r\nЗанятия вокалом могут снизить уровень стресса, улучшить настроение и повысить иммунитет. Позитивные эмоции – залог красоты и здоровья. \r\n\r\n🪩 Таким образом, регулярное пение не только экономит на походах к врачам, но и способствует общему улучшению физического и психического состояния.\r\n\r\n🪷 Вокал – это путь к координальным изменениям в своей жизни!",
-      "image": "blog/1000002159.jpg",
-      "views_count": 1,
+      "image": "blog/7ca306bfaeb2d25c775c35c836a59d4d.png",
+      "views_count": 4,
       "created_at": "2025-04-18T16:39:56.101Z",
-      "updated_at": "2025-04-19T08:27:11.901Z",
+      "updated_at": "2025-04-20T11:59:05.915Z",
       "is_published": true,
       "owner": 14
     }

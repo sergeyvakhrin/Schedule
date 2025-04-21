@@ -2,7 +2,7 @@ django
 black
 ipython
 django-stubs
-psycopg2-binary
+psycopg2
 pillow
 pytils
 flake8

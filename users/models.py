@@ -57,21 +57,21 @@ class User(AbstractUser):
             ("Can_edit_is_active", "Can edit is active"),
         ]
 
-    def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
-        super().save(*args, **kwargs)
+    # def save(self, *args, **kwargs):
+    #     if self.avatar:
+    #         self.avatar = resize_and_pad_image(self.avatar)
+    #     super().save(*args, **kwargs)
 
 
-def resize_and_pad_image(image, target_size=(1024, 768), background_color=(0, 0, 0)):
-    # Изменяет размер изображения и заполняет пустоты белым цветом.
-    img = Image.open(image)
-    img = img.convert('RGB')
-
-    # Изменяем размер изображения с сохранением пропорций
-    img.thumbnail(target_size, Image.Resampling.LANCZOS)
-    img_io = BytesIO()
-    img.save(img_io, 'JPEG', quality=70)
-    new_image_file = ContentFile(img_io.getvalue(), name=image.name)
-    return new_image_file
+# def resize_and_pad_image(image, target_size=(1024, 768), background_color=(0, 0, 0)):
+#     # Изменяет размер изображения и заполняет пустоты белым цветом.
+#     img = Image.open(image)
+#     img = img.convert('RGB')
+#
+#     # Изменяем размер изображения с сохранением пропорций
+#     img.thumbnail(target_size, Image.Resampling.LANCZOS)
+#     img_io = BytesIO()
+#     img.save(img_io, 'JPEG', quality=70)
+#     new_image_file = ContentFile(img_io.getvalue(), name=image.name)
+#     return new_image_file
 
