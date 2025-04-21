@@ -33,7 +33,7 @@
                 {% if object.discipline.all %}
                     <p class="card-text">Дисциплины:
                                         {% for discip in object.discipline.all %}
-                                            {{ discip }}
+                                            {{ discip }},
                                         {% endfor %}
                     </p>
                 {% endif %}

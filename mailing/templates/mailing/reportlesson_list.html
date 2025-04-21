@@ -22,13 +22,13 @@
 
                         <div class="card-body">
                             {% if object.lesson %}
-                            <p class="card-text">{{ object.lesson.date_lesson }} {{ object.lesson.time_lesson }}</p>
-                            <p class="card-text">{{ object.lesson.audience }} {{ object.lesson.discipline }}</p>
-                            <p class="card-text">{{ object.report }}</p>
+                                <p class="card-text">{{ object.lesson.date_lesson }} {{ object.lesson.time_lesson }}</p>
+                                <p class="card-text">{% if object.lesson.audience %} Аудитория: {{ object.lesson.audience }} {% endif %} <br>Дисциплина: {{ object.lesson.discipline }}</p>
+                                <p class="card-text">{{ object.report }}</p>
                             {% else %}
-                            <p class="card-text">{{ object.date_lesson }} {{ object.time_lesson }}</p>
-                            <p class="card-text">{{ object.audience }} {{ object.discipline }}</p>
-                            <p class="card-text">{{ object.report }}</p>
+                                <p class="card-text">{{ object.date_lesson }} {{ object.time_lesson }}</p>
+                                <p class="card-text">{{ object.audience }} {{ object.discipline }}</p>
+                                <p class="card-text">{{ object.report }}</p>
                             {% endif %}
                             <div class="d-flex justify-content-between align-items-center">
 

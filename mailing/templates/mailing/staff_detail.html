@@ -37,8 +37,12 @@
                     <p></p>
                 {% endif %}
 
-                {% if object.discipline %}
-                    <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                {% if object.discipline.all %}
+                            <p class="card-text">Дисциплина:
+                                        {% for discip in object.discipline.all %}
+                                            {{ discip }},
+                                        {% endfor %}
+                            </p>
                 {% endif %}
 
                 {% if object.description %}

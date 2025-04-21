@@ -26,9 +26,15 @@
                         {% else %}
                             <p class="card-text">{{ object.name.email }}</p>
                         {% endif %}
-                        {% if object.discipline %}
-                            <p class="card-text">{{ object.discipline }}</p>
+
+                        {% if object.discipline.all %}
+                            <p class="card-text">Дисциплина:
+                                        {% for discip in object.discipline.all %}
+                                            {{ discip }},
+                                        {% endfor %}
+                            </p>
                         {% endif %}
+
                         <p class="card-text">{{ object.description | slice:":100" }}</p>
                         {% if perms.mailing.change_staffperson %}
                             {% if object.is_active %}

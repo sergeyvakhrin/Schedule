@@ -6,7 +6,7 @@ from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audi
 
 @admin.register(StaffPerson)
 class StaffPersonAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
+    list_display = ('id', 'name', 'description', 'salary', 'is_active')
     list_per_page = 20
 
     # def delete_queryset(self, request, queryset):

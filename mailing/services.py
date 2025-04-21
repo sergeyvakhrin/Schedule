@@ -330,17 +330,18 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
                 lessons_list_name = []
                 # next(lesson_in_date_timeslot.iterator())
                 for lesson in lesson_in_date_timeslot: # Весь блок занимает 0,007 сек на итерацию, 360 итераций!!!!!!!!!!!!!!!!!!!!!
+                    if lesson.discipline is not None:
+                        color_type = 'outline-' if lesson.is_active else ''
+                        if lesson.audience:
+                            color = lesson.audience.color
+                            text_color = 'color: black;' if lesson.audience.color == 'light' else ''
+                        else:
+                            text_color = ''
+                            color = 'dark'
 
-                    color_type = 'outline-' if lesson.is_active else ''
-                    if lesson.audience:
-                        color = lesson.audience.color
-                        text_color = 'color: black;' if lesson.audience.color == 'light' else ''
-                    else:
-                        text_color = ''
-                        color = 'dark'
-
-                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
-                    lessons_list_name.append(slot)
+                        # slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                        slot = f'<a style="{text_color}height:;width:80px;{color}" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                        lessons_list_name.append(slot)
 
                 if btn_add and lesson.add_lesson:
                     # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
@@ -419,7 +420,8 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
                     student_group_list = get_student_group_list(lesson)
                     staff_person = get_staff_person(lesson)
 
-                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
+                    # slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
+                    slot = f'<a style="{text_color}height:;width:80px;{color}" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                     temp_list.append(slot)
                 else:
                     _, disabled_true, _ = perms_user_validate(auth_user)

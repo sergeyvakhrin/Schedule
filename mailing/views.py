@@ -515,7 +515,7 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         return context_data
 
     def form_valid(self, form):
-        """ Выводим в одном окне две формы моделей StaffPerson и User """
+        """ Выводим в одном окне две формы моделей Student и User """
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():

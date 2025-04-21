@@ -36,7 +36,7 @@ class Discipline(models.Model):
 class StaffPerson(models.Model):
     """ Класс для модели Работника Школы """
     name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE, related_name='user_staff', db_index=True)
-    discipline = models.ForeignKey(Discipline, **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
+    discipline = models.ManyToManyField(Discipline, **NULLABLE, verbose_name='Дисциплина',related_name='staff_discipline', db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(50), validators=PERCENTAGE_VALIDATOR, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Работает", db_index=True)
@@ -97,9 +97,9 @@ class GroupStudents(models.Model):
 class Audience(models.Model):
     """ Класс для модели Аудитории """
     CHOICES_AUDIENCE = {"primary": "Синий", "light": "Белый", "success": "Зеленый", "secondary": "Серый",
-                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой"}
+                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", 'background-color: #808000': 'Оливковый'}
     name = models.CharField(max_length=50, verbose_name='Название аудитории', unique=True, db_index=True)
-    color = models.CharField(max_length=20, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info', db_index=True)
+    color = models.CharField(max_length=100, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info', db_index=True)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Доступна", db_index=True)
