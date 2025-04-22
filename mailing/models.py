@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from decimal import Decimal
@@ -197,3 +199,26 @@ class DateSchedule(models.Model):
     class Meta:
         verbose_name = "Дневное расписание"
         verbose_name_plural = "Дневные расписания"
+
+
+class SingUpLesson(models.Model):
+    """ Модель для записи на уроки """
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, verbose_name='Учащийся', **NULLABLE)
+    guest = models.CharField(max_length=255, verbose_name='ФИО', **NULLABLE)
+    phone = models.CharField(max_length=35, verbose_name='Телефон', **NULLABLE)
+    discipline = models.ForeignKey(Discipline, on_delete=models.SET_NULL, verbose_name='Дисциплина урока', **NULLABLE)
+    date_lesson = models.DateField(verbose_name='Желаемая дата урока', default=None)
+    time_lesson = models.TimeField(verbose_name='Желаемое время урока', choices=CHOICES_TIME_LESSON)
+    description = models.TextField(verbose_name="Примечание", **NULLABLE)
+    is_active = models.BooleanField(default=False, verbose_name="Запись отработана")
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
+
+    def __str__(self):
+        """ Строковое представление данных """
+        return f"{self.date_lesson} {self.time_lesson} {self.discipline}"
+
+    class Meta:
+        verbose_name = "Запись на урок"
+        verbose_name_plural = "Записи на уроки"
+

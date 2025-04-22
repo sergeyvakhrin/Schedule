@@ -21,15 +21,22 @@
                             <li><a class="dropdown-item" href="{% url 'users:user_create' %}?None?None?None?None?None?None?None?None?None?None">Новый пользователь</a></li>
                             <hr>
                         {% endif %}
-                        {% if perms.sertificate.add_sertificate %}
-                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Все сертификаты</a></li>
-                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_create' %}">Добавить сертификат</a></li>
-                            <li><a class="dropdown-item" href="{% url 'sertificate:generation_sertificate_create' %}">Генерация сертификатов</a></li>
-                            <hr>
-                        {% else %}
-                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Сертификаты</a></li>
+<!--                        {% if perms.sertificate.add_sertificate %}-->
+<!--                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Все сертификаты</a></li>-->
+<!--                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_create' %}">Добавить сертификат</a></li>-->
+<!--                            <li><a class="dropdown-item" href="{% url 'sertificate:generation_sertificate_create' %}">Генерация сертификатов</a></li>-->
+<!--                            <hr>-->
+<!--                        {% else %}-->
+<!--                            <li><a class="dropdown-item" href="{% url 'sertificate:sertificate_list' %}">Сертификаты</a></li>-->
+<!--                            <hr>-->
+<!--                        {% endif %}-->
+
+                        {% if perms.mailing.view_singuplesson %}
+                            <li><a class="dropdown-item" href="{% url 'mailing:singup_list' %}">Записи на урок</a></li>
                             <hr>
                         {% endif %}
+
+
                         {% if perms.balance.add_balance %}
                             <li><a class="dropdown-item" href="{% url 'balance:balance_create_student' %}">Внесение денег</a></li>
                             <li><a class="dropdown-item" href="{% url 'balance:balance_create_staff' %}">Выплата денег</a></li>

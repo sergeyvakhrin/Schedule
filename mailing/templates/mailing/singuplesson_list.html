@@ -1,0 +1,62 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+        {% if perms.mailing.view_singuplesson %}
+
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'mailing:singup_list_not_active' %}"> Не обработанные записи </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'mailing:singup_list_is_active' %}"> Обработанные записи </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'mailing:singup_list' %}"> Все записи на уроки </a>
+        {% endif %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+
+            {% for object in object_list %}
+
+            <a class="btn" href="{% url 'mailing:singup_update' object.pk %}">
+            <div class="col">
+                <div class="card shadow-sm">
+
+                    <div class="card-body">
+
+                        {% if object.user %}
+                            <p class="card-text">Записавшийся: {{ object.user.last_name }} {{ object.user.first_name }}</p>
+                        {% else %}
+                            <p class="card-text">Записавшийся: {{ object.guest }}</p>
+                        {% endif %}
+
+                        {% if object.user.phone %}
+                            <p class="card-text">Телефон: {{ object.user.phone }}</p>
+                        {% else %}
+                            {% if object.phone %}
+                                <p class="card-text">Телефон: {{ object.phone }}</p>
+                            {% else %}
+                                 <p class="card-text">Телефон: не указан</p>
+                            {% endif %}
+                        {% endif %}
+
+                        <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+
+                        <p class="card-text">Желаемая дата и время: {{ object.date_lesson }} {{ object.time_lesson }}</p>
+
+                        {% if object.description %}
+                            <p class="card-text">Примечание: {{ object.description }}</p>
+                        {% endif %}
+
+                        {% if object.is_active %}
+                            <p class="card-text">Урок назначен</p>
+                        {% else %}
+                            <p class="card-text">Урок не назначен</p>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

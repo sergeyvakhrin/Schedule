@@ -128,4 +128,6 @@ class ConfigSchoolUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления настроек """
     class Meta:
         model = ConfigSchool
-        fields = '__all__'
+        # fields = '__all__'
+        # fields = ['name', 'inn', 'ogrn', 'rs', 'bik', 'bank', 'ks', 'address', 'director', 'buhgalter', 'okved', 'phone', 'description', 'period_day', 'period_week', 'period_month']
+        exclude = ('sertificate_reneration', )

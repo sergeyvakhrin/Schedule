@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from mailing.forms import AdminLessonForm
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, SingUpLesson
 
 
 @admin.register(StaffPerson)
@@ -79,7 +79,10 @@ class LessonAdmin(admin.ModelAdmin):
         self.message_user(request, f'Изменено {count} записей')
 
 
-
+@admin.register(SingUpLesson)
+class SingUpLessonAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'guest', 'phone', 'discipline', 'date_lesson', 'time_lesson', 'description', 'is_active')
+    list_per_page = 20
 
 
 

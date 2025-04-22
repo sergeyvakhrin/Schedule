@@ -27,30 +27,33 @@ from balance.services import create_balance, delete_balance, get_balance, update
 from blog.models import Blog
 from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
-    ReportLessonForm
+    ReportLessonForm, SingUpLessonUser, SingUpLessonGuest, SingUpLessonUpdate
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
-    CHOICES_TIME_LESSON, ReportLesson
+    CHOICES_TIME_LESSON, ReportLesson, SingUpLesson
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
     get_student_group_list, get_staff_person, create_period_lesson, lesson_report_delete, perms_user_validate, \
-    get_staff, get_day_content, message_ot_users
+    get_staff, get_day_content, message_to_users
 from users.forms import UserProfileForm
 from users.models import User
 
 
 def home(request):
     """ Контроллер стартовой страницы """
-    blogs = Blog.objects.filter(is_published=True).order_by('?')
-    if blogs:
-        blog_1 = next(blogs.iterator())
-    else:
-        blog_1 = None
+    # blogs = Blog.objects.filter(is_published=True).order_by('?')
+    # if blogs:
+    #     blog_1 = next(blogs.iterator())
+    # else:
+    #     blog_1 = None
+
+    discip = Discipline.objects.filter(is_active=True).order_by('name')
 
     context = {
-        'blog_list': blogs.order_by('?')[:3],
-        'blog_1': blog_1,
-        'blog_all': blogs.order_by('?'),
+        # 'blog_list': blogs.order_by('?')[:3],
+        # 'blog_1': blog_1,
+        # 'blog_all': blogs.order_by('?'),
+        'discip': discip,
     }
     return render(request, 'mailing/home.html', context)
 
@@ -100,7 +103,7 @@ class LessonCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         lesson = self.object
 
         if lesson.period is None:
-            message_ot_users([lesson], staffperson, student_list, group_list)
+            message_to_users([lesson], staffperson, student_list, group_list, 0)
 
         create_balance(lesson, student_list, group_list, staffperson, price)
 
@@ -201,7 +204,7 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         price = self.object.price
         lesson = self.objectlesson = self.object
 
-        message_ot_users([lesson], staffperson, student_list, group_list)
+        message_to_users([lesson], staffperson, student_list, group_list, 1)
 
         update_balance(lesson, student_list, group_list, staffperson, price)
 
@@ -352,10 +355,10 @@ class DiscipListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     template_name = 'mailing/discip_list.html'
 
 
-class DiscipDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
+class DiscipDetailView(DetailView):
     """ Контроллер деталей дисциплин """
     model = Discipline
-    permission_required = 'mailing.view_discipline'
+    # permission_required = 'mailing.view_discipline'
     template_name = 'mailing/discip_detail.html'
 
     # TODO: Добавить в вывод формы список преподавателей дисциплины
@@ -653,9 +656,72 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         return context
 
 
+######################################################
 
 
+class SingUpLessonListView(ListView):
+    """ Контроллер вывода всех записей на уроки """
+    model = SingUpLesson
+    permission_required = 'mailing.view_singuplesson'
+
+    def get_queryset(self):
+        """ Сортируем по полю is_active """
+        return SingUpLesson.objects.all().order_by('is_active')
 
 
+class SingUpLessonIsActiveListView(ListView):
+    """ Вывод обработанных записей на уроки """
+    model = SingUpLesson
+    permission_required = 'mailing.view_singuplesson'
 
+    def get_queryset(self):
+        """ Сортируем по полю is_active """
+        return SingUpLesson.objects.filter(is_active=True)
+
+
+class SingUpLessonNotActiveListView(ListView):
+    """ Вывод не обработанных записей на уроки """
+    model = SingUpLesson
+    permission_required = 'mailing.view_singuplesson'
+
+    def get_queryset(self):
+        """ Сортируем по полю is_active """
+        return SingUpLesson.objects.filter(is_active=False)
+
+
+class SingUpLessonUpdateView(UpdateView):
+    """ Контроллер изменения записи на урок  """
+    model = SingUpLesson
+    form_class = SingUpLessonUpdate
+    permission_required = 'mailing.change_singuplesson'
+    template_name = 'mailing/singuplesson_form.html'
+    success_url = reverse_lazy('mailing:singup_list', )
+
+
+class SingUpLessonUserCreateView(CreateView):
+    """ Контроллер создания записи на урок для зарегистрированного пользователя """
+    model = SingUpLesson
+    form_class = SingUpLessonUser
+    template_name = 'mailing/singuplesson_form.html'
+    success_url = reverse_lazy('mailing:home', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(SingUpLessonUserCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+
+class SingUpLessonGuestCreateView(CreateView):
+    """ Контроллер создания записи на урок для не зарегистрированного пользователя """
+    model = SingUpLesson
+    form_class = SingUpLessonGuest
+    template_name = 'mailing/singuplesson_form.html'
+    success_url = reverse_lazy('mailing:home', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(SingUpLessonGuestCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
 

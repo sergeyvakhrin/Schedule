@@ -1,5 +1,6 @@
 from django.db import models
 
+from mailing.models import Discipline, StaffPerson
 from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
@@ -11,6 +12,11 @@ CHOICES_SUMM = {
         5000: 5000,
         10000: 10000,
     }
+
+QUANTITY_VISITS = {
+    5: 5,
+    10: 10
+}
 
 
 class Sertificate(models.Model):
@@ -45,4 +51,28 @@ class Sertificate(models.Model):
     #     if self.image:
     #         self.image = resize_and_pad_image(self.image)
     #     super().save(*args, **kwargs)
+
+
+class Subscription(models.Model):
+    """ Модель абонементов на посещение """
+    discipline = models.ForeignKey(Discipline, on_delete=models.CASCADE, verbose_name='Дисциплина')
+    staff = models.ForeignKey(StaffPerson, on_delete=models.CASCADE, verbose_name='Преподаватель')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Ученик', **NULLABLE)
+    quantity_visits = models.PositiveIntegerField(verbose_name='На сколько посещений', choices=QUANTITY_VISITS, default=5)
+    price = models.PositiveIntegerField(verbose_name='Стоимость абонемента') # TODO: Добавить проверку, что бы не было значения Ноль
+    count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
+    is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
+
+    def __str__(self):
+        return f'{self.user.name} {self.discipline.name} {self.staff.name}'
+
+    class Meta:
+        verbose_name = "Абонемент"
+        verbose_name_plural = "Абонементы"
+
+
+
+
 

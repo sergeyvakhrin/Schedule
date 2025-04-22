@@ -23,15 +23,15 @@
                 {% if object.description %}
                     <p class="card-text">{{ object.description }}</p>
                 {% endif %}
-                {% if perms.mailing.change_groupstudents %}
-                    {% if object.is_active %}
-                        <p class="card-text">Учатся</p>
-                    {% else %}
-                        <p class="card-text">Не учатся</p>
-                    {% endif %}
-                {% else %}
-                    <p></p>
-                {% endif %}
+<!--                {% if perms.mailing.change_groupstudents %}-->
+<!--                    {% if object.is_active %}-->
+<!--                        <p class="card-text">Учатся</p>-->
+<!--                    {% else %}-->
+<!--                        <p class="card-text">Не учатся</p>-->
+<!--                    {% endif %}-->
+<!--                {% else %}-->
+<!--                    <p></p>-->
+<!--                {% endif %}-->
                 <p></p>
                 <hr>
                 <div class="d-flex justify-content-between align-items-center">
