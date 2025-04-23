@@ -2,7 +2,7 @@ from datetime import datetime
 import secrets
 from django.db.models import Sum, Q
 
-from balance.models import Balance
+from balance.models import Balance, Subscription
 from config.settings import ADMIXTURE_SIZE
 from users.models import User
 
@@ -11,11 +11,14 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
     """ Делаем запись в модели Balance """
     list_for_bulk_create = []
 
-    for student in student_list:
-        subscripton = 1
+    count_subscription = 0
 
-        if subscripton:
+    for student in student_list:
+        subscription = Subscription.objects.filter(student=student, staff=staffperson, discipline=lesson.discipline, is_active=False).order_by('created_at').first()
+
+        if subscription:
             amount = 0
+            count_subscription += 1
         else:
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
@@ -37,11 +40,21 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
     users_id = list(users_id)
     users = User.objects.filter(pk__in=users_id)
     for user in users:
+
+        subscription = Subscription.objects.filter(student=user.student, staff=staffperson, discipline=lesson.discipline, is_active=False).order_by('date_lesson', 'time_lesson').first()
+        if subscription:
+            amount = 0
+            count_subscription += 1
+        else:
+            amount = -price * (100 - float(student.discount)) / 100
+            subscription = None
+
         list_for_bulk_create.append(Balance(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=user,
-            amount=-price * (100 - float(user.student.discount)) / 100,
+            amount=amount,
+            subscription=subscription,
             lesson=lesson
         ))
 
@@ -50,7 +63,7 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=staffperson.name,
-            amount=(price * len(list_for_bulk_create)) * float(staffperson.salary) / 100,
+            amount=(price * (len(list_for_bulk_create) - count_subscription)) * float(staffperson.salary) / 100,
             lesson=lesson
         ))
 

@@ -21,26 +21,31 @@ class Subscription(models.Model):
     price = models.PositiveIntegerField(verbose_name='Стоимость абонемента')
     count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
     is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
+
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
 
     def __str__(self):
-        return f'{self.student} {self.discipline.name} {self.staff.name}'
+        return f'Абонемент'
 
     class Meta:
         verbose_name = "Абонемент"
         verbose_name_plural = "Абонементы"
 
-    # def save(self, *args, **kwargs):
-    #     balance_count = Balance.objects.filter(subscription=self).count()
-    #     self.count_visits = balance_count
-    #
-    #     if self.quantity_visits == self.count_visits:
-    #         self.is_active = True
-    #     if self.quantity_visits > self.count_visits:
-    #         self.is_active = False
-    #
-    #     super().save(*args, **kwargs)
+    def save(self, *args, **kwargs):
+        """ Автоматическое изменение полей """ # TODO: Необходимо тестировать этот функционал!!!!!
+        super().save(*args, **kwargs)
+
+        balance_count = Balance.objects.filter(subscription=self).count()
+        self.count_visits = balance_count
+
+        if self.quantity_visits == self.count_visits:
+            self.is_active = True
+        if self.quantity_visits > self.count_visits:
+            self.is_active = False
+
+        super().save(*args, **kwargs)
+
 
 
 class Balance(models.Model):

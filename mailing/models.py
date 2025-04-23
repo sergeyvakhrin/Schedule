@@ -38,6 +38,7 @@ class Discipline(models.Model):
 class StaffPerson(models.Model):
     """ Класс для модели Работника Школы """
     name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE, related_name='user_staff', db_index=True)
+    # name = models.OneToOneField(User, verbose_name='Персонал', on_delete=models.CASCADE, db_index=True)
     discipline = models.ManyToManyField(Discipline, **NULLABLE, verbose_name='Дисциплина',related_name='staff_discipline', db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(50), validators=PERCENTAGE_VALIDATOR, db_index=True)
