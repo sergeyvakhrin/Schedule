@@ -44,8 +44,8 @@
                             <hr>
                         {% endif %}
 
-                        {% if perms.sertificate.view_subscription %}
-                            <li><a class="dropdown-item" href="{% url 'sertificate:subscription_list_is_active' %}">Абонементы</a></li>
+                        {% if perms.balance.view_subscription %}
+                            <li><a class="dropdown-item" href="{% url 'balance:subscription_list_is_active' %}">Абонементы</a></li>
                             <hr>
                         {% endif %}
 

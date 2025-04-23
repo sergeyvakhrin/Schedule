@@ -5,20 +5,20 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        {% if perms.sertificate.add_subscription %}
-            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'sertificate:subscription_create' %}"> Добавить абонемент </a>
+        {% if perms.balance.add_subscription %}
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'balance:subscription_create' %}"> Добавить абонемент </a>
             <hr>
         {% endif %}
-        {% if perms.sertificate.view_subscription %}
-            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'sertificate:subscription_list_is_active' %}"> Абонементы </a>
-            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:subscription_list_not_active' %}"> Использованные абонементы </a>
-            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'sertificate:subscription_list' %}"> Все абонементы </a>
+        {% if perms.balance.view_subscription %}
+            <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'balance:subscription_list_is_active' %}"> Абонементы </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:subscription_list_not_active' %}"> Использованные абонементы </a>
+            <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:subscription_list' %}"> Все абонементы </a>
         {% endif %}
 
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 mt-1">
 
-            {% if perms.sertificate.view_subscription %}
+            {% if perms.balance.view_subscription %}
             {% for object in object_list %}
 
             <div class="col">
@@ -32,11 +32,11 @@
                         <hr>
                         <p class="card-text">Использовано: {{ object.count_visits }}</p>
                        <div class="btn-group">
-                        {% if perms.sertificate.change_subscription %}
-                            <a class="btn btn-primary"  href="{% url 'sertificate:subscription_update' object.pk %}" role="button"> Изменить </a>
+                        {% if perms.balance.change_subscription %}
+                            <a class="btn btn-primary"  href="{% url 'balance:subscription_update' object.pk %}" role="button"> Изменить </a>
                         {% endif %}
 <!--                        {% if perms.sertificate.delete_subscription %}-->
-<!--                            <a class="btn btn-primary" href="{% url 'sertificate:subscription_delete' object.pk %}" role="button"> Удалить </a>-->
+<!--                            <a class="btn btn-primary" href="{% url 'balance:subscription_delete' object.pk %}" role="button"> Удалить </a>-->
 <!--                        {% endif %}-->
                     </div>
                     </div>

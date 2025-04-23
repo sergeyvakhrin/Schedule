@@ -12,11 +12,20 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
     list_for_bulk_create = []
 
     for student in student_list:
+        subscripton = 1
+
+        if subscripton:
+            amount = 0
+        else:
+            amount = -price * (100 - float(student.discount)) / 100
+            subscription = None
+
         list_for_bulk_create.append(Balance(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=student.name,
-            amount=-price * (100 - float(student.discount)) / 100,
+            amount=amount,
+            subscription=subscription,
             lesson=lesson
         ))
 

@@ -2,7 +2,7 @@ from mailing.forms import StyleMixin
 from django.forms import ModelForm
 from django import forms
 
-from sertificate.models import Sertificate, Subscription
+from sertificate.models import Sertificate
 from users.models import User
 
 
@@ -65,43 +65,3 @@ class SertificateGenerationForm(StyleMixin, ModelForm):
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         super(SertificateGenerationForm, self).__init__(*args, **kwargs)
-
-
-class SubscriptionCreateForm(StyleMixin, ModelForm):
-    """ Форма для ручного добавления сертификатов """
-    class Meta:
-        model = Subscription
-        fields = '__all__'
-
-    def __init__(self, *args, **kwargs):
-        """ Получаем доступ к request """
-        self.request = kwargs.pop('request')
-        super(SubscriptionCreateForm, self).__init__(*args, **kwargs)
-
-        self.fields['count_visits'].widget = forms.HiddenInput()
-        self.fields['is_active'].widget = forms.HiddenInput()
-
-
-class SubscriptionUpdateForm(StyleMixin, ModelForm):
-    """ Форма для ручного добавления сертификатов """
-    class Meta:
-        model = Subscription
-        fields = '__all__'
-
-    def __init__(self, *args, **kwargs):
-        """ Получаем доступ к request """
-        self.request = kwargs.pop('request')
-        super(SubscriptionUpdateForm, self).__init__(*args, **kwargs)
-
-        auth_user = self.request.user
-
-        self.fields['count_visits'].disabled = True
-
-        if not auth_user.has_perm('sertificate.delete_subscription'):
-            self.fields['is_active'].disabled = True
-
-
-
-
-
-

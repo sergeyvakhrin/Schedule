@@ -3,9 +3,10 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
+from balance.models import Subscription
 from config.settings import TOKEN_SERTIFICATE_SIZE
-from sertificate.forms import SertificateForm, SertificateGenerationForm, SertificateCreateForm, SubscriptionCreateForm, SubscriptionUpdateForm
-from sertificate.models import Sertificate, Subscription
+from sertificate.forms import SertificateForm, SertificateGenerationForm, SertificateCreateForm
+from sertificate.models import Sertificate
 from sertificate.services import generation_sertificate
 
 import secrets
@@ -140,92 +141,6 @@ class SertificateDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteV
     model = Sertificate
     permission_required = 'sertificate.delete_sertificate'
     success_url = reverse_lazy('sertificate:sertificate_list')
-
-
-#############################################################################
-
-
-class SubscriptionListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
-    """ Контроллер вывода всех абонементов """
-    model = Subscription
-    permission_required = 'sertificate.view_subscription'
-    template_name = 'sertificate/subscription_list.html'
-
-    def get_queryset(self):
-        """ Сортируем по полю is_active """
-        auth_user = self.request.user
-        if auth_user.status == 'student':
-            student = auth_user.student
-            return Subscription.objects.filter(student=student).order_by('-is_active')
-        return Subscription.objects.all().order_by('-is_active')
-
-
-class SubscriptionIsActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
-    """ Вывод не использованных абонементов """
-    model = Subscription
-    permission_required = 'sertificate.view_subscription'
-    template_name = 'sertificate/subscription_list.html'
-
-    def get_queryset(self):
-        """ Сортируем по полю is_active """
-        auth_user = self.request.user
-        if auth_user.status == 'student':
-            student = auth_user.student
-            return Subscription.objects.filter(student=student, is_active=False)
-        return Subscription.objects.filter(is_active=False)
-
-
-class SubscriptionNotActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
-    """ Вывод использованных абонементов """
-    model = Subscription
-    permission_required = 'sertificate.view_subscription'
-    template_name = 'sertificate/subscription_list.html'
-
-    def get_queryset(self):
-        """ Сортируем по полю is_active """
-        auth_user = self.request.user
-        if auth_user.status == 'student':
-            student = auth_user.student
-            return Subscription.objects.filter(student=student, is_active=True)
-        return Subscription.objects.filter(is_active=True)
-
-
-class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
-    """ Контроллер изменения абонементов """
-    model = Subscription
-    form_class = SubscriptionUpdateForm
-    permission_required = 'sertificate.change_subscription'
-    template_name = 'sertificate/subscription_form.html'
-    success_url = reverse_lazy('sertificate:subscription_list_is_active', )
-
-    def get_form_kwargs(self):
-        """ Передаем авторизированного пользователя в forms """
-        kwargs = super(SubscriptionUpdateView, self).get_form_kwargs()
-        kwargs['request'] = self.request
-        return kwargs
-
-
-class SubscriptionCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
-    """ Контроллер создания абонементов """
-    model = Subscription
-    form_class = SubscriptionCreateForm
-    permission_required = 'sertificate.add_subscription'
-    template_name = 'sertificate/subscription_form.html'
-    success_url = reverse_lazy('sertificate:subscription_list_is_active', )
-
-    def get_form_kwargs(self):
-        """ Передаем авторизированного пользователя в forms """
-        kwargs = super(SubscriptionCreateView, self).get_form_kwargs()
-        kwargs['request'] = self.request
-        return kwargs
-
-
-class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
-    """ Контроллер удаления абонементов """
-    model = Subscription
-    permission_required = 'sertificate.delete_subscription'
-    success_url = reverse_lazy('sertificate:subscription_list_is_active', )
-
 
 
 

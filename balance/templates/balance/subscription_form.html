@@ -23,9 +23,9 @@
                                 </button>
 
                                 {% if object %}
-                                    <a class="btn btn-primary" href="{% url 'sertificate:subscription_list_is_active' %}" role="button">Вернуться</a>
-                                    {% if perms.sertificate.delete_subscription %}
-                                        <a class="btn btn-primary" href="{% url 'sertificate:subscription_delete' object.pk %}" role="button">Удалить</a>
+                                    <a class="btn btn-primary" href="{% url 'balance:subscription_list_is_active' %}" role="button">Вернуться</a>
+                                    {% if perms.balance.delete_subscription %}
+                                        <a class="btn btn-primary" href="{% url 'balance:subscription_delete' object.pk %}" role="button">Удалить</a>
                                     {% endif %}
                                 {% endif %}
 

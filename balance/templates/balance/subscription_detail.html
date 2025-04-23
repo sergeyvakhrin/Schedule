@@ -1,0 +1,24 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+{% block content %}
+
+
+<div class="album py-3 bg-body-tertiary">
+    <div class="container">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+                <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                <p class="card-text">Преподаватель: {{ object.staff }}</p>
+                <p class="card-text">Ученик: {{ object.student }}</p>
+                <p class="card-text">Количество посещений: {{ object.quantity_visits }}</p>
+                <p class="card-text">Цена: {{ object.price }}</p>
+                <hr>
+                <p class="card-text">Использовано: {{ object.count_visits }}</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

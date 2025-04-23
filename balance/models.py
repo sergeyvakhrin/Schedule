@@ -1,10 +1,46 @@
 from django.db import models
 
-from mailing.models import Lesson
+from mailing.models import Lesson, Discipline, StaffPerson, Student
 from users.models import User
 
 
 NULLABLE = {"null": True, "blank": True}
+
+QUANTITY_VISITS = {
+    5: 5,
+    10: 10
+}
+
+
+class Subscription(models.Model):
+    """ Модель абонементов на посещение """
+    discipline = models.ForeignKey(Discipline, on_delete=models.CASCADE, verbose_name='Дисциплина')
+    staff = models.ForeignKey(StaffPerson, on_delete=models.CASCADE, verbose_name='Преподаватель')
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, verbose_name='Ученик')
+    quantity_visits = models.PositiveIntegerField(verbose_name='На сколько посещений', choices=QUANTITY_VISITS, default=5)
+    price = models.PositiveIntegerField(verbose_name='Стоимость абонемента')
+    count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
+    is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
+
+    def __str__(self):
+        return f'{self.student} {self.discipline.name} {self.staff.name}'
+
+    class Meta:
+        verbose_name = "Абонемент"
+        verbose_name_plural = "Абонементы"
+
+    # def save(self, *args, **kwargs):
+    #     balance_count = Balance.objects.filter(subscription=self).count()
+    #     self.count_visits = balance_count
+    #
+    #     if self.quantity_visits == self.count_visits:
+    #         self.is_active = True
+    #     if self.quantity_visits > self.count_visits:
+    #         self.is_active = False
+    #
+    #     super().save(*args, **kwargs)
 
 
 class Balance(models.Model):
@@ -16,6 +52,7 @@ class Balance(models.Model):
     date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE, db_index=True)
     time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, verbose_name='Абонемент', **NULLABLE)
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
 

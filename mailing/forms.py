@@ -335,6 +335,9 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         date_now = datetime.now()
         if datetime_lesson > date_now:
             raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')
+
+        # Работаем с Абонементом и балансами ученика и учителя если урок завершен
+
         return cleaned_data
 
 
