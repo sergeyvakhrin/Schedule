@@ -1,6 +1,6 @@
 from django.db import models
 
-from mailing.models import Discipline, StaffPerson
+from mailing.models import Discipline, StaffPerson, Student
 from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
@@ -57,7 +57,7 @@ class Subscription(models.Model):
     """ Модель абонементов на посещение """
     discipline = models.ForeignKey(Discipline, on_delete=models.CASCADE, verbose_name='Дисциплина')
     staff = models.ForeignKey(StaffPerson, on_delete=models.CASCADE, verbose_name='Преподаватель')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Ученик', **NULLABLE)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, verbose_name='Ученик')
     quantity_visits = models.PositiveIntegerField(verbose_name='На сколько посещений', choices=QUANTITY_VISITS, default=5)
     price = models.PositiveIntegerField(verbose_name='Стоимость абонемента') # TODO: Добавить проверку, что бы не было значения Ноль
     count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)

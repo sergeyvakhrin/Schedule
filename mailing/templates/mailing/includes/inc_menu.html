@@ -43,6 +43,12 @@
                             <li><a class="dropdown-item" href="{% url 'balance:balance_list' %}">Все внесения/выплаты</a></li>
                             <hr>
                         {% endif %}
+
+                        {% if perms.sertificate.view_subscription %}
+                            <li><a class="dropdown-item" href="{% url 'sertificate:subscription_list_is_active' %}">Абонементы</a></li>
+                            <hr>
+                        {% endif %}
+
                         <li><a class="dropdown-item" href="{% url 'mailing:staff_list' %}">Преподаватели</a></li>
                         <li><a class="dropdown-item" href="{% url 'mailing:stud_list' %}">Ученики</a></li>
                         <li><a class="dropdown-item" href="{% url 'mailing:group_list' %}">Группы</a></li>

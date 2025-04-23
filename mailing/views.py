@@ -659,7 +659,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
 ######################################################
 
 
-class SingUpLessonListView(ListView):
+class SingUpLessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех записей на уроки """
     model = SingUpLesson
     permission_required = 'mailing.view_singuplesson'
@@ -669,7 +669,7 @@ class SingUpLessonListView(ListView):
         return SingUpLesson.objects.all().order_by('is_active')
 
 
-class SingUpLessonIsActiveListView(ListView):
+class SingUpLessonIsActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Вывод обработанных записей на уроки """
     model = SingUpLesson
     permission_required = 'mailing.view_singuplesson'
@@ -679,7 +679,7 @@ class SingUpLessonIsActiveListView(ListView):
         return SingUpLesson.objects.filter(is_active=True)
 
 
-class SingUpLessonNotActiveListView(ListView):
+class SingUpLessonNotActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Вывод не обработанных записей на уроки """
     model = SingUpLesson
     permission_required = 'mailing.view_singuplesson'
@@ -689,7 +689,7 @@ class SingUpLessonNotActiveListView(ListView):
         return SingUpLesson.objects.filter(is_active=False)
 
 
-class SingUpLessonUpdateView(UpdateView):
+class SingUpLessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер изменения записи на урок  """
     model = SingUpLesson
     form_class = SingUpLessonUpdate

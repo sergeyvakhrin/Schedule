@@ -29,7 +29,7 @@ class StyleMixin:
                 fild.widget.attrs['class'] = 'form-control'
 
 
-class LessonFormCreate(StyleMixin, ModelForm, admin.ModelAdmin):
+class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
     # authors = forms.ModelMultipleChoiceField(queryset=User.objects.all(), widget=forms.CheckboxSelectMultiple)
     # categories = forms.ModelMultipleChoiceField(
@@ -40,7 +40,7 @@ class LessonFormCreate(StyleMixin, ModelForm, admin.ModelAdmin):
     #     queryset=User.objects.all(),
     #     widget=admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
     # )
-    filter_horizontal = ['student', 'groupstudents']
+    # filter_horizontal = ['student', 'groupstudents']
 
     class Meta:
         model = Lesson
