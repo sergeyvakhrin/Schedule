@@ -36,9 +36,6 @@ class Subscription(models.Model):
         """ Автоматическое изменение полей """ # TODO: Необходимо тестировать этот функционал!!!!!
         super().save(*args, **kwargs)
 
-        balance_count = Balance.objects.filter(subscription=self).count()
-        self.count_visits = balance_count
-
         if self.quantity_visits == self.count_visits:
             self.is_active = True
         if self.quantity_visits > self.count_visits:

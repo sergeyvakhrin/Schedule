@@ -19,6 +19,8 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
         if subscription:
             amount = 0
             count_subscription += 1
+            subscription.count_visits = subscription.count_visits + 1
+            subscription.save()
         else:
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
@@ -45,6 +47,8 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
         if subscription:
             amount = 0
             count_subscription += 1
+            subscription.count_visits = subscription.count_visits + 1
+            subscription.save()
         else:
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
@@ -68,12 +72,15 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
         ))
 
     Balance.objects.bulk_create(list_for_bulk_create)
+
     return True
 
 
 def update_balance(lesson, student_list, group_list, staffperson, price):
     """ Обновляем записи в таблице Balance """
     balance_list = Balance.objects.filter(lesson=lesson)
+
+    subscription_count_visits_update(balance_list)
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
@@ -87,6 +94,8 @@ def delete_balance(lesson):
     """ Удаляем записи из таблицы Balance """
     balance_list = Balance.objects.filter(lesson=lesson)
 
+    subscription_count_visits_update(balance_list)
+
     # Удаляем записи в таблице Balance
     balance_list.delete()
     return True
@@ -95,9 +104,34 @@ def delete_balance(lesson):
 def delete_balance_period_lesson(lesson_list_pk):
     """ Удаляем записи из таблицы Balance периодических уроков """
     balance_list = Balance.objects.filter(lesson__pk__in=lesson_list_pk)
+    print('На удаление:', balance_list)
+
+    subscription_count_visits_update(balance_list)
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
+    return True
+
+
+def subscription_count_visits_update(balance_list):
+    """ Обновляем количество посещений по абонементу при изменении в уроках """
+    for balance in balance_list:
+        print('Перебор "списка на удаление":', balance, balance.subscription)
+        if balance.subscription:
+            print(balance.subscription)
+            # Если есть уроки на будущее с момента покупки абонемента, подходящие под освободившийся абонемент, то распределяем этот абонемент на будущие уроки
+            # future_balance = Balance.objects.filter(user=balance.user, subscription=None, ...).order_by('date_lesson', 'time_lesson').first()
+            #
+            # if future_balance:
+            #     future_balance.subscription = balance.subscription
+            #     future_balance.amount = 0
+            #     future_balance.save()
+            #     continue
+
+            subscription = balance.subscription
+            subscription.count_visits -= 1
+            subscription.save()
+
     return True
 
 

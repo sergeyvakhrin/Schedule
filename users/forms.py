@@ -145,9 +145,6 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         auth_user = self.request.user
         user = self.instance
 
-        print(auth_user)
-        print(user.status)
-
         get_balance(user)
 
         self.fields['debt'].disabled = True

@@ -962,9 +962,9 @@ def create_period_lesson(self):
 def lesson_report_delete():
     """ Функция удаления созданных периодических уроков """
     report_list = ReportLesson.objects.filter(report='Создан')
-    pk_list = [report.lesson.pk for report in report_list]
-    Lesson.objects.filter(pk__in=pk_list).delete()
+    pk_list = [report.lesson.pk if report.lesson else None for report in report_list] # Проверяем, урок мог быть ранее удален
     delete_balance_period_lesson(pk_list)
+    Lesson.objects.filter(pk__in=pk_list).delete()
     ReportLesson.objects.all().delete()
     return True
 

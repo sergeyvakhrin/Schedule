@@ -275,7 +275,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
 
             for student in student_list:
                 group_list = self.instance.groupstudents.all()
-                print(group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
+                print('БАГ!!!', group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
                 # TODO: Вероятно нужно валидировать эти два поля совместно в def clean(self)
                 for group in group_list:
                     students_in_group_list = group.users.values_list('id', flat=True)
