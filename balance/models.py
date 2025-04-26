@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import models
 
 from mailing.models import Lesson, Discipline, StaffPerson, Student
@@ -21,6 +23,7 @@ class Subscription(models.Model):
     price = models.PositiveIntegerField(verbose_name='Стоимость абонемента')
     count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
     is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
+    date_bay = models.DateField(verbose_name='Дата покупки абонемента', default=datetime.datetime.now().date())
 
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
@@ -33,7 +36,7 @@ class Subscription(models.Model):
         verbose_name_plural = "Абонементы"
 
     def save(self, *args, **kwargs):
-        """ Автоматическое изменение полей """ # TODO: Необходимо тестировать этот функционал!!!!!
+        """ Автоматическое изменение полей """
         super().save(*args, **kwargs)
 
         if self.quantity_visits == self.count_visits:
@@ -50,7 +53,7 @@ class Balance(models.Model):
     user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE, db_index=True)
     amount = models.FloatField(verbose_name="Сумма", default=0, db_index=True)
     sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE, db_index=True)
-    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, db_index=True)
+    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson', db_index=True)
     date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE, db_index=True)
     time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)

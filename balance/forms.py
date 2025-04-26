@@ -161,7 +161,7 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
 
         auth_user = self.request.user
 
-        self.fields['count_visits'].disabled = True
+        # self.fields['count_visits'].disabled = True
 
         if not auth_user.has_perm('balance.delete_subscription'):
             self.fields['is_active'].disabled = True

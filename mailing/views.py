@@ -202,7 +202,8 @@ class LessonUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         group_list = self.object.groupstudents.all()
         staffperson = self.object.staffPerson
         price = self.object.price
-        lesson = self.objectlesson = self.object
+        # lesson = self.objectlesson = self.object  # TODO: странная запись, а главное все работало с ней
+        lesson = self.object
 
         message_to_users([lesson], staffperson, student_list, group_list, 1)
 

@@ -12,6 +12,7 @@ from django import forms
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_time
 
+from balance.models import Balance
 from balance.services import create_balance
 from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson, SingUpLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \

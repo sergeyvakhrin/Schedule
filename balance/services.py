@@ -4,6 +4,7 @@ from django.db.models import Sum, Q
 
 from balance.models import Balance, Subscription
 from config.settings import ADMIXTURE_SIZE
+from mailing.models import Lesson
 from users.models import User
 
 
@@ -19,12 +20,26 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
         if subscription:
             amount = 0
             count_subscription += 1
-            subscription.count_visits = subscription.count_visits + 1
-            subscription.save()
+            # subscription.count_visits = subscription.count_visits + 1
+            # subscription.save()
         else:
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
 
+        Balance.objects.create(
+            date_lesson=lesson.date_lesson,
+            time_lesson=lesson.time_lesson,
+            user=student.name,
+            amount=amount,
+            subscription=subscription,
+            lesson=lesson
+        )
+        if subscription:
+            subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
+            subscription.save()
+
+        # Добавляется в список для подсчета зп работника. Зп зависит от кол-ва учеников на уроке без абонемента.
+        # Можно заменить на обычный count_user += 1
         list_for_bulk_create.append(Balance(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
@@ -47,12 +62,26 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
         if subscription:
             amount = 0
             count_subscription += 1
-            subscription.count_visits = subscription.count_visits + 1
-            subscription.save()
+            # subscription.count_visits = subscription.count_visits + 1
+            # subscription.save()
         else:
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
 
+        Balance.objects.create(
+            date_lesson=lesson.date_lesson,
+            time_lesson=lesson.time_lesson,
+            user=user,
+            amount=amount,
+            subscription=subscription,
+            lesson=lesson
+        )
+        if subscription:
+            subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
+            subscription.save()
+
+        # Добавляется в список для подсчета зп работника. Зп зависит от кол-ва учеников на уроке без абонемента.
+        # Можно заменить на обычный count_user += 1
         list_for_bulk_create.append(Balance(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
@@ -63,15 +92,22 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
         ))
 
     if staffperson:
-        list_for_bulk_create.append(Balance(
+        Balance.objects.create(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=staffperson.name,
             amount=(price * (len(list_for_bulk_create) - count_subscription)) * float(staffperson.salary) / 100,
             lesson=lesson
-        ))
+        )
+        # list_for_bulk_create.append(Balance(
+        #     date_lesson=lesson.date_lesson,
+        #     time_lesson=lesson.time_lesson,
+        #     user=staffperson.name,
+        #     amount=(price * (len(list_for_bulk_create) - count_subscription)) * float(staffperson.salary) / 100,
+        #     lesson=lesson
+        # ))
 
-    Balance.objects.bulk_create(list_for_bulk_create)
+    # Balance.objects.bulk_create(list_for_bulk_create)
 
     return True
 
@@ -79,58 +115,85 @@ def create_balance(lesson, student_list, group_list, staffperson, price):
 def update_balance(lesson, student_list, group_list, staffperson, price):
     """ Обновляем записи в таблице Balance """
     balance_list = Balance.objects.filter(lesson=lesson)
-
-    subscription_count_visits_update(balance_list)
+    subscription_id = balance_list.values_list('subscription', flat=True)
+    subscription_id_set = set(subscription_id)
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
 
     # Создаем новые записи в таблице Balance и плюсуем балансы пользователей
     create_balance(lesson, student_list, group_list, staffperson, price)
+
+    # Обновляем данные в таблице Subscription
+    subscription_count_visits_update(subscription_id_set)
     return True
 
 
 def delete_balance(lesson):
     """ Удаляем записи из таблицы Balance """
     balance_list = Balance.objects.filter(lesson=lesson)
-
-    subscription_count_visits_update(balance_list)
+    subscription_id = balance_list.values_list('subscription', flat=True)
+    subscription_id_set = set(subscription_id)
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
+
+    # Обновляем данные в таблице Subscription
+    subscription_count_visits_update(subscription_id_set)
     return True
 
 
 def delete_balance_period_lesson(lesson_list_pk):
     """ Удаляем записи из таблицы Balance периодических уроков """
     balance_list = Balance.objects.filter(lesson__pk__in=lesson_list_pk)
-    print('На удаление:', balance_list)
-
-    subscription_count_visits_update(balance_list)
+    subscription_id = balance_list.values_list('subscription', flat=True)
+    subscription_id_set = set(subscription_id)
 
     # Удаляем записи в таблице Balance
     balance_list.delete()
+
+    # Обновляем данные в таблице Subscription
+    subscription_count_visits_update(subscription_id_set)
     return True
 
 
-def subscription_count_visits_update(balance_list):
+def subscription_count_visits_update(subscription_id_set):
     """ Обновляем количество посещений по абонементу при изменении в уроках """
-    for balance in balance_list:
-        print('Перебор "списка на удаление":', balance, balance.subscription)
-        if balance.subscription:
-            print(balance.subscription)
-            # Если есть уроки на будущее с момента покупки абонемента, подходящие под освободившийся абонемент, то распределяем этот абонемент на будущие уроки
-            # future_balance = Balance.objects.filter(user=balance.user, subscription=None, ...).order_by('date_lesson', 'time_lesson').first()
-            #
-            # if future_balance:
-            #     future_balance.subscription = balance.subscription
-            #     future_balance.amount = 0
-            #     future_balance.save()
-            #     continue
+    subscription_id_list = list(subscription_id_set)
 
-            subscription = balance.subscription
-            subscription.count_visits -= 1
-            subscription.save()
+    subscription_list = Subscription.objects.filter(pk__in=subscription_id_list)
+    for subscription in subscription_list:
+        subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
+        subscription.save()
+
+        # Если есть уроки на будущее с момента покупки абонемента, подходящие под освободившийся абонемент, то распределяем этот абонемент на будущие уроки
+        new_distribution_subscription(subscription)
+
+    return True
+
+
+def new_distribution_subscription(subscription):
+    """ Распределение абонемента на будущий урок, если освободилось посещение в абонементе и есть урок на будущее с даты покупки абонемента """
+    student = subscription.student
+    discipline = subscription.discipline
+    staff = subscription.staff
+    date_bay_subscription = subscription.date_bay
+    lessons = Lesson.objects.filter(discipline=discipline, staffPerson=staff, student=student, date_lesson__gte=date_bay_subscription, is_active=False).order_by('date_lesson', 'time_lesson')
+    for lesson in lessons:
+        balances = lesson.balance_lesson.filter(user__status='student', subscription=None)
+        if balances:
+
+            balance_list = Balance.objects.filter(lesson=lesson)
+            student_list = lesson.student.all()
+            group_list = lesson.groupstudents.all()
+            staffperson = lesson.staffPerson
+            price = lesson.price
+
+            # Удаляем записи в таблице Balance
+            balance_list.delete()
+
+            # Создаем новые записи в таблице Balance и плюсуем балансы пользователей
+            create_balance(lesson, student_list, group_list, staffperson, price)
 
     return True
 
