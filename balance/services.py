@@ -167,7 +167,7 @@ def subscription_count_visits_update(subscription_id_set):
         subscription.save()
 
         # Если есть уроки на будущее с момента покупки абонемента, подходящие под освободившийся абонемент, то распределяем этот абонемент на будущие уроки
-        new_distribution_subscription(subscription)
+        # new_distribution_subscription(subscription)
 
     return True
 
@@ -178,22 +178,30 @@ def new_distribution_subscription(subscription):
     discipline = subscription.discipline
     staff = subscription.staff
     date_bay_subscription = subscription.date_bay
-    lessons = Lesson.objects.filter(discipline=discipline, staffPerson=staff, student=student, date_lesson__gte=date_bay_subscription, is_active=False).order_by('date_lesson', 'time_lesson')
-    for lesson in lessons:
-        balances = lesson.balance_lesson.filter(user__status='student', subscription=None)
-        if balances:
 
-            balance_list = Balance.objects.filter(lesson=lesson)
-            student_list = lesson.student.all()
-            group_list = lesson.groupstudents.all()
-            staffperson = lesson.staffPerson
-            price = lesson.price
+    # Ищем подходящий баланс для применения к нему Абонемента
+    find_balance = Balance.objects.filter(user=student.name, lesson__staffPerson=staff, lesson__discipline=discipline, subscription=None, date_lesson__gte=date_bay_subscription).order_by('date_lesson', 'time_lesson').first()
 
-            # Удаляем записи в таблице Balance
-            balance_list.delete()
+    # Если есть подходящий Баланс, то получаем Урок этого Баланса и обновляем Балансы по уроку.
+    if find_balance:
+        lesson = find_balance.lesson
 
-            # Создаем новые записи в таблице Balance и плюсуем балансы пользователей
-            create_balance(lesson, student_list, group_list, staffperson, price)
+        balance_list = Balance.objects.filter(lesson=lesson)
+        student_list = lesson.student.all()
+        group_list = lesson.groupstudents.all()
+        staffperson = lesson.staffPerson
+        price = lesson.price
+
+
+        # lessons = Lesson.objects.filter(discipline=discipline, staffPerson=staff, student=student, date_lesson__gte=date_bay_subscription, is_active=False).order_by('date_lesson', 'time_lesson')
+        # for lesson in lessons:
+        #     balances = lesson.balance_lesson.filter(user__status='student', subscription=None)
+
+        # Удаляем записи в таблице Balance
+        balance_list.delete()
+
+        # Создаем новые записи в таблице Balance и плюсуем балансы пользователей
+        create_balance(lesson, student_list, group_list, staffperson, price)
 
     return True
 
