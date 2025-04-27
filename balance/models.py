@@ -37,7 +37,7 @@ class Subscription(models.Model):
 
     def save(self, *args, **kwargs):
         """ Автоматическое изменение полей """
-        super().save(*args, **kwargs)
+        # super().save(*args, **kwargs)
 
         if self.quantity_visits == self.count_visits:
             self.is_active = True

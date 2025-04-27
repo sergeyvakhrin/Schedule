@@ -7,7 +7,7 @@ from balance.services import add_admixture
 @admin.register(Balance)
 class BalanceAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу баланс """
-    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount']
+    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount', 'subscription']
     list_filter = ('user',)
     list_per_page = 20
     actions = ['del_all_balance']

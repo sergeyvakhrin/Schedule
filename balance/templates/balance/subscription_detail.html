@@ -15,7 +15,14 @@
                 <p class="card-text">Количество посещений: {{ object.quantity_visits }}</p>
                 <p class="card-text">Цена: {{ object.price }}</p>
                 <hr>
-                <p class="card-text">Использовано: {{ object.count_visits }}</p>
+                {% if object.balance_set.all %}
+                    <p class="card-text">Использовано: {{ object.count_visits }}</p>
+                    <p class="card-text">Уроки:<br>
+                        {% for balance in object.balance_set.all %}
+                            <a style="text-decoration: none;" href="{% url 'mailing:lesson_detail' balance.lesson.pk %}">{{ balance.lesson.date_lesson }} {{ balance.lesson.time_lesson }}<br> </a>
+                        {% endfor %}
+                    </p>
+                {% endif %}
             </div>
 
         </div>
