@@ -567,9 +567,13 @@ class GroupStudentsListView(LoginRequiredMixin, PermissionRequiredMixin, ListVie
 
 class GroupListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех групп. """
-    model = GroupStudents
+    # model = GroupStudents
     permission_required = 'mailing.view_groupstudents'
     template_name = 'mailing/group_list.html'
+
+    def get_queryset(self):
+        """ Сортировка по is_active """
+        return GroupStudents.objects.all().order_by('-is_active', 'name')
 
 
 class GroupDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):

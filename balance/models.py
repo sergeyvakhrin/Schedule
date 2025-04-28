@@ -54,16 +54,23 @@ class Balance(models.Model):
     time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, verbose_name='Абонемент', **NULLABLE)
+    type_lesson = models.BooleanField(verbose_name='Урок для группы', default=False)
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
-
-    def __str__(self):
-        return f'{self.user} {self.amount}'
 
     class Meta:
         verbose_name = "Баланс"
         verbose_name_plural = "Балансы"
         ordering = ['-date_lesson', '-time_lesson']
+
+    def __str__(self):
+        return f'{self.user} {self.amount}'
+
+    # def save(self, *args, **kwargs):
+    #     """ Автоматическое изменение полей """
+    #     super().save(*args, **kwargs)
+    #     self.subscription.count_visits = Balance.objects.filter(subscription=self.subscription).count()
+    #     self.subscription.save()
 
 
 class ConfigSchool(models.Model):

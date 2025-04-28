@@ -29,13 +29,15 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
 
+        type_lesson = False
         new_balance = Balance.objects.create(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=student.name,
             amount=amount,
             subscription=subscription,
-            lesson=lesson
+            lesson=lesson,
+            type_lesson=type_lesson
         )
         print("Новый баланс с абонементом:", new_balance.subscription)
         if subscription:
@@ -63,25 +65,29 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
     users = User.objects.filter(pk__in=users_id)
     for user in users:
 
-        subscription = Subscription.objects.filter(student=user.student, staff=staffperson, discipline=lesson.discipline, is_active=False).order_by('date_lesson', 'time_lesson').first()
-        if subscription:
-            amount = 0
-            count_subscription += 1
-        else:
-            amount = -price * (100 - float(student.discount)) / 100
-            subscription = None
+        # subscription = Subscription.objects.filter(student=user.student, staff=staffperson, discipline=lesson.discipline, is_active=False).order_by('date_lesson', 'time_lesson').first()
+        # if subscription:
+        #     amount = 0
+        #     count_subscription += 1
+        # else:
+        #     amount = -price * (100 - float(student.discount)) / 100
+        #     subscription = None
 
+        amount = -price * (100 - float(user.student.discount)) / 100
+        subscription = None
+        type_lesson = True
         Balance.objects.create(
             date_lesson=lesson.date_lesson,
             time_lesson=lesson.time_lesson,
             user=user,
             amount=amount,
             subscription=subscription,
-            lesson=lesson
+            lesson=lesson,
+            type_lesson=type_lesson
         )
-        if subscription:
-            subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
-            subscription.save()
+        # if subscription:
+        #     subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
+        #     subscription.save()
 
         # Добавляется в список для подсчета зп работника. Зп зависит от кол-ва учеников на уроке без абонемента.
         # Можно заменить на обычный count_user += 1
@@ -200,7 +206,7 @@ def new_distribution_subscription(subscription_list):
             date_bay_subscription = subscription.date_bay
 
             # Ищем подходящий баланс для применения к нему Абонемента
-            find_balance = Balance.objects.filter(user=student.name, lesson__staffPerson=staff, lesson__discipline=discipline, subscription=None, date_lesson__gte=date_bay_subscription).order_by('date_lesson', 'time_lesson').first()
+            find_balance = Balance.objects.filter(user=student.name, lesson__staffPerson=staff, lesson__discipline=discipline, subscription=None, type_lesson=False, date_lesson__gte=date_bay_subscription).order_by('date_lesson', 'time_lesson').first()
 
             # Если есть подходящий Баланс, то получаем Урок этого Баланса и обновляем Балансы по уроку.
             if find_balance:
