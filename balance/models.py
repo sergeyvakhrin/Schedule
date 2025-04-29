@@ -1,6 +1,7 @@
 import datetime
 
 from django.db import models
+from django.utils import timezone
 
 from mailing.models import Lesson, Discipline, StaffPerson, Student
 from users.models import User
@@ -24,6 +25,7 @@ class Subscription(models.Model):
     count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
     is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
     date_bay = models.DateField(verbose_name='Дата покупки абонемента', default=datetime.datetime.now().date())
+    description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
 
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
@@ -37,10 +39,12 @@ class Subscription(models.Model):
 
     def save(self, *args, **kwargs):
         """ Автоматическое изменение полей """
+
         if self.quantity_visits == self.count_visits:
             self.is_active = True
         else:
             self.is_active = False
+
         super().save(*args, **kwargs)
 
 
@@ -52,11 +56,12 @@ class Balance(models.Model):
     lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson', db_index=True)
     date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE, db_index=True)
     time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
+    description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
     subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, verbose_name='Абонемент', **NULLABLE)
     type_lesson = models.BooleanField(verbose_name='Урок для группы', default=False)
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
+    payroll = models.BooleanField(verbose_name='Начисление за купленный абонемент', default=False)
+    created_at = models.DateTimeField(verbose_name="Дата создания", default=datetime.datetime.now(), db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", default=datetime.datetime.now(), db_index=True)
 
     class Meta:
         verbose_name = "Баланс"
@@ -65,12 +70,6 @@ class Balance(models.Model):
 
     def __str__(self):
         return f'{self.user} {self.amount}'
-
-    # def save(self, *args, **kwargs):
-    #     """ Автоматическое изменение полей """
-    #     super().save(*args, **kwargs)
-    #     self.subscription.count_visits = Balance.objects.filter(subscription=self.subscription).count()
-    #     self.subscription.save()
 
 
 class ConfigSchool(models.Model):

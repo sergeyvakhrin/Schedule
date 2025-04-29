@@ -93,7 +93,7 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления прихода денег """
     class Meta:
         model = Balance
-        fields = '__all__'
+        fields = ('user', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description', 'payroll')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -108,6 +108,7 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
+                self.fields['payroll'].disabled = True
             else:
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
@@ -118,6 +119,7 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
+                self.fields['payroll'].disabled = True
             else:
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
@@ -146,6 +148,7 @@ class SubscriptionCreateForm(StyleMixin, ModelForm):
 
         self.fields['count_visits'].widget = forms.HiddenInput()
         self.fields['is_active'].widget = forms.HiddenInput()
+        self.fields['date_bay'].widget = forms.HiddenInput()
 
 
 class SubscriptionUpdateForm(StyleMixin, ModelForm):
@@ -162,8 +165,16 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
         auth_user = self.request.user
 
         self.fields['count_visits'].disabled = True
-        self.fields['is_active'].disabled = True
-        self.fields['date_bay'].disabled = True
+        self.fields['is_active'].widget = forms.HiddenInput()
+        # self.fields['date_bay'].disabled = True
+
+        if self.instance.count_visits != 0:
+            self.fields['discipline'].disabled = True
+            self.fields['staff'].disabled = True
+            self.fields['student'].disabled = True
+            self.fields['quantity_visits'].disabled = True
+            self.fields['price'].disabled = True
+
 
         if not auth_user.has_perm('balance.delete_subscription'):
             self.fields['is_active'].disabled = True

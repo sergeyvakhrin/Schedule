@@ -9,20 +9,34 @@
         <div class="card shadow-sm">
 
             <div class="card-body">
+                <h3 class="card-text">Абонемент № {{ object.pk }}</h3>
                 <p class="card-text">Дисциплина: {{ object.discipline }}</p>
                 <p class="card-text">Преподаватель: {{ object.staff }}</p>
                 <p class="card-text">Ученик: {{ object.student }}</p>
                 <p class="card-text">Количество посещений: {{ object.quantity_visits }}</p>
                 <p class="card-text">Цена: {{ object.price }}</p>
+                <p class="card-text">Дата покупки: {{ object.date_bay }}</p>
                 <hr>
                 {% if object.balance_set.all %}
-                    <p class="card-text">Использовано: {{ object.count_visits }}</p>
-                    <p class="card-text">Уроки:<br>
-                        {% for balance in object.balance_set.all %}
-                            <a style="text-decoration: none;" href="{% url 'mailing:lesson_detail' balance.lesson.pk %}">{{ balance.lesson.date_lesson }} {{ balance.lesson.time_lesson }}<br> </a>
-                        {% endfor %}
-                    </p>
+                    {% if not object.count_visits == 0 %}
+                        <p class="card-text">Использовано: {{ object.count_visits }}</p>
+                        <p class="card-text">Уроки:<br>
+                            {% for balance in object.balance_set.all %}
+                                {% if balance.lesson %}
+                                    <a style="text-decoration: none;" href="{% url 'mailing:lesson_detail' balance.lesson.pk %}">{{ balance.lesson.date_lesson }} {{ balance.lesson.time_lesson }}<br></a>
+                                {% endif %}
+                            {% endfor %}
+                        </p>
+                    {% endif %}
                 {% endif %}
+                <div class="btn-group">
+                        {% if perms.balance.change_subscription %}
+                            <a class="btn btn-primary"  href="{% url 'balance:subscription_update' object.pk %}" role="button"> Изменить </a>
+                        {% endif %}
+<!--                        {% if perms.sertificate.delete_subscription %}-->
+<!--                            <a class="btn btn-primary" href="{% url 'balance:subscription_delete' object.pk %}" role="button"> Удалить </a>-->
+<!--                        {% endif %}-->
+                    </div>
             </div>
 
         </div>

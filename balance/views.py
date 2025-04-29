@@ -1,3 +1,5 @@
+import datetime
+
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q
 from django.shortcuts import render
@@ -9,7 +11,9 @@ from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCr
 from balance.models import Balance, ConfigSchool, Subscription
 import secrets
 
-from balance.services import add_admixture
+from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
+    new_distribution_subscription, distribution_subscription
+from mailing.models import Lesson, Discipline, StaffPerson, Student
 
 
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -58,8 +62,8 @@ class BalanceAllUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListVi
 class BalanceUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления баланса """
     model = Balance
-    permission_required = 'balance.change_balance'
     form_class = BalanceUpdateForm
+    permission_required = 'balance.change_balance'
     success_url = reverse_lazy('balance:balance_list')
 
 
@@ -163,6 +167,39 @@ class SubscriptionNotActiveListView(LoginRequiredMixin, PermissionRequiredMixin,
         return Subscription.objects.filter(is_active=True)
 
 
+class SubscriptionDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
+    """ Контроллер показать детали абонемента """
+    model = Subscription
+    permission_required = 'balance.view_subscription'
+
+
+class SubscriptionCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    """ Контроллер создания абонементов """
+    model = Subscription
+    form_class = SubscriptionCreateForm
+    permission_required = 'balance.add_subscription'
+    template_name = 'balance/subscription_form.html'
+    # success_url = reverse_lazy('balance:subscription_list_is_active', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(SubscriptionCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+    def get_success_url(self):
+        """ Начисляем преподавателю сразу при покупке абонемента """
+        subscription = self.object
+
+        amount = subscription.price * subscription.staff.salary / 100
+        Balance.objects.create(user=subscription.staff.name, amount=amount, subscription=subscription, payroll=True, date_lesson=subscription.date_bay, time_lesson=datetime.datetime.now().time())
+
+        distribution_subscription(subscription)
+
+        # return reverse_lazy('balance:subscription_list_is_active')
+        return reverse_lazy('balance:subscription_detail', kwargs={'pk': subscription.pk})
+
+
 class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер изменения абонементов """
     model = Subscription
@@ -177,26 +214,18 @@ class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Update
         kwargs['request'] = self.request
         return kwargs
 
+    def form_valid(self, form):
+        """ Обновляем начисление преподавателю за абонемент """
+        subscription = form.save()
 
-class SubscriptionCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
-    """ Контроллер создания абонементов """
-    model = Subscription
-    form_class = SubscriptionCreateForm
-    permission_required = 'balance.add_subscription'
-    template_name = 'balance/subscription_form.html'
-    success_url = reverse_lazy('balance:subscription_list_is_active', )
+        balance_to_update = Balance.objects.filter(subscription=subscription, payroll=True).first().delete()
+        if balance_to_update:
+            amount = subscription.price * subscription.staff.salary / 100
+            Balance.objects.create(user=subscription.staff.name, amount=amount, subscription=subscription, payroll=True, date_lesson=subscription.date_bay, time_lesson=datetime.datetime.now().time())
 
-    def get_form_kwargs(self):
-        """ Передаем авторизированного пользователя в forms """
-        kwargs = super(SubscriptionCreateView, self).get_form_kwargs()
-        kwargs['request'] = self.request
-        return kwargs
+        update_balance_when_update_subscription(subscription)
 
-
-class SubscriptionDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
-    """ Контроллер показать детали абонемента """
-    model = Subscription
-    permission_required = 'balance.view_subscription'
+        return super().form_valid(form)
 
 
 class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
@@ -204,6 +233,37 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
     model = Subscription
     permission_required = 'balance.delete_subscription'
     success_url = reverse_lazy('balance:subscription_list_is_active', )
+
+    def get_success_url(self):
+        """ Изменяем данные в балансе при удалении Абонемента """
+        subscription = self.object
+        pk = int(subscription.pk)
+        print(pk)
+        discipline = int(subscription.discipline.pk)
+        staff = int(subscription.staff.pk)
+        student = int(subscription.student.pk)
+
+        # Удаляем начисление учителю за абонемент
+        balance_to_delete = Balance.objects.filter(subscription=subscription, payroll=True).first()
+        if balance_to_delete:
+            balance_to_delete.delete()
+
+        # Пересоздаем балансы учеников
+        lessons_balance_to_update = update_balance_when_update_subscription(subscription)
+
+        self.object.delete()
+
+        for lesson in lessons_balance_to_update:
+            print(lesson)
+            student_list = lesson.student.all()
+            group_list = lesson.groupstudents.all()
+            staffperson = lesson.staffPerson
+            price = lesson.price
+
+            update_balance(lesson, student_list, group_list, staffperson, price)
+
+        return reverse_lazy('balance:subscription_list_is_active')
+
 
 
 

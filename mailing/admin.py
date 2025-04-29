@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from mailing.forms import AdminLessonForm
 from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, SingUpLesson
+from users.models import User
 
 
 @admin.register(StaffPerson)
@@ -38,6 +39,7 @@ class StudentAdmin(admin.ModelAdmin):
 class GroupStudentsAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
     list_per_page = 20
+    filter_horizontal = ['users'] # TODO: выдавать только студентов
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
