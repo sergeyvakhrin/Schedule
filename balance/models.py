@@ -32,7 +32,7 @@ class Subscription(models.Model):
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
 
     def __str__(self):
-        return f'Абонемент'
+        return f'Абонемент №{self.pk}'
 
     class Meta:
         verbose_name = "Абонемент"
@@ -55,8 +55,8 @@ class Balance(models.Model):
     amount = models.FloatField(verbose_name="Сумма", default=0, db_index=True)
     sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE, db_index=True)
     lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson', db_index=True)
-    date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE, db_index=True)
-    time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
+    date_lesson = models.DateField(verbose_name="Дата урока", default=datetime.datetime.now().date(), db_index=True)
+    time_lesson = models.TimeField(verbose_name="Время урока", default=datetime.datetime.now().time(), db_index=True)
     description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
     subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, verbose_name='Абонемент', **NULLABLE)
     type_lesson = models.BooleanField(verbose_name='Урок для группы', default=False)
