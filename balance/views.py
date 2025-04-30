@@ -240,11 +240,6 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
         subscription.for_delete = True
         subscription.save()
 
-        pk = int(subscription.pk)
-        discipline = int(subscription.discipline.pk)
-        staff = int(subscription.staff.pk)
-        student = int(subscription.student.pk)
-
         # Удаляем начисление учителю за абонемент
         balance_to_delete = Balance.objects.filter(subscription=subscription, payroll=True).first()
         if balance_to_delete:
@@ -253,6 +248,7 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
         # Пересоздаем балансы учеников
         lessons_balance_to_update = update_balance_when_update_subscription(subscription)
 
+        # Дополнительно пересоздаем балансы, так как последний удаленный абонемент оставляет Нули - Костыль
         for lesson in lessons_balance_to_update:
             print(lesson)
             student_list = lesson.student.all()
