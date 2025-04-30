@@ -237,8 +237,10 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
     def get_success_url(self):
         """ Изменяем данные в балансе при удалении Абонемента """
         subscription = self.object
+        subscription.for_delete = True
+        subscription.save()
+
         pk = int(subscription.pk)
-        print(pk)
         discipline = int(subscription.discipline.pk)
         staff = int(subscription.staff.pk)
         student = int(subscription.student.pk)
@@ -250,8 +252,6 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
 
         # Пересоздаем балансы учеников
         lessons_balance_to_update = update_balance_when_update_subscription(subscription)
-
-        self.object.delete()
 
         for lesson in lessons_balance_to_update:
             print(lesson)

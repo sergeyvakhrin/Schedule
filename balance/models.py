@@ -26,6 +26,7 @@ class Subscription(models.Model):
     is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
     date_bay = models.DateField(verbose_name='Дата покупки абонемента', default=datetime.datetime.now().date())
     description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
+    for_delete = models.BooleanField(verbose_name='Помечено на удаление', default=False)
 
     created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
     update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)

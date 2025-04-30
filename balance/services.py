@@ -21,7 +21,7 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
     for student in student_list:
         print("\nРаботаем с учеником:", student)
 
-        subscription = Subscription.objects.filter(student=student, staff=staffperson, discipline=lesson.discipline, is_active=False, date_bay__lte=lesson.date_lesson).order_by('date_bay').first()
+        subscription = Subscription.objects.filter(student=student, staff=staffperson, discipline=lesson.discipline, is_active=False, date_bay__lte=lesson.date_lesson, for_delete=False).order_by('date_bay').first()
 
         if subscription:
             print("Найден абонемент!!!", subscription.student, "Посещений использовано:", subscription.count_visits, subscription.pk)
