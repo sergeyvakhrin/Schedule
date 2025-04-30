@@ -1,12 +1,13 @@
 from django.contrib import admin
 
 from mailing.forms import AdminLessonForm
-from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson
+from mailing.models import StaffPerson, Discipline, Student, GroupStudents, Audience, Lesson, SingUpLesson
+from users.models import User
 
 
 @admin.register(StaffPerson)
 class StaffPersonAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'discipline', 'description', 'salary', 'is_active')
+    list_display = ('id', 'name', 'description', 'salary', 'is_active')
     list_per_page = 20
 
     # def delete_queryset(self, request, queryset):
@@ -38,6 +39,7 @@ class StudentAdmin(admin.ModelAdmin):
 class GroupStudentsAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'discipline', 'description', 'discount', 'is_active')
     list_per_page = 20
+    filter_horizontal = ['users'] # TODO: выдавать только студентов
 
     # def delete_queryset(self, request, queryset):
     #     """ Делаем не активным при попытке удаления """
@@ -79,7 +81,10 @@ class LessonAdmin(admin.ModelAdmin):
         self.message_user(request, f'Изменено {count} записей')
 
 
-
+@admin.register(SingUpLesson)
+class SingUpLessonAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'guest', 'phone', 'discipline', 'date_lesson', 'time_lesson', 'description', 'is_active')
+    list_per_page = 20
 
 
 

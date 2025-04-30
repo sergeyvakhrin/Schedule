@@ -26,7 +26,7 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'password1', 'password2')
+        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'tg_name', 'password1', 'password2')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -60,7 +60,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone')
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone', 'tg_name')
 
     # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
 
@@ -130,7 +130,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
     """ Форма для отображения профиля пользователя. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'tg_id', 'date_of_birth', 'country', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance', 'is_active')
+        fields = ('avatar', 'status', 'first_name', 'last_name','email', 'phone', 'tg_name', 'tg_id', 'date_of_birth', 'country', 'phone_confirm', 'email_confirm', 'tg_confirm', 'debt', 'cash_balance', 'is_active')
 
     date_of_birth = forms.DateField(widget=forms.TextInput(attrs={
         'class': 'datepicker',
@@ -191,6 +191,6 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         tg_id = self.cleaned_data['tg_id']
         user = self.instance
         if cleaned_data and user.tg_id is None and tg_id is None:
-            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot. Или зайдите на телеграм бота школы @Parlamentsv_habit_bot и сообщите Ваш e-mail.')
+            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot.')
 
         return cleaned_data

@@ -65,6 +65,3 @@ class SertificateGenerationForm(StyleMixin, ModelForm):
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         super(SertificateGenerationForm, self).__init__(*args, **kwargs)
-
-
-

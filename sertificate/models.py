@@ -13,6 +13,7 @@ CHOICES_SUMM = {
     }
 
 
+
 class Sertificate(models.Model):
     """ Модель для поступления денег """
     name = models.CharField(max_length=50, verbose_name='Наименование', default="Сертификат", db_index=True)
@@ -45,4 +46,7 @@ class Sertificate(models.Model):
     #     if self.image:
     #         self.image = resize_and_pad_image(self.image)
     #     super().save(*args, **kwargs)
+
+
+
 

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import pairwise
 from os import replace
 
@@ -12,8 +12,9 @@ from django import forms
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_time
 
+from balance.models import Balance
 from balance.services import create_balance
-from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
+from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson, SingUpLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \
     get_data_to_lesson_validata
 from users.models import User, CHOICES_USER
@@ -29,7 +30,7 @@ class StyleMixin:
                 fild.widget.attrs['class'] = 'form-control'
 
 
-class LessonFormCreate(StyleMixin, ModelForm, admin.ModelAdmin):
+class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
     # authors = forms.ModelMultipleChoiceField(queryset=User.objects.all(), widget=forms.CheckboxSelectMultiple)
     # categories = forms.ModelMultipleChoiceField(
@@ -40,7 +41,7 @@ class LessonFormCreate(StyleMixin, ModelForm, admin.ModelAdmin):
     #     queryset=User.objects.all(),
     #     widget=admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
     # )
-    filter_horizontal = ['student', 'groupstudents']
+    # filter_horizontal = ['student', 'groupstudents']
 
     class Meta:
         model = Lesson
@@ -275,7 +276,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
 
             for student in student_list:
                 group_list = self.instance.groupstudents.all()
-                print(group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
+                print('БАГ!!!', group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
                 # TODO: Вероятно нужно валидировать эти два поля совместно в def clean(self)
                 for group in group_list:
                     students_in_group_list = group.users.values_list('id', flat=True)
@@ -335,6 +336,9 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         date_now = datetime.now()
         if datetime_lesson > date_now:
             raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')
+
+        # Работаем с Абонементом и балансами ученика и учителя если урок завершен
+
         return cleaned_data
 
 
@@ -424,3 +428,101 @@ class ReportLessonForm(StyleMixin, ModelForm):
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         super(ReportLessonForm, self).__init__(*args, **kwargs)
+
+
+class SingUpLessonUser(StyleMixin, ModelForm):
+    """ Форма для создания записи на урок зарегистрированного пользователя """
+    class Meta:
+        model = SingUpLesson
+        fields = ['user', 'discipline', 'date_lesson', 'time_lesson', 'description', 'phone']
+
+    # TODO: user и discipline передавать в форму для авто подстановки и запрещать редактирование
+
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Желаемая дата урока')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(SingUpLessonUser, self).__init__(*args, **kwargs)
+
+        self.fields['user'].initial = self.request.user
+        self.fields['user'].disabled = True
+
+        self.fields['phone'].widget = forms.HiddenInput()
+        self.fields['phone'].initial = self.request.user.phone
+
+
+        discipline_pk = list(self.request.GET.keys())[0]
+        self.fields['discipline'].initial = Discipline.objects.filter(pk=discipline_pk).first()
+        self.fields['discipline'].disabled = True
+
+    def clean_date_lesson(self):
+        """ Записаться можно только на будущие уроки """
+        cleaned_data = self.cleaned_data['date_lesson']
+        date_now = datetime.now().date()
+        if self.cleaned_data['date_lesson']  <= date_now:
+            raise forms.ValidationError("Записаться можно только на следующий день от текущего!!!")
+        return cleaned_data
+
+
+class SingUpLessonGuest(StyleMixin, ModelForm):
+    """ Форма для создания записи на урок не зарегистрированного пользователя """
+    class Meta:
+        model = SingUpLesson
+        fields = ['guest', 'phone', 'discipline', 'date_lesson', 'time_lesson', 'description']
+
+    # TODO: discipline передавать в форму для авто подстановки и запрещать редактирование
+
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Желаемая дата урока')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(SingUpLessonGuest, self).__init__(*args, **kwargs)
+
+        discipline_pk = list(self.request.GET.keys())[0]
+        self.fields['discipline'].initial = Discipline.objects.filter(pk=discipline_pk).first()
+        self.fields['discipline'].disabled = True
+
+    def clean_date_lesson(self):
+        """ Записаться можно только на будущие уроки """
+        cleaned_data = self.cleaned_data['date_lesson']
+        date_now = datetime.now().date()
+        if self.cleaned_data['date_lesson']  <= date_now:
+            raise forms.ValidationError("Записаться можно только на следующий день от текущего!!!")
+        return cleaned_data
+
+
+class SingUpLessonUpdate(StyleMixin, ModelForm):
+    """ Форма для изменения записи на урок """
+    class Meta:
+        model = SingUpLesson
+        fields = ['user', 'guest', 'phone', 'discipline', 'date_lesson', 'time_lesson', 'description', 'is_active']
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.instance = kwargs.get('instance')
+        super(SingUpLessonUpdate, self).__init__(*args, **kwargs)
+
+        self.fields['user'].disabled = True
+        self.fields['guest'].disabled = True
+        self.fields['guest'].label = 'Гость'
+        self.fields['phone'].disabled = True
+        self.fields['discipline'].disabled = True
+        self.fields['date_lesson'].disabled = True
+        self.fields['time_lesson'].disabled = True
+        self.fields['description'].disabled = True
+
+        if self.instance.user:
+            self.fields['guest'].widget = forms.HiddenInput()
+        if self.instance.guest:
+            self.fields['user'].widget = forms.HiddenInput()
+
+
+

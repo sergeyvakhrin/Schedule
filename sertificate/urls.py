@@ -5,6 +5,7 @@ from sertificate.views import SertificateListView, SertificateCreateView, Sertif
     SertificateDeleteView, SertificateGenerationCreateView, SertificateActiveListView, SertificatePresentationListView, \
     SertificateUserActiveListView, SertificateUserPresentationListView, SertificateFreeListView
 
+
 app_name = SertificateConfig.name
 
 urlpatterns = [
@@ -20,4 +21,6 @@ urlpatterns = [
     path('detail/<int:pk>/', SertificateDetailView.as_view(), name='sertificate_detail'),
     path('update/<int:pk>/', SertificateUpdateView.as_view(), name='sertificate_update'),
     path('delete/<int:pk>/', SertificateDeleteView.as_view(), name='sertificate_delete'),
+
+
 ]

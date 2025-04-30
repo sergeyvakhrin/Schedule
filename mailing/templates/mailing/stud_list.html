@@ -26,13 +26,15 @@
                         {% else %}
                             <p class="card-text">{{ object.name.email }}</p>
                         {% endif %}
+
                         {% if object.discipline.all %}
                             <p class="card-text">Дисциплина:
                                         {% for discip in object.discipline.all %}
-                                            {{ discip }}
+                                            {{ discip }},
                                         {% endfor %}
                             </p>
                         {% endif %}
+
                         {% if object.description %}
                             <p class="card-text">{{ object.description | slice:":100" }}</p>
                         {% endif %}

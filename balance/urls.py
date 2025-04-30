@@ -3,7 +3,9 @@ from django.urls import path
 from balance.apps import BalanceConfig
 from balance.views import BalanceStudentCreateView, BalanceStaffCreateView, BalanceListView, BalanceUpdateView, \
     BalanceDeleteView, BalanceUserListView, BalanceAllUserListView, ConfigSchoolListView, ConfigSchoolUpdateView, \
-    ConfigSchoolCreateView, ConfigSchoolDeleteView
+    ConfigSchoolCreateView, ConfigSchoolDeleteView, SubscriptionListView, SubscriptionIsActiveListView, \
+    SubscriptionNotActiveListView, SubscriptionUpdateView, SubscriptionCreateView, SubscriptionDetailView, \
+    SubscriptionDeleteView
 
 app_name = BalanceConfig.name
 
@@ -20,4 +22,12 @@ urlpatterns = [
     path('config/create/', ConfigSchoolCreateView.as_view(), name='configschool_create'),
     path('config/update/<int:pk>/', ConfigSchoolUpdateView.as_view(), name='configschool_update'),
     path('config/delete/<int:pk>/', ConfigSchoolDeleteView.as_view(), name='configschool_delete'),
+
+    path('subscription/list/', SubscriptionListView.as_view(), name='subscription_list'),
+    path('subscription/list/is_active/', SubscriptionIsActiveListView.as_view(), name='subscription_list_is_active'),
+    path('subscription/list/not_active/', SubscriptionNotActiveListView.as_view(), name='subscription_list_not_active'),
+    path('subscription/update/<int:pk>/', SubscriptionUpdateView.as_view(), name='subscription_update'),
+    path('subscription/create/', SubscriptionCreateView.as_view(), name='subscription_create'),
+    path('subscription/detail/<int:pk>/', SubscriptionDetailView.as_view(), name='subscription_detail'),
+    path('subscription/delete/<int:pk>/', SubscriptionDeleteView.as_view(), name='subscription_delete'),
 ]

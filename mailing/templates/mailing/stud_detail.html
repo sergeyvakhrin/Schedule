@@ -33,7 +33,7 @@
                 {% if object.discipline.all %}
                     <p class="card-text">Дисциплины:
                                         {% for discip in object.discipline.all %}
-                                            {{ discip }}
+                                            {{ discip }},
                                         {% endfor %}
                     </p>
                 {% endif %}
@@ -41,11 +41,11 @@
                     <p class="card-text">{{ object.description }}</p>
                 {% endif %}
                 {% if perms.mailing.change_student %}
-                    {% if object.is_active %}
-                        <p class="card-text">Учится</p>
-                    {% else %}
-                        <p class="card-text">Не учится</p>
-                    {% endif %}
+<!--                    {% if object.is_active %}-->
+<!--                        <p class="card-text">Учится</p>-->
+<!--                    {% else %}-->
+<!--                        <p class="card-text">Не учится</p>-->
+<!--                    {% endif %}-->
                     <a style="color:green;text-decoration: none;" href="{% url 'balance:user_balance_list' object.name.pk %}" class="card-text">Текущий баланс: {{ object.name.debt }}</a>
                     <a style="color:silver;text-decoration: none;" href="{% url 'balance:user_balance_all_list' object.name.pk %}" class="card-text">Баланс с учетом запланированных уроков: {{ object.name.cash_balance }}</a>
                 {% endif %}

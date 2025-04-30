@@ -1,10 +1,52 @@
-from django.db import models
+import datetime
 
-from mailing.models import Lesson
+from django.db import models
+from django.utils import timezone
+
+from mailing.models import Lesson, Discipline, StaffPerson, Student
 from users.models import User
 
 
 NULLABLE = {"null": True, "blank": True}
+
+QUANTITY_VISITS = {
+    5: 5,
+    10: 10
+}
+
+
+class Subscription(models.Model):
+    """ Модель абонементов на посещение """
+    discipline = models.ForeignKey(Discipline, on_delete=models.CASCADE, verbose_name='Дисциплина')
+    staff = models.ForeignKey(StaffPerson, on_delete=models.CASCADE, verbose_name='Преподаватель')
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, verbose_name='Ученик')
+    quantity_visits = models.PositiveIntegerField(verbose_name='На сколько посещений', choices=QUANTITY_VISITS, default=5)
+    price = models.PositiveIntegerField(verbose_name='Стоимость абонемента')
+    count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
+    is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
+    date_bay = models.DateField(verbose_name='Дата покупки абонемента', default=datetime.datetime.now().date())
+    description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
+    for_delete = models.BooleanField(verbose_name='Помечено на удаление', default=False)
+
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
+
+    def __str__(self):
+        return f'Абонемент'
+
+    class Meta:
+        verbose_name = "Абонемент"
+        verbose_name_plural = "Абонементы"
+
+    def save(self, *args, **kwargs):
+        """ Автоматическое изменение полей """
+
+        if self.quantity_visits == self.count_visits:
+            self.is_active = True
+        else:
+            self.is_active = False
+
+        super().save(*args, **kwargs)
 
 
 class Balance(models.Model):
@@ -12,20 +54,23 @@ class Balance(models.Model):
     user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE, db_index=True)
     amount = models.FloatField(verbose_name="Сумма", default=0, db_index=True)
     sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE, db_index=True)
-    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, db_index=True)
+    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson', db_index=True)
     date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE, db_index=True)
     time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE, db_index=True)
-    description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
-    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True, db_index=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True, db_index=True)
-
-    def __str__(self):
-        return f'{self.user} {self.amount}'
+    description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
+    subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, verbose_name='Абонемент', **NULLABLE)
+    type_lesson = models.BooleanField(verbose_name='Урок для группы', default=False)
+    payroll = models.BooleanField(verbose_name='Начисление за купленный абонемент', default=False)
+    created_at = models.DateTimeField(verbose_name="Дата создания", default=datetime.datetime.now(), db_index=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", default=datetime.datetime.now(), db_index=True)
 
     class Meta:
         verbose_name = "Баланс"
         verbose_name_plural = "Балансы"
         ordering = ['-date_lesson', '-time_lesson']
+
+    def __str__(self):
+        return f'{self.user} {self.amount}'
 
 
 class ConfigSchool(models.Model):

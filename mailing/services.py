@@ -330,17 +330,18 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
                 lessons_list_name = []
                 # next(lesson_in_date_timeslot.iterator())
                 for lesson in lesson_in_date_timeslot: # Весь блок занимает 0,007 сек на итерацию, 360 итераций!!!!!!!!!!!!!!!!!!!!!
+                    if lesson.discipline is not None:
+                        color_type = 'outline-' if lesson.is_active else ''
+                        if lesson.audience:
+                            color = lesson.audience.color
+                            text_color = 'color: black;' if lesson.audience.color == 'light' else ''
+                        else:
+                            text_color = ''
+                            color = 'dark'
 
-                    color_type = 'outline-' if lesson.is_active else ''
-                    if lesson.audience:
-                        color = lesson.audience.color
-                        text_color = 'color: black;' if lesson.audience.color == 'light' else ''
-                    else:
-                        text_color = ''
-                        color = 'dark'
-
-                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
-                    lessons_list_name.append(slot)
+                        # slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                        slot = f'<a style="{text_color}height:;width:80px;{color}" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}</a>'
+                        lessons_list_name.append(slot)
 
                 if btn_add and lesson.add_lesson:
                     # lesson_list_slot = Lesson.objects.filter(date_lesson=day_month, time_lesson=time_slot).count()
@@ -419,7 +420,8 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
                     student_group_list = get_student_group_list(lesson)
                     staff_person = get_staff_person(lesson)
 
-                    slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
+                    # slot = f'<a style="{text_color}height:;width:80px" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
+                    slot = f'<a style="{text_color}height:;width:80px;{color}" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                     temp_list.append(slot)
                 else:
                     _, disabled_true, _ = perms_user_validate(auth_user)
@@ -668,12 +670,14 @@ def send_my_mail(
 ########################### Рассылка сообщений об изменениях в расписании #############################################
 
 
-def message_ot_users(lessons, staffperson, student_list, group_list):
+def message_to_users(lessons, staffperson, student_list, group_list, type_do):
     """ Отправка сообщений в Телеграм """
     user_id_list_tg = get_list_unique_user_to_send_tg(staffperson, student_list, group_list)
     user_id_list_email = get_list_unique_user_to_send_email(staffperson, student_list, group_list)
+    user_id_list_phone = get_list_unique_user_to_send_phone(staffperson, student_list, group_list)
     users_tg = User.objects.filter(pk__in=user_id_list_tg)
     users_email = User.objects.filter(pk__in=user_id_list_email)
+    users_phone = User.objects.filter(pk__in=user_id_list_phone)
 
     message = ''
     for lesson in lessons:
@@ -682,7 +686,10 @@ def message_ot_users(lessons, staffperson, student_list, group_list):
         datetime_lesson = datetime_lesson.strftime("%d.%m.%Y %H:%M")
         staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
 
-        message += f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.\n\n'
+        if type_do == 0:
+            message += f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.\n\n'
+        else:
+            message += f'Произошли изменения в уроке по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.\n\n'
 
     for user in users_tg:
         send_telegram(user.tg_id, message)
@@ -690,7 +697,33 @@ def message_ot_users(lessons, staffperson, student_list, group_list):
     for user in users_email:
         email_list.append(user.email)
     send_email.delay(email_list, message)
+    for user in users_phone:
+        send_phone(user.phone, message)
+
     return True
+
+
+def get_list_unique_user_to_send_phone(staffperson, student_list, group_list) -> list:
+    """ Отдает список уникальных пользователе, которые хотят получать сообщения по смс """
+    user_list = [staffperson.pk] if staffperson else []
+
+    temp_list = []
+    for student in student_list:
+        if student.name.phone and student.name.phone_confirm:
+            temp_list.append(student.name.pk)
+    user_list.extend(temp_list)
+
+    temp_list = []
+    for group in group_list:
+        user_in_group = group.users.all()
+        for user in user_in_group:
+            if user.phone and user.phone_confirm:
+                temp_list.append(user.pk)
+        user_list.extend(temp_list)
+
+    user_list = set(user_list)
+    user_list = list(user_list)
+    return user_list
 
 
 def get_list_unique_user_to_send_email(staffperson, student_list, group_list) -> list:
@@ -753,6 +786,14 @@ def send_telegram(chat_id, message):
         response = requests.get(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage', params=params)
     return False
 
+
+def send_phone(user_phone, message):
+    """ Отправка сообщения по смс """
+    configschool = ConfigSchool.objects.all()
+    if configschool:
+        print(user_phone, '-', message )
+
+    return False
 
 
 @shared_task
@@ -913,7 +954,7 @@ def create_period_lesson(self):
             group = lesson.groupstudents.all()
             students.extend(stud)
             groups.extend(group)
-        message_ot_users(report, staffPerson, students, groups)
+        message_to_users(report, staffPerson, students, groups, 0)
 
     return True
 
@@ -921,9 +962,9 @@ def create_period_lesson(self):
 def lesson_report_delete():
     """ Функция удаления созданных периодических уроков """
     report_list = ReportLesson.objects.filter(report='Создан')
-    pk_list = [report.lesson.pk for report in report_list]
-    Lesson.objects.filter(pk__in=pk_list).delete()
+    pk_list = [report.lesson.pk if report.lesson else None for report in report_list] # Проверяем, урок мог быть ранее удален
     delete_balance_period_lesson(pk_list)
+    Lesson.objects.filter(pk__in=pk_list).delete()
     ReportLesson.objects.all().delete()
     return True
 

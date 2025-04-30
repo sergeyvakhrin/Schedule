@@ -8,7 +8,9 @@ from mailing.views import home, LessonListView, StaffPersonListView, Disciplines
     GroupListView, GroupDetailView, GroupUpdateView, DiscipListView, DiscipDetailView, DiscipUpdateView, AudienListView, \
     AudienDetailView, AudienUpdateView, DiscipCreateView, AudienCreateView, GroupCreateView, \
     ReportLessonListView, ReportLessonDeleteListView, ReportLessonDetailView, ReportLessonUpdateView, \
-    ReportLessonDeleteView, LessonReportCreateView, StaffDeleteView, StudDeleteView
+    ReportLessonDeleteView, LessonReportCreateView, StaffDeleteView, StudDeleteView, SingUpLessonUserCreateView, \
+    SingUpLessonGuestCreateView, SingUpLessonListView, SingUpLessonUpdateView, SingUpLessonIsActiveListView, \
+    SingUpLessonNotActiveListView
 
 app_name = MailingConfig.name
 
@@ -60,4 +62,13 @@ urlpatterns = [
     path('groupstudent/<int:pk>/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
 
     path('dateschedule/', DateScheduleListView.as_view(), name='date_schedule'),
+
+    path('singup/list/', SingUpLessonListView.as_view(), name='singup_list'),
+    path('singup/list/is_active', SingUpLessonIsActiveListView.as_view(), name='singup_list_is_active'),
+    path('singup/list/not_active', SingUpLessonNotActiveListView.as_view(), name='singup_list_not_active'),
+    path('singup/update/<int:pk>', SingUpLessonUpdateView.as_view(), name='singup_update'),
+    path('singup/create/user/', SingUpLessonUserCreateView.as_view(), name='singup_user_create'),
+    path('singup/create/guest/', SingUpLessonGuestCreateView.as_view(), name='singup_guest_create'),
+
+
 ]

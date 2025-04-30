@@ -1,7 +1,9 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
+from balance.models import Subscription
 from config.settings import TOKEN_SERTIFICATE_SIZE
 from sertificate.forms import SertificateForm, SertificateGenerationForm, SertificateCreateForm
 from sertificate.models import Sertificate
@@ -10,7 +12,7 @@ from sertificate.services import generation_sertificate
 import secrets
 
 
-class SertificateListView(ListView):
+class SertificateListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех сертификатов """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
@@ -20,7 +22,7 @@ class SertificateListView(ListView):
         return Sertificate.objects.all().order_by('is_active', '-created_at', 'user')
 
 
-class SertificateActiveListView(ListView):
+class SertificateActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех is_active=True сертификатов """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
@@ -30,7 +32,7 @@ class SertificateActiveListView(ListView):
         return Sertificate.objects.filter(is_active=True, presentation=False).order_by('user')
 
 
-class SertificatePresentationListView(ListView):
+class SertificatePresentationListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех presentation=True сертификатов """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
@@ -40,7 +42,7 @@ class SertificatePresentationListView(ListView):
         return Sertificate.objects.filter(presentation=True).order_by('user')
 
 
-class SertificateUserActiveListView(ListView):
+class SertificateUserActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """  """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
@@ -51,7 +53,7 @@ class SertificateUserActiveListView(ListView):
         return Sertificate.objects.filter(user=user, is_active=True, presentation=False)
 
 
-class SertificateUserPresentationListView(ListView):
+class SertificateUserPresentationListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """  """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
@@ -62,7 +64,7 @@ class SertificateUserPresentationListView(ListView):
         return Sertificate.objects.filter(user=user, presentation=True)
 
 
-class SertificateFreeListView(ListView):
+class SertificateFreeListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """  """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
@@ -74,7 +76,7 @@ class SertificateFreeListView(ListView):
 
 
 
-class SertificateCreateView(CreateView):
+class SertificateCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер генерации сертификатов """
     model = Sertificate
     form_class = SertificateCreateForm
@@ -82,7 +84,7 @@ class SertificateCreateView(CreateView):
     success_url = reverse_lazy('sertificate:sertificate_list')
 
 
-class SertificateGenerationCreateView(CreateView):
+class SertificateGenerationCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер автоматической генерации сертификатов """
     model = Sertificate
     form_class = SertificateGenerationForm
@@ -105,13 +107,13 @@ class SertificateGenerationCreateView(CreateView):
         return super().form_valid(form)
 
 
-class SertificateDetailView(DetailView):
+class SertificateDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     """  """
     model = Sertificate
     permission_required = 'sertificate.view_sertificate'
 
 
-class SertificateUpdateView(UpdateView):
+class SertificateUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """  """
     model = Sertificate
     form_class = SertificateForm
@@ -134,8 +136,25 @@ class SertificateUpdateView(UpdateView):
         return super().form_valid(form)
 
 
-class SertificateDeleteView(DeleteView):
+class SertificateDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     """  """
     model = Sertificate
     permission_required = 'sertificate.delete_sertificate'
     success_url = reverse_lazy('sertificate:sertificate_list')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

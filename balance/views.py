@@ -1,14 +1,19 @@
+import datetime
+
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q
 from django.shortcuts import render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView, UpdateView, DeleteView
+from django.views.generic import CreateView, ListView, UpdateView, DeleteView, DetailView
 
-from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm, ConfigSchoolUpdateForm
-from balance.models import Balance, ConfigSchool
+from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm, ConfigSchoolUpdateForm, \
+    SubscriptionUpdateForm, SubscriptionCreateForm
+from balance.models import Balance, ConfigSchool, Subscription
 import secrets
 
-from balance.services import add_admixture
+from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
+    new_distribution_subscription, distribution_subscription
+from mailing.models import Lesson, Discipline, StaffPerson, Student
 
 
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -31,7 +36,7 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода списка всех внесений денег """
     model = Balance
     permission_required = 'balance.view_balance'
-    paginate_by = 10
+    # paginate_by = 10
 
 
 class BalanceUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -57,8 +62,8 @@ class BalanceAllUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListVi
 class BalanceUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления баланса """
     model = Balance
-    permission_required = 'balance.change_balance'
     form_class = BalanceUpdateForm
+    permission_required = 'balance.change_balance'
     success_url = reverse_lazy('balance:balance_list')
 
 
@@ -112,4 +117,153 @@ class ConfigSchoolDeleteView(DeleteView):
     model = ConfigSchool
     permission_required = 'balance.delete_configschool'
     success_url = reverse_lazy('balance:configschool_list')
+
+
+#############################################################################
+
+
+class SubscriptionListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """ Контроллер вывода всех абонементов """
+    model = Subscription
+    permission_required = 'balance.view_subscription'
+    template_name = 'balance/subscription_list.html'
+
+    def get_queryset(self):
+        """ Сортируем по полю is_active """
+        auth_user = self.request.user
+        if auth_user.status == 'student':
+            student = auth_user.student
+            return Subscription.objects.filter(student=student).order_by('-is_active')
+        return Subscription.objects.all().order_by('-is_active')
+
+
+class SubscriptionIsActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """ Вывод не использованных абонементов """
+    model = Subscription
+    permission_required = 'balance.view_subscription'
+    template_name = 'balance/subscription_list.html'
+
+    def get_queryset(self):
+        """ Сортируем по полю is_active """
+        auth_user = self.request.user
+        if auth_user.status == 'student':
+            student = auth_user.student
+            return Subscription.objects.filter(student=student, is_active=False)
+        return Subscription.objects.filter(is_active=False)
+
+
+class SubscriptionNotActiveListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """ Вывод использованных абонементов """
+    model = Subscription
+    permission_required = 'balance.view_subscription'
+    template_name = 'balance/subscription_list.html'
+
+    def get_queryset(self):
+        """ Сортируем по полю is_active """
+        auth_user = self.request.user
+        if auth_user.status == 'student':
+            student = auth_user.student
+            return Subscription.objects.filter(student=student, is_active=True)
+        return Subscription.objects.filter(is_active=True)
+
+
+class SubscriptionDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
+    """ Контроллер показать детали абонемента """
+    model = Subscription
+    permission_required = 'balance.view_subscription'
+
+
+class SubscriptionCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    """ Контроллер создания абонементов """
+    model = Subscription
+    form_class = SubscriptionCreateForm
+    permission_required = 'balance.add_subscription'
+    template_name = 'balance/subscription_form.html'
+    # success_url = reverse_lazy('balance:subscription_list_is_active', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(SubscriptionCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+    def get_success_url(self):
+        """ Начисляем преподавателю сразу при покупке абонемента """
+        subscription = self.object
+
+        amount = subscription.price * subscription.staff.salary / 100
+        Balance.objects.create(user=subscription.staff.name, amount=amount, subscription=subscription, payroll=True, date_lesson=subscription.date_bay, time_lesson=datetime.datetime.now().time())
+
+        distribution_subscription(subscription)
+
+        # return reverse_lazy('balance:subscription_list_is_active')
+        return reverse_lazy('balance:subscription_detail', kwargs={'pk': subscription.pk})
+
+
+class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """ Контроллер изменения абонементов """
+    model = Subscription
+    form_class = SubscriptionUpdateForm
+    permission_required = 'balance.change_subscription'
+    template_name = 'balance/subscription_form.html'
+    success_url = reverse_lazy('balance:subscription_list_is_active', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(SubscriptionUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+    def form_valid(self, form):
+        """ Обновляем начисление преподавателю за абонемент """
+        subscription = form.save()
+
+        balance_to_update = Balance.objects.filter(subscription=subscription, payroll=True).first().delete()
+        if balance_to_update:
+            amount = subscription.price * subscription.staff.salary / 100
+            Balance.objects.create(user=subscription.staff.name, amount=amount, subscription=subscription, payroll=True, date_lesson=subscription.date_bay, time_lesson=datetime.datetime.now().time())
+
+        update_balance_when_update_subscription(subscription)
+
+        return super().form_valid(form)
+
+
+class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    """ Контроллер удаления абонементов """
+    model = Subscription
+    permission_required = 'balance.delete_subscription'
+    success_url = reverse_lazy('balance:subscription_list_is_active', )
+
+    def get_success_url(self):
+        """ Изменяем данные в балансе при удалении Абонемента """
+        subscription = self.object
+        subscription.for_delete = True
+        subscription.save()
+
+        pk = int(subscription.pk)
+        discipline = int(subscription.discipline.pk)
+        staff = int(subscription.staff.pk)
+        student = int(subscription.student.pk)
+
+        # Удаляем начисление учителю за абонемент
+        balance_to_delete = Balance.objects.filter(subscription=subscription, payroll=True).first()
+        if balance_to_delete:
+            balance_to_delete.delete()
+
+        # Пересоздаем балансы учеников
+        lessons_balance_to_update = update_balance_when_update_subscription(subscription)
+
+        for lesson in lessons_balance_to_update:
+            print(lesson)
+            student_list = lesson.student.all()
+            group_list = lesson.groupstudents.all()
+            staffperson = lesson.staffPerson
+            price = lesson.price
+
+            update_balance(lesson, student_list, group_list, staffperson, price)
+
+        return reverse_lazy('balance:subscription_list_is_active')
+
+
+
 
