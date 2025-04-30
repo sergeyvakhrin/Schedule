@@ -56,7 +56,11 @@ th:first-child, td:first-child
                                     {% if object.user.status == "student" %}
                                         Внесение
                                     {% else %}
-                                        Выплата
+                                        {% if object.subscription %}
+                                            Начисление
+                                        {% else %}
+                                            Выплата
+                                        {% endif %}
                                     {% endif %}
                                 {% endif %}
                         </td>
@@ -74,7 +78,7 @@ th:first-child, td:first-child
                         <td class="">
                             {% if object.subscription %}
                                 <a style="text-decoration: none;" href="{% url 'balance:subscription_detail' object.subscription.pk %}">
-                                    Абонемент
+                                    {{ object.subscription }}
                                 </a>
                             {% endif %}
                             {% if object.type_lesson %}
