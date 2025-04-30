@@ -6,17 +6,17 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
-from blog.models import Blog
-from mailing.services import send_mail_recovery_password, send_mail_registerview
-
+from balance.models import Balance
+from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER
 from users.services import create_users
+from users.tasks import send_mail_registerview, send_mail_recovery_password
 
 
 class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -47,7 +47,9 @@ class RegisterView(CreateView):
 
         create_users(user)
 
-        send_mail_registerview(token, user.email)
+        host = self.request.get_host()  # TODO: включить на рабочем сервере
+        # host = 'localhost.parlamentsv.netcraze.link'
+        send_mail_registerview.delay(token, user.email, host)
 
         return super().form_valid(form)
 
@@ -58,7 +60,12 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     form_class = UserCreateForm
     permission_required = 'users.add_user'
     template_name = 'users/register.html'
-    # success_url = reverse_lazy('mailing:stud_list')
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(UserCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
 
     def form_valid(self, form):
         user = form.save()
@@ -69,7 +76,9 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
 
         create_users(user)
 
-        send_mail_registerview(token, user.email)
+        host = self.request.get_host()  # TODO: включить на рабочем сервере
+        # host = 'localhost.parlamentsv.netcraze.link'
+        send_mail_registerview.delay(token, user.email, host)
 
         return super().form_valid(form)
 
@@ -77,7 +86,7 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     def get_success_url(self):
         """ Выбираем урл в зависимости от создаваемого объекта """
         obj = self.object
-        if obj.status == 'staff' or obj.status == 'moderator':
+        if obj.status == 'staff' or obj.status == 'moderator' or obj.status == 'director':
             return reverse_lazy('mailing:staff_list')
         if obj.status == 'student':
             return reverse_lazy('mailing:stud_list')
@@ -97,7 +106,7 @@ def recovery_password(request):
         user_recovery_password.save()
 
         try:
-            server_response = send_mail_recovery_password(token, email)
+            server_response = send_mail_recovery_password.delay(token, email)
         except smtplib.SMTPException as server_response:
             print(server_response)
 
@@ -153,8 +162,26 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
-    permission_required = 'users:delete_user'
-    success_url = reverse_lazy('users:user_list')
+    permission_required = 'users.delete_user'
+    success_url = reverse_lazy('mailing:home')
+
+    def form_valid(self, form):
+        """ Запрещаем удаление пользователей с движением денег """
+        success_url = self.get_success_url()
+        balance_user = Balance.objects.filter(user=self.object)
+
+        if balance_user:
+            self.object.is_active = False
+            self.object.save()
+            if self.object.status != 'student':
+                self.object.user_staff.is_active = False
+                self.object.user_staff.save()
+            else:
+                self.object.student.is_active = False
+                self.object.student.save()
+            return HttpResponse(f'Нельзя удалять пользователя по которому было движение денег!!! Пользователь {self.object} переведен в ранг не активных.')
+        self.object.delete()
+        return HttpResponseRedirect(success_url)
 
 
 def email_verification(request, token): # TODO: добавить в личном кабинете ручную верификацию почты

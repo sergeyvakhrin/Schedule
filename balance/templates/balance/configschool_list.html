@@ -5,8 +5,11 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        <p class="form-control text-center"> Настройки </p>
-
+        {% if object_list.count == 0 %}
+            <a class="form-control text-center" href="{% url 'balance:configschool_create' %}"> Добавить Настройки </a>
+        {% else %}
+            <p class="form-control text-center"> Настройки </p>
+        {% endif %}
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
             {% for object in object_list %}

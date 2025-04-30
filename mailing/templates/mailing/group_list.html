@@ -21,11 +21,19 @@
                     <img src="{{ object.avatar | media_filter }}">
 
                     <div class="card-body">
-                        <p class="card-text">Наименование: {{ object.name }}</p>
-                        <p class="card-text">Дисциплина: {{ object.discipline }}</p>
-                        <p class="card-text">Описание: {{ object.description }}</p>
+                        <p class="card-text">{{ object.name }}</p>
+                        {% if object.discipline %}
+                            <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                        {% endif %}
+                        {% if object.description %}
+                            <p class="card-text">{{ object.description }}</p>
+                        {% endif %}
                         {% if perms.mailing.change_groupstudents %}
-                            <p class="card-text">Доступен:{{ object.is_active }}</p>
+                            {% if object.is_active %}
+                                <p class="card-text"></p>
+                            {% else %}
+                                <p class="card-text">Не учатся</p>
+                            {% endif %}
                         {% endif %}
                     </div>
                 </div>

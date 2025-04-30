@@ -15,11 +15,12 @@ th:first-child, td:first-child
         <div class="container-fluid" style="height: 550px; overflow: auto;">
             <table class="table caption-top">
                 <thead style="position: sticky;top: 0;" class="">
-                    <tr class="text-center">
+                    <tr class="">
                         <th style="">Дата</th>
                         <th style="">Время</th>
                         <th style="">Урок</th>
                         <th style="">Пользователь</th>
+                        <th style="">Тип оплаты</th>
                         <th style="">Сумма</th>
                     </tr>
                 </thead>
@@ -44,19 +45,11 @@ th:first-child, td:first-child
                                 {% if object.lesson %}
                                     {% if object.lesson.is_active %}
                                         <a style="color:green;text-decoration: none;" href="{% url 'mailing:lesson_detail' object.lesson.pk %}">
-                                            {% if object.lesson.is_active %}
                                                Урок {{ object.lesson }} завершен
-                                            {% else %}
-                                               Урок {{ object.lesson }} не проведен
-                                            {% endif %}
                                         </a>
                                     {% else %}
                                         <a style="color:silver;text-decoration: none;" href="{% url 'mailing:lesson_detail' object.lesson.pk %}">
-                                            {% if object.lesson.is_active %}
-                                               Урок {{ object.lesson }} завершен
-                                            {% else %}
                                                Урок {{ object.lesson }} не проведен
-                                            {% endif %}
                                         </a>
                                     {% endif %}
                                 {% else %}
@@ -73,8 +66,20 @@ th:first-child, td:first-child
                                     <p class="card-text">Учащийся: {{ object.user }}</p>
                                 </a>
                             {% else %}
-                                <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.pk %}">
-                                    <p class="card-text">Работник: {{ object.user }} Сумма: </p>
+                                <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.user_staff.pk %}">
+                                    <p class="card-text">Работник: {{ object.user.user_staff }} </p>
+                                </a>
+                            {% endif %}
+                        </td>
+                        <td class="">
+                            {% if object.subscription %}
+                                <a style="text-decoration: none;" href="{% url 'balance:subscription_detail' object.subscription.pk %}">
+                                    Абонемент
+                                </a>
+                            {% endif %}
+                            {% if object.type_lesson %}
+                                <a class="no-click" style="text-decoration: none;" href="#">
+                                    Урок для группы
                                 </a>
                             {% endif %}
                         </td>

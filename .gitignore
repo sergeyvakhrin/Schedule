@@ -164,5 +164,7 @@ cython_debug/
 .idea
 .data/
 tttt.py
+tttt.html
 vars.py
 .env
+media/

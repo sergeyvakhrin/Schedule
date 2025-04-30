@@ -24,4 +24,5 @@ redis
 stripe
 django-filter
 coverage
+django-session-timeout
 

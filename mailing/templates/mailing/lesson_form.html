@@ -1,5 +1,8 @@
 {% extends 'mailing/home.html' %}
 {% block content %}
+
+
+
 <div class="album py-3 bg-body-tertiary">
 <div class="container">
     <div class="col-12">
@@ -17,22 +20,43 @@
                         {% csrf_token %}
                         {{ form.as_p }}
                     </div>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" id="infinish">
                         {% if object %}
                         Сохранить
                         {% else %}
                         Создать
                         {% endif %}
                     </button>
-                    {% if object %}
-                        {% if perms.mailing.delete_lesson %}
-                            <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>
-                        {% endif %}
-                    {% endif %}
+<!--                    {% if object %}-->
+<!--                        {% if perms.mailing.delete_lesson %}-->
+<!--                            {% if object.is_active %}-->
+<!--                                <p></p>-->
+<!--                            {% else %}-->
+<!--                                <a class="btn btn-primary" href="{% url 'mailing:lesson_delete' object.pk %}" role="button">Удалить</a>-->
+<!--                            {% endif %}-->
+<!--                        {% endif %}-->
+<!--                    {% endif %}-->
                 </div>
             </div>
     </form>
 </div>
     </div>
     </div>
+
+  <script type="text/javascript" src="/admin/jsi18n/"></script>
+
+<script>
+
+var fin = document.querySelector('#infinish');
+        fin.onmouseup= function()  {
+           reversShow();
+           this.style.display='none';
+}
+function reversShow() {
+      console.log('Start'); //запуск анимации
+      setTimeout('fin.style.display="block";',10000);
+
+}
+</script>
+
 {% endblock %}

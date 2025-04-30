@@ -1,15 +1,20 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import pairwise
+from os import replace
 
-from django.contrib.admin.widgets import AdminDateWidget
+from django.contrib import admin
+from django.contrib.admin import widgets
+from django.contrib.admin.widgets import AdminDateWidget, FilteredSelectMultiple, ManyToManyRawIdWidget
+from django.core.cache import cache
 from django.db import models
 from django.forms import BooleanField, ModelForm, fields, DateInput
 from django import forms
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_time
 
-from balance.services import update_balance, create_balance
-from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson
+from balance.models import Balance
+from balance.services import create_balance
+from mailing.models import Lesson, Audience, StaffPerson, Student, GroupStudents, Discipline, ReportLesson, SingUpLesson
 from mailing.services import clean_lessonform_create, get_date_time_for_form_create, lesson_validata, \
     get_data_to_lesson_validata
 from users.models import User, CHOICES_USER
@@ -27,28 +32,68 @@ class StyleMixin:
 
 class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
+    # authors = forms.ModelMultipleChoiceField(queryset=User.objects.all(), widget=forms.CheckboxSelectMultiple)
+    # categories = forms.ModelMultipleChoiceField(
+    #     queryset=User.objects.all(),
+    #     widget=forms.CheckboxSelectMultiple
+    # )
+    # books = forms.ModelMultipleChoiceField(
+    #     queryset=User.objects.all(),
+    #     widget=admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+    # )
+    # filter_horizontal = ['student', 'groupstudents']
+
     class Meta:
         model = Lesson
-        exclude = ('is_active',)
+        exclude = ('is_active', 'add_lesson', 'disabled_true', 'change_disabled_true')
+
+        widgets = {
+            'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
+            'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
+        }
 
     # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
-
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
 
+        # self.fields['student'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+        # self.fields['groupstudents'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+
+
+        auth_user = self.request.user
+
         if list(self.request.GET.keys()):
             date_time_slot = list(self.request.GET.keys())[0]
             self.date_slot, self.time_slot, self.discipline, self.description, self.staffPerson, self.audience, self.student, self.groupstudents, self.price, self.is_active = get_date_time_for_form_create(date_time_slot)
+            self.discipline = None if self.discipline == "None" else self.discipline
             self.staffPerson = None if self.staffPerson == "None" else self.staffPerson
+            self.audience = None if self.audience == "None" else self.audience
+            self.student = None if self.student == "None" else self.student
+            self.groupstudents = None if self.groupstudents == "None" else self.groupstudents
 
+            if self.discipline:
+                discipline = Discipline.objects.filter(pk=self.discipline).first()
+                self.fields['discipline'].initial = discipline
             if self.staffPerson:
-                staff = StaffPerson.objects.get(pk=self.staffPerson)
-                if staff.name.status == 'staff':
-                    self.fields['staffPerson'].initial = staff
-                    self.fields['staffPerson'].disabled = True
+                staffPerson = StaffPerson.objects.filter(pk=self.staffPerson).first()
+                self.fields['staffPerson'].initial = staffPerson
+            if auth_user.status == 'staff':
+                self.fields['staffPerson'].initial = auth_user.user_staff
+                self.fields['staffPerson'].disabled = True
+            if self.audience:
+                audience = Audience.objects.filter(pk=self.audience).first()
+                self.fields['audience'].initial = audience
+            if self.student:
+                student = Student.objects.filter(pk=self.student).first()
+                self.fields['student'].initial = student
+            if self.groupstudents:
+                groupstudents = GroupStudents.objects.filter(pk=self.groupstudents).first()
+                self.fields['groupstudents'].initial = groupstudents
+
+
 
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
@@ -92,7 +137,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
 
-    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические уроки.
+    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические связанные уроки.
     #     """ Отслеживаем и создаем периодические уроки. """
     #     cleaned_data = self.cleaned_data['period']
     #     cleaned_data = create_period_lesson(cleaned_data)
@@ -103,32 +148,40 @@ class LessonFormUpdate(StyleMixin, ModelForm):
     """ Форма для обновления урока """
     class Meta:
         model = Lesson
-        fields = '__all__'
+        exclude = ('add_lesson', 'disabled_true', 'change_disabled_true')
+        # fields = '__all__'
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormUpdate, self).__init__(*args, **kwargs)
 
-        self.fields['period'].disabled = True
-        user = self.request.user
+        auth_user = self.request.user
         lesson = self.instance
         staff = lesson.staffPerson
 
-        if user != staff.name: # Если чужой урок, запрещаем изменять.
-            self.fields['date_lesson'].disabled = True
-            self.fields['time_lesson'].disabled = True
-            self.fields['discipline'].disabled = True
-            self.fields['staffPerson'].disabled = True
-            self.fields['audience'].disabled = True
-            self.fields['student'].disabled = True
-            self.fields['groupstudents'].disabled = True
-            self.fields['price'].disabled = True
-            self.fields['is_active'].disabled = True
-        else:
-            self.fields['price'].disabled = True
+        self.fields['period'].disabled = True
+        self.fields['staffPerson'].disabled = True
+        self.fields['date_lesson'].disabled = True
+        self.fields['time_lesson'].disabled = True
+        self.fields['discipline'].disabled = True
+        self.fields['audience'].disabled = True
+        self.fields['student'].disabled = True
+        self.fields['groupstudents'].disabled = True
+        self.fields['price'].disabled = True
+        self.fields['is_active'].disabled = True
 
-        if user.has_perm('mailing.delete_lesson'):
+        if staff:
+            if auth_user == staff.name: # Если свой урок, разрешаем изменять.
+                self.fields['date_lesson'].disabled = False
+                self.fields['time_lesson'].disabled = False
+                self.fields['discipline'].disabled = False
+                self.fields['audience'].disabled = False
+                self.fields['student'].disabled = False
+                self.fields['groupstudents'].disabled = False
+                self.fields['is_active'].disabled = False
+
+        if auth_user.has_perm('mailing.delete_lesson'):
             self.fields['date_lesson'].disabled = False
             self.fields['time_lesson'].disabled = False
             self.fields['discipline'].disabled = False
@@ -148,7 +201,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
             self.fields['student'].disabled = True
             self.fields['groupstudents'].disabled = True
             self.fields['price'].disabled = True
-            if not user.has_perm('mailing.can_edit_is_active'):
+            if not auth_user.has_perm('mailing.can_edit_is_active'):
                 self.fields['is_active'].disabled = True
 
 
@@ -199,6 +252,8 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         cleaned_data = self.cleaned_data['audience']
         if cleaned_data is None:
             return cleaned_data
+        # Удаляем кеш, если меняется аудитория. Что бы в расписании сменился кеш
+        cache.clear()
         if 'audience' in self.changed_data:
             date_control, time_control, _, _, _, _ = get_data_to_lesson_validata(self)
             audience_control = get_object_or_404(Audience, pk=int(self.data.get('audience')))
@@ -221,7 +276,7 @@ class LessonFormUpdate(StyleMixin, ModelForm):
 
             for student in student_list:
                 group_list = self.instance.groupstudents.all()
-                print(group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
+                print('БАГ!!!', group_list) # TODO: БАГ!!! При изменении урока. Если убираем группу к которой состоит ученик и ставим ученика, то дает изменить только со второго раза.
                 # TODO: Вероятно нужно валидировать эти два поля совместно в def clean(self)
                 for group in group_list:
                     students_in_group_list = group.users.values_list('id', flat=True)
@@ -281,6 +336,9 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         date_now = datetime.now()
         if datetime_lesson > date_now:
             raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')
+
+        # Работаем с Абонементом и балансами ученика и учителя если урок завершен
+
         return cleaned_data
 
 
@@ -371,91 +429,100 @@ class ReportLessonForm(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         super(ReportLessonForm, self).__init__(*args, **kwargs)
 
-    # def clean(self):
-    #     """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
-    #
-    #     res = clean_reportlessonform(self)
-    #     if not res[0]:
-    #         raise forms.ValidationError(res[1])
-    #     return self.cleaned_data
+
+class SingUpLessonUser(StyleMixin, ModelForm):
+    """ Форма для создания записи на урок зарегистрированного пользователя """
+    class Meta:
+        model = SingUpLesson
+        fields = ['user', 'discipline', 'date_lesson', 'time_lesson', 'description', 'phone']
+
+    # TODO: user и discipline передавать в форму для авто подстановки и запрещать редактирование
+
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Желаемая дата урока')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(SingUpLessonUser, self).__init__(*args, **kwargs)
+
+        self.fields['user'].initial = self.request.user
+        self.fields['user'].disabled = True
+
+        self.fields['phone'].widget = forms.HiddenInput()
+        self.fields['phone'].initial = self.request.user.phone
+
+
+        discipline_pk = list(self.request.GET.keys())[0]
+        self.fields['discipline'].initial = Discipline.objects.filter(pk=discipline_pk).first()
+        self.fields['discipline'].disabled = True
+
+    def clean_date_lesson(self):
+        """ Записаться можно только на будущие уроки """
+        cleaned_data = self.cleaned_data['date_lesson']
+        date_now = datetime.now().date()
+        if self.cleaned_data['date_lesson']  <= date_now:
+            raise forms.ValidationError("Записаться можно только на следующий день от текущего!!!")
+        return cleaned_data
+
+
+class SingUpLessonGuest(StyleMixin, ModelForm):
+    """ Форма для создания записи на урок не зарегистрированного пользователя """
+    class Meta:
+        model = SingUpLesson
+        fields = ['guest', 'phone', 'discipline', 'date_lesson', 'time_lesson', 'description']
+
+    # TODO: discipline передавать в форму для авто подстановки и запрещать редактирование
+
+    date_lesson = forms.DateField(widget=forms.TextInput(attrs={
+        'class': 'datepicker',
+        'type': 'date',
+    }), label='Желаемая дата урока')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(SingUpLessonGuest, self).__init__(*args, **kwargs)
+
+        discipline_pk = list(self.request.GET.keys())[0]
+        self.fields['discipline'].initial = Discipline.objects.filter(pk=discipline_pk).first()
+        self.fields['discipline'].disabled = True
+
+    def clean_date_lesson(self):
+        """ Записаться можно только на будущие уроки """
+        cleaned_data = self.cleaned_data['date_lesson']
+        date_now = datetime.now().date()
+        if self.cleaned_data['date_lesson']  <= date_now:
+            raise forms.ValidationError("Записаться можно только на следующий день от текущего!!!")
+        return cleaned_data
+
+
+class SingUpLessonUpdate(StyleMixin, ModelForm):
+    """ Форма для изменения записи на урок """
+    class Meta:
+        model = SingUpLesson
+        fields = ['user', 'guest', 'phone', 'discipline', 'date_lesson', 'time_lesson', 'description', 'is_active']
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.instance = kwargs.get('instance')
+        super(SingUpLessonUpdate, self).__init__(*args, **kwargs)
+
+        self.fields['user'].disabled = True
+        self.fields['guest'].disabled = True
+        self.fields['guest'].label = 'Гость'
+        self.fields['phone'].disabled = True
+        self.fields['discipline'].disabled = True
+        self.fields['date_lesson'].disabled = True
+        self.fields['time_lesson'].disabled = True
+        self.fields['description'].disabled = True
+
+        if self.instance.user:
+            self.fields['guest'].widget = forms.HiddenInput()
+        if self.instance.guest:
+            self.fields['user'].widget = forms.HiddenInput()
 
 
 
-# class CustomModelMultipleChoiceField(forms.ModelMultipleChoiceField):
-#     """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
-#     https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-#     def label_from_instance(self, client_list):
-#         return "%s" % client_list.email
-#
-#
-# class MailingForm(StyleMixin, ModelForm):
-#
-#     def __init__(self, *args, **kwargs):
-#         """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
-#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-#         self.request = kwargs.pop('request')
-#         super(MailingForm, self).__init__(*args, **kwargs)
-#         self.fields['client_list'].queryset = Client.objects.filter(owner=self.request.user)
-#         self.fields['message_id'].queryset = Message.objects.filter(owner=self.request.user)
-#
-#     # """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict"""
-#     # https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c
-#     client_list = CustomModelMultipleChoiceField(queryset=None)
-#
-#     # Добавляем отображение календаря при указании даты
-#     date_of_first_dispatch = forms.DateTimeField(widget=forms.DateTimeInput(attrs={
-#         'type': 'datetime-local',
-#         'class': 'form-control'}),
-#         label='Дата первой отправки',
-#         required=True,
-#         input_formats=['%Y-%m-%d', '%d-%m-%Y']
-#         )
-#
-#     class Meta:
-#         model = Mailing
-#         exclude = ('owner',)
-#
-#
-# class MailingManagerForm(StyleMixin, ModelForm):
-#     """ Прописываем форму для кастомных прав доступа """
-#     def __init__(self, *args, **kwargs):
-#         """ Получаем доступ к queryset для фильтрации ManyToMany выводимых данных в форму создания рассылки списка клиентов client_lict
-#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-#         self.request = kwargs.pop('request')
-#         super(MailingManagerForm, self).__init__(*args, **kwargs)
-#
-#     class Meta:
-#         model = Mailing
-#         fields = ('is_published',)
-#
-# class MessageForm(StyleMixin, ModelForm):
-#
-#     class Meta:
-#         model = Message
-#         exclude = ('owner', 'is_published', )
-#
-#
-# class ClientForm(StyleMixin, ModelForm):
-#
-#     def __init__(self, *args, **kwargs):
-#         """ Получаем доступ к queryset для фильтрации выводимых данных в форму
-#         Метод для проверки уникальности почт в списке клиентов у пользователя
-#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-#         self.request = kwargs.pop('request')
-#         super(ClientForm, self).__init__(*args, **kwargs)
-#
-#     def clean_email(self):
-#         """ Получаем доступ к queryset для фильтрации выводимых данных в форму
-#         Метод для проверки уникальности почт в списке клиентов у пользователя
-#         https://medium.com/analytics-vidhya/django-how-to-pass-the-user-object-into-form-classes-ee322f02948c"""
-#         cleaned_data = self.cleaned_data['email']
-#         client_list = Client.objects.filter(owner=self.request.user)
-#         email_list = [client.email for client in client_list]
-#         if cleaned_data in email_list:
-#             raise forms.ValidationError('Клиент с такой почтой уже есть в Вашем списке клиентов')
-#         return cleaned_data
-#
-#
-#     class Meta:
-#         model = Client
-#         exclude = ('owner',)

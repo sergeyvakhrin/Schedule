@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'users',
     'blog',
     'tgbot',
+    'sertificate',
+    'contact',
 
     'sass_processor',
 
@@ -61,7 +63,17 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Для session-timeout
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django_session_timeout.middleware.SessionTimeoutMiddleware',
 ]
+
+
+SESSION_EXPIRE_SECONDS = 1800 # Истечение времени ожидания сеанса
+SESSION_EXPIRE_AFTER_LAST_ACTIVITY = True # Аннулировать сеанс после самой последней активности
+SESSION_TIMEOUT_REDIRECT = '/' # Перенаправьте пользователей на другую страницу
+SESSION_EXPIRE_AT_BROWSER_CLOSE=True # Завершение сеанса при закрытии браузера
+
 
 ROOT_URLCONF = 'config.urls'
 
@@ -92,11 +104,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('PASSWORD'),
-        'HOST': os.getenv('HOST'),
-        'PORT': os.getenv('PORT')
+        'NAME': os.getenv('POSTGRES_DB'),
+        'USER': os.getenv('POSTGRES_USER'),
+        'PASSWORD': os.getenv('POSTGRES_PASSWORD'),
+        'HOST': os.getenv('POSTGRES_HOST'),
+        'PORT': os.getenv('POSTGRES_PORT')
     }
 }
 
@@ -125,7 +137,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-ru'
 
-TIME_ZONE = 'Asia/Baku' # Todo: установить местное время
+TIME_ZONE = 'Europe/Istanbul' # Todo: установить местное время
 # Московское - Europe/Istanbul
 # Самара - Asia/Baku
 
@@ -165,6 +177,9 @@ SERVER_EMAIL = EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
+TG_TOKEN = os.getenv('TG_TOKEN')
+
+
 CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
 
 if CACHE_ENABLED:
@@ -172,9 +187,22 @@ if CACHE_ENABLED:
         'default': {
             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
             'LOCATION': os.getenv('CACHE_LOCATION'),
-            'TIMEOUT': 300,
+            'TIMEOUT': os.getenv('CACHES_TIMEOUT'),
         }
     }
+
+
+# Настройки для Celery
+# URL-адрес брокера сообщений
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL') # Например, Redis, который по умолчанию работает на порту 6379
+# URL-адрес брокера результатов, также Redis
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND')
+# Часовой пояс для работы Celery
+CELERY_TIMEZONE = TIME_ZONE
+# Флаг отслеживания выполнения задач
+CELERY_TASK_TRACK_STARTED = True
+# Максимальное время на выполнение задачи
+CELERY_TASK_TIME_LIMIT = 30 * 60
 
 
 STATICFILES_FINDERS = [
@@ -188,3 +216,4 @@ SASS_PROCESSOR_ROOT = STATIC_ROOT
 
 
 ADMIXTURE_SIZE = 16
+TOKEN_SERTIFICATE_SIZE = 3

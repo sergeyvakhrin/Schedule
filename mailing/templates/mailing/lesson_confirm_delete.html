@@ -9,12 +9,28 @@
                         <div class="form-control">
                          <p class="card-text text-center">Подтвердите удаление {{ object.discipline.name }}</p>
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-primary">Удалить</button>
-                            <a class="btn btn-primary" href="{% url 'mailing:lesson_schedule' %}" role="button">Отмена</a>
+                            <button type="submit" class="btn btn-primary" id="infinish">Удалить</button>
+                            <a class="btn btn-primary" href="{% url 'mailing:home' %}" role="button">На главную</a>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
 </div>
+
+<script>
+
+var fin = document.querySelector('#infinish');
+        fin.onmouseup= function()  {
+           reversShow();
+           this.style.display='none';
+
+}
+function reversShow() {
+      console.log('Start'); //запуск анимации
+      setTimeout('fin.style.display="block";',1000000);
+
+}
+</script>
+
 {% endblock %}

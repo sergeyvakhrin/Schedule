@@ -1,13 +1,13 @@
 from django.contrib import admin
 
-from balance.models import Balance, ConfigSchool
+from balance.models import Balance, ConfigSchool, Subscription
 from balance.services import add_admixture
 
 
 @admin.register(Balance)
 class BalanceAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу баланс """
-    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount']
+    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount', 'subscription']
     list_filter = ('user',)
     list_per_page = 20
     actions = ['del_all_balance']
@@ -29,3 +29,9 @@ class ConfigSchoolAdmin(admin.ModelAdmin):
             add_admixture(obj)
 
         super().save_model(request, obj, form, change)
+
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    """ Выводим в админ панель таблицу баланс """
+    list_display = ['id', 'discipline', 'staff', 'student', 'quantity_visits', 'price', 'count_visits', 'created_at', 'update_at', 'is_active']
