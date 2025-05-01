@@ -11,7 +11,7 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
     """ Форма для создания прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'description')
+        fields = ('user', 'type_amount', 'amount', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -66,7 +66,7 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
     """ Форма для создания прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'description')
+        fields = ('user', 'type_amount', 'amount', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -93,18 +93,31 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description', 'payroll')
+        fields = ('user', 'type_amount', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description', 'payroll')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         super(BalanceUpdateForm, self).__init__(*args, **kwargs)
 
-        self.fields['user'].disabled = True
         amount = kwargs.get('instance').amount
         user = kwargs.get('instance').user
+        subscription = kwargs.get('instance').subscription
+        lesson = kwargs.get('instance').lesson
+        type_amount = kwargs.get('instance').type_amount # TODO: убрать из отображения в форме если нет типа оплаты
+
+        self.fields['user'].disabled = True
+        self.fields['amount'].disabled = True
+        self.fields['type_amount'].disabled = True
+        self.fields['payroll'].disabled = True
+        if subscription:
+            self.fields['type_amount'].choices = {subscription: subscription}
+        if lesson is None:
+            self.fields['lesson'].widget = forms.HiddenInput()
+
         if user.status == 'student':
             if amount <= 0.0:
                 self.fields['amount'].disabled = True
+                self.fields['type_amount'].disabled = True
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
@@ -116,6 +129,7 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
         else:
             if amount >= 0.0:
                 self.fields['amount'].disabled = True
+                self.fields['type_amount'].disabled = True
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True

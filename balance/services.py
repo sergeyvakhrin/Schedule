@@ -221,7 +221,7 @@ def update_balance_when_update_subscription(subscription):
         print("\nБалансы с таким Абонементом не найдены!!!")
         new_distribution_subscription([subscription])
 
-    return True
+    return []
 
 
 def new_distribution_subscription(subscription_list):

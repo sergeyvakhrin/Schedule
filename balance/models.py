@@ -11,7 +11,14 @@ NULLABLE = {"null": True, "blank": True}
 
 QUANTITY_VISITS = {
     5: 5,
-    10: 10
+    10: 10,
+}
+
+TYPE_AMOUNT = {
+    None: '-----',
+    'cash': 'Наличные',
+    'card': 'Карта',
+    'bank': 'Расчетный счет',
 }
 
 
@@ -53,6 +60,7 @@ class Balance(models.Model):
     """ Модель для поступления денег """
     user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE, db_index=True)
     amount = models.FloatField(verbose_name="Сумма", default=0, db_index=True)
+    type_amount = models.CharField(max_length=50, verbose_name='Тип оплаты', choices=TYPE_AMOUNT)
     sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE, db_index=True)
     lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson', db_index=True)
     date_lesson = models.DateField(verbose_name="Дата урока", default=datetime.datetime.now().date(), db_index=True)

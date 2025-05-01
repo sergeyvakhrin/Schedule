@@ -19,16 +19,18 @@ from mailing.models import Lesson, Discipline, StaffPerson, Student
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер создания прихода денег """
     model = Balance
-    permission_required = 'balance.add_balance'
     form_class = BalanceCreateStudentForm
+    permission_required = 'balance.add_balance'
+    template_name = 'balance/balance_stud_form.html'
     success_url = reverse_lazy('balance:balance_list')
 
 
 class BalanceStaffCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер создания расхода денег """
     model = Balance
-    permission_required = 'balance.add_balance'
     form_class = BalanceCreateStaffForm
+    permission_required = 'balance.add_balance'
+    template_name = 'balance/balance_staff_form.html'
     success_url = reverse_lazy('balance:balance_list')
 
 
@@ -249,14 +251,15 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
         lessons_balance_to_update = update_balance_when_update_subscription(subscription)
 
         # Дополнительно пересоздаем балансы, так как последний удаленный абонемент оставляет Нули - Костыль
-        for lesson in lessons_balance_to_update:
-            print(lesson)
-            student_list = lesson.student.all()
-            group_list = lesson.groupstudents.all()
-            staffperson = lesson.staffPerson
-            price = lesson.price
+        if lessons_balance_to_update:
+            for lesson in lessons_balance_to_update:
+                print(lesson)
+                student_list = lesson.student.all()
+                group_list = lesson.groupstudents.all()
+                staffperson = lesson.staffPerson
+                price = lesson.price
 
-            update_balance(lesson, student_list, group_list, staffperson, price)
+                update_balance(lesson, student_list, group_list, staffperson, price)
 
         return reverse_lazy('balance:subscription_list_is_active')
 
