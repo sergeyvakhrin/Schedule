@@ -15,6 +15,7 @@ import secrets
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
     new_distribution_subscription, distribution_subscription, shift_validate
 from mailing.models import Lesson, Discipline, StaffPerson, Student
+from mailing.services import get_month_year
 
 
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -40,6 +41,8 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Balance
     permission_required = 'balance.view_balance'
     # paginate_by = 10
+
+    # TODO:
 
 
 class BalanceUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):

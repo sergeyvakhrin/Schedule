@@ -71,7 +71,7 @@ th:first-child, td:first-child
                             </a>
                         {% else %}
                             <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.user_staff.pk %}">
-                                <p class="card-text">Работник: {{ object.user.user_staff }} </p>
+                                <p class="card-text">Работник: {{ object.user.user_staff }} {{ object.user.user_staff.salary }}% </p>
                             </a>
                         {% endif %}
                     </td>
@@ -81,15 +81,11 @@ th:first-child, td:first-child
                                 {{ object.subscription }}
                             </a>
                         {% else %}
-
                             {% if object.type_amount %}
                                 <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
                                     {{ object.type_amount }}
                                 </a>
                             {% endif %}
-
-
-
                         {% endif %}
                         {% if object.type_lesson %}
                             <a class="no-click" style="text-decoration: none;" href="#">

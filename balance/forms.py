@@ -116,7 +116,8 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
         self.fields['user'].disabled = True
         self.fields['amount'].disabled = True
         self.fields['type_amount'].disabled = True
-        # self.fields['type_amount'].widget = forms.HiddenInput()
+        if lesson:
+            self.fields['type_amount'].widget = forms.HiddenInput()
         if subscription:
             self.fields['type_amount'].choices = {subscription: subscription}
         if lesson is None:
@@ -175,7 +176,7 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
     """ Форма для ручного добавления сертификатов """
     class Meta:
         model = Subscription
-        fields = '__all__'
+        fields = ['discipline', 'staff', 'student', 'quantity_visits', 'price', 'count_visits', 'date_bay', 'description', 'is_active']
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -186,7 +187,7 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
 
         self.fields['count_visits'].disabled = True
         self.fields['is_active'].widget = forms.HiddenInput()
-        # self.fields['date_bay'].disabled = True
+        self.fields['date_bay'].disabled = True
 
         if self.instance.count_visits != 0:
             self.fields['discipline'].disabled = True

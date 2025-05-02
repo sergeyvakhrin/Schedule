@@ -52,8 +52,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
             'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
         }
 
-    # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
-
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
@@ -61,7 +59,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
 
         # self.fields['student'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
         # self.fields['groupstudents'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
-
 
         auth_user = self.request.user
 
@@ -73,6 +70,8 @@ class LessonFormCreate(StyleMixin, ModelForm):
             self.audience = None if self.audience == "None" else self.audience
             self.student = None if self.student == "None" else self.student
             self.groupstudents = None if self.groupstudents == "None" else self.groupstudents
+
+            self.fields['staffPerson'].queryset = StaffPerson.objects.filter(start_time__lte=self.time_slot, stop_time__gte=self.time_slot)
 
             if self.discipline:
                 discipline = Discipline.objects.filter(pk=self.discipline).first()
@@ -93,8 +92,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
                 groupstudents = GroupStudents.objects.filter(pk=self.groupstudents).first()
                 self.fields['groupstudents'].initial = groupstudents
 
-
-
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
                 'class': 'datepicker form-control',
@@ -104,8 +101,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
                 label='Дата',
             )
             self.fields['time_lesson'].initial = self.time_slot
-
-
 
         else:
             print('LessonFormCreate')

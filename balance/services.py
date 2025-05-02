@@ -368,3 +368,6 @@ def shift_validate():
         return shifts.first().status
     else:
         return False
+
+
+
