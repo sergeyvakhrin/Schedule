@@ -49,6 +49,8 @@
                     <p class="card-text">{{ object.description }}</p>
                 {% endif %}
 
+                <p class="card-text">График работы: {{ object.start_time }} - {{ object.stop_time }} </p>
+
                 {% if perms.mailing.add_staffperson %}
 <!--                    {% if object.is_active %}-->
 <!--                        <p class="card-text">Работает</p>-->

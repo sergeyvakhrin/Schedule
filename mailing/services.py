@@ -30,6 +30,8 @@ def clean_lessonform_create(self, date_control=False):
     time_control = self.cleaned_data['time_lesson']
     audience_control = self.cleaned_data['audience']
     staffPerson = self.cleaned_data['staffPerson']
+    if self.time_slot < staffPerson.start_time or self.time_slot > staffPerson.stop_time:
+        return False, f'Выбранный преподаватель в это время не работает!'
     student_list = self.cleaned_data['student']
     group_list = self.cleaned_data['groupstudents']
     control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)

@@ -45,7 +45,7 @@ class LessonFormCreate(StyleMixin, ModelForm):
 
     class Meta:
         model = Lesson
-        exclude = ('is_active', 'add_lesson', 'disabled_true', 'change_disabled_true')
+        fields = ['date_lesson', 'time_lesson', 'period', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price']
 
         widgets = {
             'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
@@ -120,9 +120,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
             # self.price =
             # self.is_active =
 
-
-
-
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
         res = clean_lessonform_create(self)
@@ -136,12 +133,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
         if self.cleaned_data['discipline'] is None:
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
-
-    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические связанные уроки.
-    #     """ Отслеживаем и создаем периодические уроки. """
-    #     cleaned_data = self.cleaned_data['period']
-    #     cleaned_data = create_period_lesson(cleaned_data)
-    #     return cleaned_data
 
 
 class LessonFormUpdate(StyleMixin, ModelForm):

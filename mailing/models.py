@@ -43,6 +43,8 @@ class StaffPerson(models.Model):
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     salary = models.DecimalField(verbose_name='Процент за урок', max_digits=3, decimal_places=0, default=Decimal(50), validators=PERCENTAGE_VALIDATOR, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Работает", db_index=True)
+    start_time = models.TimeField(verbose_name="Начало работы", choices=CHOICES_TIME_LESSON, default='09:00', db_index=True)
+    stop_time = models.TimeField(verbose_name="Последний урок", choices=CHOICES_TIME_LESSON, default='20:00', db_index=True)
 
     def __str__(self):
         return f'{self.name.last_name} {self.name.first_name}'
