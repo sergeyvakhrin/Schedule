@@ -3,6 +3,7 @@ from django.forms import ModelForm
 from django import forms
 
 from balance.models import Balance, ConfigSchool, Subscription, OpenShift
+from balance.services import shift_validate
 from mailing.forms import StyleMixin
 from sertificate.models import Sertificate
 from users.models import CHOICES_USER, User
@@ -22,6 +23,9 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
 
     def clean_user(self):
         """ Вносятся деньги учащимися за обучение """
+        if not shift_validate():
+            raise forms.ValidationError('Смена не открыта!!!')
+
         cleaned_data = self.cleaned_data['user']
         if cleaned_data is None:
             raise forms.ValidationError('Укажите студента!!!')
@@ -77,6 +81,9 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
 
     def clean_user(self):
         """ Вносятся деньги работникам """
+        if not shift_validate():
+            raise forms.ValidationError('Смена не открыта!!!')
+
         cleaned_data = self.cleaned_data['user']
         if cleaned_data.status == 'student':
             raise forms.ValidationError("Выберите преподавателя или администратора!!! Выплачиваются деньги работникам.")

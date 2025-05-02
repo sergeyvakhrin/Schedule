@@ -2,7 +2,7 @@ from datetime import datetime
 import secrets
 from django.db.models import Sum, Q
 
-from balance.models import Balance, Subscription
+from balance.models import Balance, Subscription, OpenShift
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
 from users.models import User
@@ -359,3 +359,12 @@ def add_admixture(obj): # TODO: Добавить соль в телеграм
         obj.telegram_bot_token = f'{telegram_bot_token}{admixture}'
     obj.save()
     return True
+
+
+def shift_validate():
+    """ Проверка открытия смены """
+    shifts = OpenShift.objects.all().order_by('-id')
+    if shifts:
+        return shifts.first().status
+    else:
+        return False

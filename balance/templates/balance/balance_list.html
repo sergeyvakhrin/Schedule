@@ -8,9 +8,11 @@
         <p class="form-control text-center">Все внесения и выплаты</p>
     </div>
 
+    {% if shift_context_processors %}
 
-   {% include 'balance/includes/balance_table.html' %}
+        {% include 'balance/includes/balance_table.html' %}
 
+    {% endif %}
 </div>
 
 {% endblock %}

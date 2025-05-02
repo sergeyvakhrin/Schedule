@@ -8,29 +8,30 @@
             <form class="row justify-content-center" method="post" enctype="multipart/form-data">
                 <div class="row">
 
-                        <div class="form-control">
-                            {% csrf_token %}
-                            {{ form.as_p }}
+                        {% if shift_context_processors %}
+                            <div class="form-control">
+                                {% csrf_token %}
+                                {{ form.as_p }}
 
-                            <div class="btn-group">
+                                <div class="btn-group">
 
-                                <button type="submit" class="btn btn-primary">
+                                    <button type="submit" class="btn btn-primary">
+                                        {% if object %}
+                                        Сохранить
+                                        {% else %}
+                                        Создать
+                                        {% endif %}
+                                    </button>
+
                                     {% if object %}
-                                    Сохранить
-                                    {% else %}
-                                    Создать
+                                        <a class="btn btn-primary" href="{% url 'balance:subscription_list_is_active' %}" role="button">Вернуться</a>
+                                        {% if perms.balance.delete_subscription %}
+                                            <a class="btn btn-primary" href="{% url 'balance:subscription_delete' object.pk %}" role="button">Удалить</a>
+                                        {% endif %}
                                     {% endif %}
-                                </button>
-
-                                {% if object %}
-                                    <a class="btn btn-primary" href="{% url 'balance:subscription_list_is_active' %}" role="button">Вернуться</a>
-                                    {% if perms.balance.delete_subscription %}
-                                        <a class="btn btn-primary" href="{% url 'balance:subscription_delete' object.pk %}" role="button">Удалить</a>
-                                    {% endif %}
-                                {% endif %}
-
+                                </div>
                             </div>
-                        </div>
+                        {% endif %}
                 </div>
             </form>
 
