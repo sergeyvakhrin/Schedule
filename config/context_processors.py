@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AnonymousUser
 
+from balance.models import OpenShift
 from mailing.models import StaffPerson, Audience, Student, GroupStudents, Discipline
 
 
@@ -9,6 +10,12 @@ def schedule_menu(request):
 
     auth_user = request.user
 
+    shifts = OpenShift.objects.all().order_by('-id')
+    if shifts:
+        shift_context_processors = shifts.first().status
+    else:
+        shift_context_processors = False
+
     if auth_user.is_anonymous:
         return {
             'staffpersons': [],
@@ -17,6 +24,7 @@ def schedule_menu(request):
             'groupstudent': [],
             'disciplines': [],
             'auth_user': auth_user,
+            'shift_context_processors': shift_context_processors
         }
     else:
         staffpersons = StaffPerson.objects.filter(is_active=True).order_by()
@@ -38,4 +46,5 @@ def schedule_menu(request):
                 'groupstudent': groupstudents,
                 'disciplines': disciplines,
                 'auth_user': auth_user,
+                'shift_context_processors': shift_context_processors,
                 }

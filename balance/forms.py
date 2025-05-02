@@ -1,7 +1,8 @@
+from django.db.models import Q
 from django.forms import ModelForm
 from django import forms
 
-from balance.models import Balance, ConfigSchool, Subscription
+from balance.models import Balance, ConfigSchool, Subscription, OpenShift
 from mailing.forms import StyleMixin
 from sertificate.models import Sertificate
 from users.models import CHOICES_USER, User
@@ -93,7 +94,7 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'type_amount', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description', 'payroll')
+        fields = ('user', 'type_amount', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -108,7 +109,7 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
         self.fields['user'].disabled = True
         self.fields['amount'].disabled = True
         self.fields['type_amount'].disabled = True
-        self.fields['payroll'].disabled = True
+        # self.fields['type_amount'].widget = forms.HiddenInput()
         if subscription:
             self.fields['type_amount'].choices = {subscription: subscription}
         if lesson is None:
@@ -121,7 +122,6 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
-                self.fields['payroll'].disabled = True
             else:
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
@@ -133,7 +133,6 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
-                self.fields['payroll'].disabled = True
             else:
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
@@ -192,3 +191,65 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
 
         if not auth_user.has_perm('balance.delete_subscription'):
             self.fields['is_active'].disabled = True
+
+
+class OpenShiftOpenCreateForm(StyleMixin, ModelForm):
+    """ Форма для создания события открытия/закрытия смены """
+    class Meta:
+        model = OpenShift
+        fields = ['status', 'date_shift', 'time_shift', 'user', 'description']
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(OpenShiftOpenCreateForm, self).__init__(*args, **kwargs)
+
+        auth_user = self.request.user
+
+        self.fields['status'].initial = True
+        self.fields['status'].widget = forms.HiddenInput()
+        self.fields['user'].initial = auth_user
+        self.fields['user'].disabled = True
+        self.fields['date_shift'].disabled = True
+        self.fields['time_shift'].disabled = True
+        if auth_user.is_superuser:
+            self.fields['user'].disabled = False
+
+    def clean_status(self):
+        cleaned_data = self.cleaned_data['status']
+        shifts = OpenShift.objects.all().order_by('-id')
+        if shifts:
+            if shifts.first().status:
+                raise forms.ValidationError(f"Смена уже открыта {self.request.user}!")
+        return cleaned_data
+
+
+class OpenShiftCloseCreateForm(StyleMixin, ModelForm):
+    """ Форма для создания события открытия/закрытия смены """
+    class Meta:
+        model = OpenShift
+        fields = ['status', 'date_shift', 'time_shift', 'user', 'description']
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(OpenShiftCloseCreateForm, self).__init__(*args, **kwargs)
+
+        auth_user = self.request.user
+
+        self.fields['status'].initial = False
+        self.fields['status'].widget = forms.HiddenInput()
+        self.fields['user'].initial = auth_user
+        self.fields['user'].disabled = True
+        self.fields['date_shift'].disabled = True
+        self.fields['time_shift'].disabled = True
+        if auth_user.is_superuser:
+            self.fields['user'].disabled = False
+
+    def clean_status(self):
+        cleaned_data = self.cleaned_data['status']
+        shifts = OpenShift.objects.all().order_by('-id')
+        if shifts:
+            if not shifts.first().status:
+                raise forms.ValidationError(f"Смена уже закрыта!")
+        return cleaned_data

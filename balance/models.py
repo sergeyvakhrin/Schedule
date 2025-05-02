@@ -81,6 +81,23 @@ class Balance(models.Model):
         return f'{self.user} {self.amount}'
 
 
+class OpenShift(models.Model):
+    """ Модель для хранения истории открытия и закрытия смены """
+    status = models.BooleanField(verbose_name='Статус смены')
+    date_shift = models.DateField(verbose_name='Дата открытия/закрытия', default=datetime.datetime.now().date())
+    time_shift = models.TimeField(verbose_name='Время открытия/закрытия', default=datetime.datetime.now().time())
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, verbose_name='Работник', **NULLABLE)
+    description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
+
+    class Meta:
+        verbose_name = "Смена"
+        verbose_name_plural = "Смены"
+        ordering = ['-id']
+
+    def __str__(self):
+        return f'{self.user} {self.status}'
+
+
 class ConfigSchool(models.Model):
     """ Данные организации """
     name = models.CharField(max_length=100, verbose_name='Наименование организации')

@@ -12,99 +12,99 @@ th:first-child, td:first-child
 
 
 <div class="container">
-        <div class="container-fluid" style="height: 550px; overflow: auto;">
-            <table class="table caption-top">
-                <thead style="position: sticky;top: 0;" class="">
-                    <tr class="">
-                        <th style="">Дата</th>
-                        <th style="">Время</th>
-                        <th style="">Урок</th>
-                        <th style="">Пользователь</th>
-                        <th style="">Тип оплаты</th>
-                        <th style="">Сумма</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for object in object_list %}
-                    <tr>
-                        <td class="">
-                            {% if object.date_lesson %}
-                                {{ object.date_lesson }}
-                            {% else %}
-                                {{ object.update_at.date }}
-                            {% endif %}
-                        </td>
-                        <td class="">
-                            {% if object.time_lesson %}
-                                {{ object.time_lesson }}
-                            {% else %}
-                                {{ object.update_at.time }}
-                            {% endif %}
-                        </td>
-                        <td class="">
-                                {% if object.lesson %}
-                                    {% if object.lesson.is_active %}
-                                        <a style="color:green;text-decoration: none;" href="{% url 'mailing:lesson_detail' object.lesson.pk %}">
-                                               Урок {{ object.lesson }} завершен
-                                        </a>
-                                    {% else %}
-                                        <a style="color:silver;text-decoration: none;" href="{% url 'mailing:lesson_detail' object.lesson.pk %}">
-                                               Урок {{ object.lesson }} не проведен
-                                        </a>
-                                    {% endif %}
+    <div class="container-fluid" style="height: 550px; overflow: auto;">
+        <table class="table caption-top">
+            <thead style="position: sticky;top: 0;" class="">
+                <tr class="">
+                    <th style="">Дата</th>
+                    <th style="">Время</th>
+                    <th style="">Урок</th>
+                    <th style="">Пользователь</th>
+                    <th style="">Тип оплаты</th>
+                    <th style="">Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for object in object_list %}
+                <tr>
+                    <td class="">
+                        {% if object.date_lesson %}
+                            {{ object.date_lesson }}
+                        {% else %}
+                            {{ object.update_at.date }}
+                        {% endif %}
+                    </td>
+                    <td class="">
+                        {% if object.time_lesson %}
+                            {{ object.time_lesson }}
+                        {% else %}
+                            {{ object.update_at.time }}
+                        {% endif %}
+                    </td>
+                    <td class="">
+                            {% if object.lesson %}
+                                {% if object.lesson.is_active %}
+                                    <a style="color:green;text-decoration: none;" href="{% url 'mailing:lesson_detail' object.lesson.pk %}">
+                                           Урок {{ object.lesson }} завершен
+                                    </a>
                                 {% else %}
-                                    {% if object.user.status == "student" %}
-                                        Внесение
-                                    {% else %}
-                                        {% if object.subscription %}
-                                            Начисление
-                                        {% else %}
-                                            Выплата
-                                        {% endif %}
-                                    {% endif %}
-                                {% endif %}
-                        </td>
-                        <td class="">
-                            {% if object.user.status == 'student' %}
-                                <a style="color:green;text-decoration: none;" href="{% url 'mailing:stud_detail' object.user.student.pk %}">
-                                    <p class="card-text">Учащийся: {{ object.user }}</p>
-                                </a>
-                            {% else %}
-                                <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.user_staff.pk %}">
-                                    <p class="card-text">Работник: {{ object.user.user_staff }} </p>
-                                </a>
-                            {% endif %}
-                        </td>
-                        <td class="">
-                            {% if object.subscription %}
-                                <a style="text-decoration: none;" href="{% url 'balance:subscription_detail' object.subscription.pk %}">
-                                    {{ object.subscription }}
-                                </a>
-                            {% else %}
-
-                                {% if object.type_amount %}
-                                    <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
-                                        {{ object.type_amount }}
+                                    <a style="color:silver;text-decoration: none;" href="{% url 'mailing:lesson_detail' object.lesson.pk %}">
+                                           Урок {{ object.lesson }} не проведен
                                     </a>
                                 {% endif %}
-
-
-
+                            {% else %}
+                                {% if object.user.status == "student" %}
+                                    Внесение
+                                {% else %}
+                                    {% if object.subscription %}
+                                        Начисление
+                                    {% else %}
+                                        Выплата
+                                    {% endif %}
+                                {% endif %}
                             {% endif %}
-                            {% if object.type_lesson %}
-                                <a class="no-click" style="text-decoration: none;" href="#">
-                                    Урок для группы
+                    </td>
+                    <td class="">
+                        {% if object.user.status == 'student' %}
+                            <a style="color:green;text-decoration: none;" href="{% url 'mailing:stud_detail' object.user.student.pk %}">
+                                <p class="card-text">Учащийся: {{ object.user }}</p>
+                            </a>
+                        {% else %}
+                            <a style="text-decoration: none;" href="{% url 'mailing:staff_detail' object.user.user_staff.pk %}">
+                                <p class="card-text">Работник: {{ object.user.user_staff }} </p>
+                            </a>
+                        {% endif %}
+                    </td>
+                    <td class="">
+                        {% if object.subscription %}
+                            <a style="text-decoration: none;" href="{% url 'balance:subscription_detail' object.subscription.pk %}">
+                                {{ object.subscription }}
+                            </a>
+                        {% else %}
+
+                            {% if object.type_amount %}
+                                <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
+                                    {{ object.type_amount }}
                                 </a>
                             {% endif %}
-                        </td>
-                        <td class="">
-                            <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
-                                {{ object.amount }}
+
+
+
+                        {% endif %}
+                        {% if object.type_lesson %}
+                            <a class="no-click" style="text-decoration: none;" href="#">
+                                Урок для группы
                             </a>
-                        </td>
-                     </tr>
-                    {% endfor %}
-                 </tbody>
-            </table>
-        </div>
+                        {% endif %}
+                    </td>
+                    <td class="">
+                        <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
+                            {{ object.amount }}
+                        </a>
+                    </td>
+                 </tr>
+                {% endfor %}
+             </tbody>
+        </table>
     </div>
+</div>

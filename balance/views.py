@@ -7,8 +7,8 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, DeleteView, DetailView
 
 from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm, ConfigSchoolUpdateForm, \
-    SubscriptionUpdateForm, SubscriptionCreateForm
-from balance.models import Balance, ConfigSchool, Subscription
+    SubscriptionUpdateForm, SubscriptionCreateForm, OpenShiftCloseCreateForm, OpenShiftOpenCreateForm
+from balance.models import Balance, ConfigSchool, Subscription, OpenShift
 import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
@@ -264,5 +264,55 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
         return reverse_lazy('balance:subscription_list_is_active')
 
 
+##################################################################################
 
 
+class OpenShiftListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """ Контроллер отображения всех записей таблицы OpenShift """
+    model = OpenShift
+    permission_required = 'balance.view_openshift'
+
+
+class OpenShiftOpenCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    """ Контроллер создания события открытия/закрытия смены """
+    model = OpenShift
+    form_class = OpenShiftOpenCreateForm
+    template_name = 'balance/openshiftopen_form.html'
+    permission_required = 'balance.add_openshift'
+    success_url = reverse_lazy('mailing:home', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(OpenShiftOpenCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+
+class OpenShiftCloseCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    """ Контроллер создания события открытия/закрытия смены """
+    model = OpenShift
+    form_class = OpenShiftCloseCreateForm
+    template_name = 'balance/openshiftclose_form.html'
+    permission_required = 'balance.add_openshift'
+    success_url = reverse_lazy('mailing:home', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(OpenShiftCloseCreateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs
+
+
+class OpenShiftUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """ Контроллер обновления записей в таблице открытия/закрытия смены """
+    model = OpenShift
+    form_class = OpenShiftCloseCreateForm
+    permission_required = 'balance.change_openshift'
+    template_name = 'balance/openshift_form.html'
+    success_url = reverse_lazy('balance:openshift_list', )
+
+    def get_form_kwargs(self):
+        """ Передаем авторизированного пользователя в forms """
+        kwargs = super(OpenShiftUpdateView, self).get_form_kwargs()
+        kwargs['request'] = self.request
+        return kwargs

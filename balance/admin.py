@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from balance.models import Balance, ConfigSchool, Subscription
+from balance.models import Balance, ConfigSchool, Subscription, OpenShift
 from balance.services import add_admixture
 
 
@@ -35,3 +35,10 @@ class ConfigSchoolAdmin(admin.ModelAdmin):
 class SubscriptionAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу баланс """
     list_display = ['id', 'discipline', 'staff', 'student', 'quantity_visits', 'price', 'count_visits', 'created_at', 'update_at', 'is_active']
+
+
+
+@admin.register(OpenShift)
+class OpenShiftAdmin(admin.ModelAdmin):
+    """ Выводим в админ панель таблицу баланс """
+    list_display = ['id', 'status', 'date_shift', 'time_shift', 'user', 'description']
