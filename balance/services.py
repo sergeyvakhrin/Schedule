@@ -370,4 +370,10 @@ def shift_validate():
         return False
 
 
-
+def get_date(date_form):
+    """ Получаем месяц и год для расписания """
+    if date_form and date_form != 'Время':
+        date_form = date_form.replace(' ', '')
+        date_form = date_form.replace('.', '')
+        return datetime.strptime(date_form, '%d%m%Y').date()
+    return datetime.now().date()

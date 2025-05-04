@@ -1,7 +1,7 @@
 import datetime
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, DeleteView, DetailView
@@ -13,9 +13,10 @@ from balance.models import Balance, ConfigSchool, Subscription, OpenShift
 import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
-    new_distribution_subscription, distribution_subscription, shift_validate
+    new_distribution_subscription, distribution_subscription, shift_validate, get_date
 from mailing.models import Lesson, Discipline, StaffPerson, Student
 from mailing.services import get_month_year
+from users.models import CHOICES_USER, User
 
 
 class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -42,27 +43,85 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'balance.view_balance'
     # paginate_by = 10
 
-    # TODO:
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        date_start = get_date(self.request.GET.get('datepicker1'))
+        if self.request.GET.get('datepicker1') == '':
+            date_start = datetime.datetime.now().date()
+        date_stop = get_date(self.request.GET.get('datepicker2'))
+        if self.request.GET.get('datepicker2') == '':
+            date_start = datetime.datetime.now().date()
+        if date_start > date_stop:
+            date_stop = date_start
+
+        type_lesson = self.request.GET.get('type_lesson')
+        if type_lesson == '1':
+            interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop)
+        else:
+            interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False)
+
+
+        type_users = [self.request.GET.get('type_users')]
+        if self.request.GET.get('type_users') == '':
+            type_users = list(CHOICES_USER.keys())
+
+        balance_user_id = self.request.GET.get('balance_user')
+        if balance_user_id == '' or balance_user_id is None:
+            choices_user_pk = User.objects.all().exclude(is_superuser=True).values_list('id', flat=True)
+        else:
+            choices_user_pk = [int(balance_user_id)]
+
+
+        context['object_list'] = interval.filter(user__status__in=type_users, user__in=choices_user_pk)
+
+
+        context['summa_table_all'] = context.get('object_list').aggregate(Sum('amount')).get('amount__sum')
+        context['summa_table'] = context.get('object_list').filter(Q(date_lesson__gte=date_start, date_lesson__lte=date_stop, lesson__is_active=True) |
+                                                                   Q(date_lesson__gte=date_start, date_lesson__lte=date_stop, lesson=None)).distinct().aggregate(Sum('amount')).get('amount__sum')
+        if context['summa_table_all'] == context['summa_table']:
+            context['summa_table_all'] = None
+        context['users'] = User.objects.all().order_by('last_name', 'first_name')
+
+        return context
 
 
 class BalanceUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Получаем текущий баланс конкретного юзера """
     model = Balance
+    # template_name = 'balance/balance_user_list.html'
     permission_required = 'balance.view_balance'
 
-    def get_queryset(self):
-        """ Фильтруем запрос """
-        return Balance.objects.filter(Q(user_id=self.kwargs.get('pk'), lesson__is_active=True) | Q(user_id=self.kwargs.get('pk'), lesson=None))
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        context['object_list'] = Balance.objects.filter(Q(user_id=self.kwargs.get('pk'), lesson__is_active=True) | Q(user_id=self.kwargs.get('pk'), lesson=None))
+        context['summa_table'] = context.get('object_list').filter(Q(lesson__is_active=True) | Q(lesson=None)).distinct().aggregate(Sum('amount')).get('amount__sum')
+
+        context['users'] = User.objects.all().order_by('last_name', 'first_name')
+
+        return context
 
 
 class BalanceAllUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Получаем полный баланс конкретного юзера """
     model = Balance
+    # template_name = 'balance/balance_user_list.html'
     permission_required = 'balance.view_balance'
 
-    def get_queryset(self):
-        """ Фильтруем запрос """
-        return Balance.objects.filter(user_id=self.kwargs.get('pk'))
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        context['object_list'] =  Balance.objects.filter(user_id=self.kwargs.get('pk'))
+        context['summa_table_all'] = context.get('object_list').aggregate(Sum('amount')).get('amount__sum')
+        context['summa_table'] = context.get('object_list').filter(Q(lesson__is_active=True) | Q(lesson=None)).distinct().aggregate(Sum('amount')).get('amount__sum')
+
+        context['users'] = User.objects.all().order_by('last_name', 'first_name')
+
+        return context
 
 
 class BalanceUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
