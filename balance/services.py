@@ -377,3 +377,9 @@ def get_date(date_form):
         date_form = date_form.replace('.', '')
         return datetime.strptime(date_form, '%d%m%Y').date()
     return datetime.now().date()
+
+
+def save_xls():
+    """ Сохранение баланса в Excel """
+    pass
+

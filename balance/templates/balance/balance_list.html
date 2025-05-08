@@ -5,7 +5,8 @@
 {% block content %}
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:balance_list' %}">Все внесения и выплаты</a>
+        <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:balance_list' %}" style="text-decoration: none;">Все внесения и выплаты</a>
+        <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:balance_month_list' %}" style="text-decoration: none;">Сводная день/месяц/год</a>
     </div>
 
     {% if shift_context_processors %}
@@ -31,6 +32,7 @@
 
     <div class="container">
         <div class="container-fluid">
+            <h3 class="text-center">Все внесения и выплаты</h3>
             <div class="row">
 
                     <form method="get"  action="{% url 'balance:balance_list' %}" class="form-floating m-1" >
@@ -79,7 +81,12 @@
     <!--                            <option value="bank">Расчетный счет</option>-->
     <!--                        </select>-->
 
-                            <button type="submit" class="btn btn-sm btn-block btn-outline-primary">Показать</button>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-sm btn-block btn-outline-primary">Показать</button>
+                                {% if object_list %}
+                                    <a class="btn btn-outline-primary btn-sm" style="text-decoration: none;" href="{% url 'balance:save_xls' %}" role="button">Выгрузить в Excel</a>
+                                {% endif %}
+                            </div>
 
                             {% if summa_table %}
                                 <p><a style="color:green;text-decoration: none;" href="#" class="card-text"> Сумма текущая: {{ summa_table }} </a></p>

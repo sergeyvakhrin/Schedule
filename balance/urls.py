@@ -1,11 +1,13 @@
 from django.urls import path
 
 from balance.apps import BalanceConfig
+from balance.services import save_xls
 from balance.views import BalanceStudentCreateView, BalanceStaffCreateView, BalanceListView, BalanceUpdateView, \
     BalanceDeleteView, BalanceUserListView, BalanceAllUserListView, ConfigSchoolListView, ConfigSchoolUpdateView, \
     ConfigSchoolCreateView, ConfigSchoolDeleteView, SubscriptionListView, SubscriptionIsActiveListView, \
     SubscriptionNotActiveListView, SubscriptionUpdateView, SubscriptionCreateView, SubscriptionDetailView, \
-    SubscriptionDeleteView, OpenShiftListView, OpenShiftOpenCreateView, OpenShiftCloseCreateView, OpenShiftUpdateView
+    SubscriptionDeleteView, OpenShiftListView, OpenShiftOpenCreateView, OpenShiftCloseCreateView, OpenShiftUpdateView, \
+    BalanceMonthListView
 
 app_name = BalanceConfig.name
 
@@ -15,8 +17,11 @@ urlpatterns = [
     path('list/', BalanceListView.as_view(), name='balance_list'),
     path('list/user/<int:pk>/', BalanceUserListView.as_view(), name='user_balance_list'),
     path('list/user/all/<int:pk>/', BalanceAllUserListView.as_view(), name='user_balance_all_list'),
+    path('list/user/month/', BalanceMonthListView.as_view(), name='balance_month_list'),
     path('update/<int:pk>/', BalanceUpdateView.as_view(), name='balance_update'),
     path('delete/<int:pk>/', BalanceDeleteView.as_view(), name='balance_delete'),
+
+    path('/save/', save_xls, name='save_xls'),
 
     path('config/', ConfigSchoolListView.as_view(), name='configschool_list'),
     path('config/create/', ConfigSchoolCreateView.as_view(), name='configschool_create'),

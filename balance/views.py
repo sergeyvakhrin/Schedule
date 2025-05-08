@@ -82,6 +82,7 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
                                                                    Q(date_lesson__gte=date_start, date_lesson__lte=date_stop, lesson=None)).distinct().aggregate(Sum('amount')).get('amount__sum')
         if context['summa_table_all'] == context['summa_table']:
             context['summa_table_all'] = None
+
         context['users'] = User.objects.all().order_by('last_name', 'first_name')
 
         return context
@@ -90,7 +91,6 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class BalanceUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Получаем текущий баланс конкретного юзера """
     model = Balance
-    # template_name = 'balance/balance_user_list.html'
     permission_required = 'balance.view_balance'
 
     def get_context_data(self, *, object_list=None, **kwargs):
@@ -108,7 +108,6 @@ class BalanceUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
 class BalanceAllUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Получаем полный баланс конкретного юзера """
     model = Balance
-    # template_name = 'balance/balance_user_list.html'
     permission_required = 'balance.view_balance'
 
     def get_context_data(self, *, object_list=None, **kwargs):
@@ -119,6 +118,53 @@ class BalanceAllUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListVi
         context['summa_table_all'] = context.get('object_list').aggregate(Sum('amount')).get('amount__sum')
         context['summa_table'] = context.get('object_list').filter(Q(lesson__is_active=True) | Q(lesson=None)).distinct().aggregate(Sum('amount')).get('amount__sum')
 
+        context['users'] = User.objects.all().order_by('last_name', 'first_name')
+
+        return context
+
+
+class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """ Контроллер вывода баланса объединенного по дням, месяцам и годам """
+    model = Balance
+    template_name = 'balance/balance_month.html'
+    permission_required = 'balance.view_balance'
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        date_start = get_date(self.request.GET.get('datepicker1'))
+        if self.request.GET.get('datepicker1') == '':
+            date_start = datetime.datetime.now().date()
+        date_stop = get_date(self.request.GET.get('datepicker2'))
+        if self.request.GET.get('datepicker2') == '':
+            date_start = datetime.datetime.now().date()
+        if date_start > date_stop:
+            date_stop = date_start
+
+        type_balance = self.request.GET.get('type_balance')
+
+        type_users = [self.request.GET.get('type_users')]
+        if self.request.GET.get('type_users') == '':
+            type_users = list(CHOICES_USER.keys())
+
+        balance_user_id = self.request.GET.get('balance_user')
+        if balance_user_id == '' or balance_user_id is None:
+            choices_user_pk = User.objects.all().exclude(is_superuser=True).values_list('id', flat=True)
+        else:
+            choices_user_pk = [int(balance_user_id)]
+
+        interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False)
+        temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk)
+
+        group_data = temp_qs.values('date_lesson', 'user').annotate(amounts=Sum('amount')).order_by('-date_lesson', 'user')
+        for item in group_data:
+            user_id = item.get('user')
+            item['user'] = User.objects.get(pk=user_id)
+
+        context['object_list'] = group_data
+
+        context['summa_table'] = context.get('object_list').aggregate(Sum('amount')).get('amount__sum')
         context['users'] = User.objects.all().order_by('last_name', 'first_name')
 
         return context
