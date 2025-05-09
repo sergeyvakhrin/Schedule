@@ -29,6 +29,7 @@ class Subscription(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, verbose_name='Ученик')
     quantity_visits = models.PositiveIntegerField(verbose_name='На сколько посещений', choices=QUANTITY_VISITS, default=5)
     price = models.PositiveIntegerField(verbose_name='Стоимость абонемента')
+    type_amount = models.CharField(max_length=50, verbose_name='Тип оплаты', choices=TYPE_AMOUNT)
     count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
     is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
     date_bay = models.DateField(verbose_name='Дата покупки абонемента', **NULLABLE)
@@ -79,6 +80,26 @@ class Balance(models.Model):
 
     def __str__(self):
         return f'{self.user} {self.amount}'
+
+
+class CashRegister(models.Model):
+    """ Модель для хранения операций по кассе """
+    date_lesson = models.DateField(verbose_name='Дата', **NULLABLE)
+    time_lesson = models.TimeField(verbose_name='Время', **NULLABLE)
+    event = models.CharField(max_length=50, verbose_name='Событие', **NULLABLE)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, max_length=255, verbose_name='Пользователь', **NULLABLE)
+    type_amount = models.CharField(max_length=50, verbose_name='Примечание', **NULLABLE)
+    amount = models.FloatField(verbose_name='Сумма')
+    balance = models.OneToOneField(Balance, on_delete=models.SET_NULL, verbose_name='Записи в Balance', **NULLABLE)
+    subscription = models.OneToOneField(Subscription, on_delete=models.SET_NULL, verbose_name='Запись в Subscription', **NULLABLE)
+
+    class Meta:
+        verbose_name = "Движение денег"
+        verbose_name_plural = "Движения денег"
+        ordering = ['-date_lesson', '-time_lesson']
+
+    def __str__(self):
+        return f'{self.date_lesson} {self.time_lesson} {self.event} {self.user} {self.type_amount} {self.amount}'
 
 
 class OpenShift(models.Model):

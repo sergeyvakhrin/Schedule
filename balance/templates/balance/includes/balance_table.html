@@ -20,7 +20,7 @@ th:first-child, td:first-child
                     <th style="">Дата</th>
                     {% if object_list.0.time_lesson %}
                         <th style="">Время</th>
-                        <th style="">Урок</th>
+                        <th style="">Событие</th>
                     {% endif %}
 
                     <th style="">Пользователь</th>
@@ -54,7 +54,11 @@ th:first-child, td:first-child
                                         {% endif %}
                                     {% else %}
                                         {% if object.user.status == "student" %}
-                                            Внесение
+                                            {% if object.event %}
+                                                {{ object.event }}
+                                            {% else %}
+                                                Внесение
+                                            {% endif %}
                                         {% else %}
                                             {% if object.subscription %}
                                                 Начисление

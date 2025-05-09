@@ -9,7 +9,7 @@ from urllib3 import HTTPResponse
 
 from balance.forms import BalanceCreateStudentForm, BalanceUpdateForm, BalanceCreateStaffForm, ConfigSchoolUpdateForm, \
     SubscriptionUpdateForm, SubscriptionCreateForm, OpenShiftCloseCreateForm, OpenShiftOpenCreateForm
-from balance.models import Balance, ConfigSchool, Subscription, OpenShift
+from balance.models import Balance, ConfigSchool, Subscription, OpenShift, TYPE_AMOUNT, CashRegister
 import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
@@ -25,7 +25,7 @@ class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, Crea
     form_class = BalanceCreateStudentForm
     permission_required = 'balance.add_balance'
     template_name = 'balance/balance_stud_form.html'
-    success_url = reverse_lazy('balance:balance_list')
+    # success_url = reverse_lazy('balance:balance_list')
 
     def form_valid(self, form):
         """ Установка даты и времени """
@@ -35,6 +35,23 @@ class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, Crea
         obj_form.save()
 
         return super().form_valid(form)
+
+    def get_success_url(self):
+        """ Сохраняем в кассовую модель """
+        balance_obj = self.object
+
+        CashRegister.objects.create(
+            date_lesson=balance_obj.date_lesson,
+            time_lesson=balance_obj.time_lesson,
+            event='Внесение',
+            user=balance_obj.user,
+            type_amount=balance_obj.type_amount,
+            amount=balance_obj.amount,
+            balance=balance_obj
+        )
+
+        return reverse_lazy('balance:balance_list')
+
 
 
 class BalanceStaffCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -53,6 +70,22 @@ class BalanceStaffCreateView(LoginRequiredMixin, PermissionRequiredMixin, Create
         obj_form.save()
 
         return super().form_valid(form)
+
+    def get_success_url(self):
+        """ Сохраняем в кассовую модель """
+        balance_obj = self.object
+
+        CashRegister.objects.create(
+            date_lesson=balance_obj.date_lesson,
+            time_lesson=balance_obj.time_lesson,
+            event='Выплата',
+            user=balance_obj.user,
+            type_amount=balance_obj.type_amount,
+            amount=balance_obj.amount,
+            balance=balance_obj
+        )
+
+        return reverse_lazy('balance:balance_list')
 
 
 class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -212,6 +245,56 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         return context
 
 
+class BalanceCashRegisterListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """ Контроллер вывода движения денежных средств """
+    model = CashRegister
+    template_name = 'balance/balance_cash_register.html'
+    permission_required = 'balance.view_cashregister'
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """ Формируем данные для передачи в шаблон """
+        context = super().get_context_data(**kwargs)
+
+        date_start = get_date(self.request.GET.get('datepicker1'))
+        if self.request.GET.get('datepicker1') == '':
+            date_start = datetime.datetime.now().date()
+        date_stop = get_date(self.request.GET.get('datepicker2'))
+        if self.request.GET.get('datepicker2') == '':
+            date_start = datetime.datetime.now().date()
+        if date_start > date_stop:
+            date_stop = date_start
+
+        type_users = [self.request.GET.get('type_users')]
+        if self.request.GET.get('type_users') == '':
+            type_users = list(CHOICES_USER.keys())
+
+        balance_user_id = self.request.GET.get('balance_user')
+        if balance_user_id == '' or balance_user_id is None:
+            choices_user_pk = User.objects.all().exclude(is_superuser=True).values_list('id', flat=True)
+        else:
+            choices_user_pk = [int(balance_user_id)]
+
+        type_amount = [self.request.GET.get('type_amount')]
+        if type_amount[0] == 'all':
+            type_amount = list(TYPE_AMOUNT.keys())
+
+
+        # interval = CashRegister.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False).exclude(lesson__is_active=True)
+        # temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk, type_amount__in=type_amount)
+
+        interval = CashRegister.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop)
+        temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk, type_amount__in=type_amount)
+
+        context['summa_table'] = temp_qs.aggregate(Sum('amount')).get('amount__sum')
+        context['users'] = User.objects.all().order_by('last_name', 'first_name')
+
+        context['object_list'] = temp_qs
+
+        # balance_save(temp_qs)
+
+        return context
+
+
 class BalanceUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления баланса """
     model = Balance
@@ -352,6 +435,16 @@ class SubscriptionCreateView(LoginRequiredMixin, PermissionRequiredMixin, Create
     def get_success_url(self):
         """ Начисляем преподавателю сразу при покупке абонемента """
         subscription = self.object
+
+        CashRegister.objects.create(
+            date_lesson=subscription.date_bay,
+            time_lesson=datetime.datetime.now().time(),
+            event='Покупка абонемента',
+            user=subscription.student.name,
+            type_amount=subscription.type_amount,
+            amount=subscription.price,
+            subscription=subscription
+        )
 
         amount = subscription.price * subscription.staff.salary / 100
         Balance.objects.create(user=subscription.staff.name, amount=amount, subscription=subscription, payroll=True, date_lesson=subscription.date_bay, time_lesson=datetime.datetime.now().time())

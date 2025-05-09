@@ -7,6 +7,7 @@
     <div class="container">
         <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:balance_list' %}" style="text-decoration: none;">Все внесения и выплаты</a>
         <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:balance_month_list' %}" style="text-decoration: none;">Сводная день/месяц/год</a>
+        <a type="button" class="btn btn-outline-info btn-sm form-control text-center" href="{% url 'balance:balance_cash_register_list' %}" style="text-decoration: none;">Денежное движение</a>
     </div>
 
     {% if shift_context_processors %}

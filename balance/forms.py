@@ -162,7 +162,7 @@ class SubscriptionCreateForm(StyleMixin, ModelForm):
     """ Форма для ручного добавления сертификатов """
     class Meta:
         model = Subscription
-        fields = ('discipline', 'staff', 'student', 'quantity_visits', 'price', 'description', 'count_visits', 'is_active', 'date_bay')
+        fields = ('discipline', 'staff', 'student', 'quantity_visits', 'price', 'type_amount', 'description', 'count_visits', 'is_active', 'date_bay')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -179,7 +179,7 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
     """ Форма для ручного добавления сертификатов """
     class Meta:
         model = Subscription
-        fields = ['discipline', 'staff', 'student', 'quantity_visits', 'price', 'count_visits', 'date_bay', 'description', 'is_active']
+        fields = ['discipline', 'staff', 'student', 'quantity_visits', 'price', 'type_amount', 'count_visits', 'date_bay', 'description', 'is_active']
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """

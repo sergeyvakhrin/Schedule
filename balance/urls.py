@@ -7,7 +7,7 @@ from balance.views import BalanceStudentCreateView, BalanceStaffCreateView, Bala
     ConfigSchoolCreateView, ConfigSchoolDeleteView, SubscriptionListView, SubscriptionIsActiveListView, \
     SubscriptionNotActiveListView, SubscriptionUpdateView, SubscriptionCreateView, SubscriptionDetailView, \
     SubscriptionDeleteView, OpenShiftListView, OpenShiftOpenCreateView, OpenShiftCloseCreateView, OpenShiftUpdateView, \
-    BalanceMonthListView
+    BalanceMonthListView, BalanceCashRegisterListView
 
 app_name = BalanceConfig.name
 
@@ -15,9 +15,10 @@ urlpatterns = [
     path('create/student/', BalanceStudentCreateView.as_view(), name='balance_create_student'),
     path('create/staff/', BalanceStaffCreateView.as_view(), name='balance_create_staff'),
     path('list/', BalanceListView.as_view(), name='balance_list'),
+    path('list/month/', BalanceMonthListView.as_view(), name='balance_month_list'),
+    path('list/cashregister/', BalanceCashRegisterListView.as_view(), name='balance_cash_register_list'),
     path('list/user/<int:pk>/', BalanceUserListView.as_view(), name='user_balance_list'),
     path('list/user/all/<int:pk>/', BalanceAllUserListView.as_view(), name='user_balance_all_list'),
-    path('list/user/month/', BalanceMonthListView.as_view(), name='balance_month_list'),
     path('update/<int:pk>/', BalanceUpdateView.as_view(), name='balance_update'),
     path('delete/<int:pk>/', BalanceDeleteView.as_view(), name='balance_delete'),
 
