@@ -53,8 +53,13 @@
                             </div>
 
                             <select name="type_lesson" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">
-                                <option value="1" selected>С учетом не завершенных</option>
-                                <option value="2">Завершенные</option>
+                                {% if select_type_lesson_all %}
+                                    <option value="1" selected>С учетом не завершенных</option>
+                                    <option value="2">Завершенные</option>
+                                {% else %}
+                                     <option value="1">С учетом не завершенных</option>
+                                    <option value="2" selected>Завершенные</option>
+                                {% endif %}
                             </select>
 
                             <select name="type_users" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">
@@ -116,6 +121,8 @@
                 weekStart: 1,
                 autoclose: true,
                 todayHighlight: true,
+                todayBtn: true,
+
             }).datepicker();
         });
         $(function () {
@@ -125,6 +132,8 @@
                 weekStart: 1,
                 autoclose: true,
                 todayHighlight: true,
+                todayBtn: true,
+
             }).datepicker();
         });
     </script>
@@ -144,6 +153,7 @@
         {% include 'balance/includes/balance_table.html' %}
 
     {% endif %}
+
 </div>
 
 {% endblock %}

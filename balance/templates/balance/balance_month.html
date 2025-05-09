@@ -53,9 +53,13 @@
                             </div>
 
                             <select name="type_balance" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">
-                                <option value="day" selected>День</option>
-                                <option value="month">Месяц</option>
-                                <option value="year">Год</option>
+                                {% if type_balance_day %}
+                                    <option value="day" selected>День</option>
+                                    <option value="month">Интервал</option>
+                                {% else %}
+                                    <option value="day">День</option>
+                                    <option value="month" selected>Интервал</option>
+                                {% endif %}
                             </select>
 
                             <select name="type_users" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">

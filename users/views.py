@@ -42,7 +42,8 @@ class RegisterView(CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
-        user.status = CHOICES_USER.get('student')
+        # user.status = CHOICES_USER.get('student')
+        user.status = 'student'
         user.save()
 
         create_users(user)

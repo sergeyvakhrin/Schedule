@@ -1,3 +1,5 @@
+import datetime
+
 from django.db.models import Q
 from django.forms import ModelForm
 from django import forms
@@ -169,6 +171,7 @@ class SubscriptionCreateForm(StyleMixin, ModelForm):
 
         self.fields['count_visits'].widget = forms.HiddenInput()
         self.fields['is_active'].widget = forms.HiddenInput()
+        self.fields['date_bay'].initial = datetime.datetime.now().date()
         self.fields['date_bay'].widget = forms.HiddenInput()
 
 
@@ -218,7 +221,9 @@ class OpenShiftOpenCreateForm(StyleMixin, ModelForm):
         self.fields['status'].widget = forms.HiddenInput()
         self.fields['user'].initial = auth_user
         self.fields['user'].disabled = True
+        self.fields['date_shift'].initial = datetime.datetime.now().date()
         self.fields['date_shift'].disabled = True
+        self.fields['time_shift'].initial = datetime.datetime.now().time()
         self.fields['time_shift'].disabled = True
         if auth_user.is_superuser:
             self.fields['user'].disabled = False
@@ -249,7 +254,9 @@ class OpenShiftCloseCreateForm(StyleMixin, ModelForm):
         self.fields['status'].widget = forms.HiddenInput()
         self.fields['user'].initial = auth_user
         self.fields['user'].disabled = True
+        self.fields['date_shift'].initial = datetime.datetime.now().date()
         self.fields['date_shift'].disabled = True
+        self.fields['time_shift'].initial = datetime.datetime.now().time()
         self.fields['time_shift'].disabled = True
         if auth_user.is_superuser:
             self.fields['user'].disabled = False

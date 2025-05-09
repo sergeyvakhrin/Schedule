@@ -137,7 +137,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-ru'
 
-TIME_ZONE = 'Europe/Istanbul' # Todo: установить местное время
+TIME_ZONE = 'Asia/Baku' # Todo: установить местное время
 # Московское - Europe/Istanbul
 # Самара - Asia/Baku
 

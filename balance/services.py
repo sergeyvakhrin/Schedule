@@ -1,11 +1,15 @@
 from datetime import datetime
 import secrets
 from django.db.models import Sum, Q
+from django.db import connection
 
-from balance.models import Balance, Subscription, OpenShift
+from balance.models import Balance, Subscription, OpenShift, BalanceSave
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
 from users.models import User
+
+from django.http import HttpResponse
+from openpyxl import Workbook
 
 
 def create_balance(lesson, student_list, group_list, staffperson, price, subscription_id_set=None):
@@ -76,7 +80,9 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
         #     amount = -price * (100 - float(student.discount)) / 100
         #     subscription = None
 
-        amount = -price * (100 - float(user.student.discount)) / 100
+        # try: # TODO: по хорошему, нужно переделать Группы, связать с таблицей Student, а не с User
+        # TODO: Либо нужно добавить автоматическую проверку присутствия и создание пользователя в таблице Student
+        amount = -price * (100 - float(user.student.discount)) / 100 # TODO: Если каким-то волшебным образом пользователь со статусом student не попадет в группу Student, то в этом месте программа упадет
         subscription = None
         type_lesson = True
         Balance.objects.create(
@@ -88,6 +94,7 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
             lesson=lesson,
             type_lesson=type_lesson
         )
+
         # if subscription:
         #     subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
         #     subscription.save()
@@ -102,6 +109,8 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
             subscription=subscription,
             lesson=lesson
         ))
+        # except:
+        #     print("Пользователь не студент!!! Отсутствует в таблице ")
 
     if subscription_id_set:
         subscription_count_visits_update(subscription_id_set)
@@ -379,7 +388,108 @@ def get_date(date_form):
     return datetime.now().date()
 
 
-def save_xls():
-    """ Сохранение баланса в Excel """
-    pass
+def balance_save(filter_data, amount_type=None): # TODO: Переделать этот ужас!!!!!!!!!!!
+    """ Сохранение отчета в базу """
 
+    BalanceSave.objects.all().delete()
+    with connection.cursor() as cursor:
+        cursor.execute(f'TRUNCATE TABLE balance_balancesave RESTART IDENTITY CASCADE;')
+
+    save_list = []
+    for item in filter_data:
+
+        if amount_type is None:
+            if item.lesson:
+                if item.lesson.is_active:
+                    event = f'Урок {item.lesson} завершен'
+                else:
+                    event = f'Урок {item.lesson} не проведен'
+            else:
+                if item.user.status == 'student':
+                    event = 'Внесение'
+                else:
+                    if item.subscription:
+                        event = 'Начисление'
+                    else:
+                        event = 'Выплата'
+        else:
+            event = None
+
+        if amount_type is None:
+            if item.user.status == 'student':
+                user = f'Учащийся {item.user}'
+            else:
+                user = f'Работник {item.user.user_staff} {item.user.user_staff.salary}'
+        else:
+            user = item.get('user')
+            if user.status == 'student':
+                user = f'Учащийся {user}'
+            else:
+                user = f'Работник {user.user_staff} {user.user_staff.salary}'
+
+        if amount_type is None:
+            if item.subscription:
+                type_event = f'{item.subscription}'
+            else:
+                type_event = f'{item.type_amount}'
+            if item.type_lesson:
+                type_event = 'Урок для группы'
+        else:
+            type_event = None
+
+        if amount_type is None:
+            amount = f'{item.amount}'
+        else:
+            amount = f'{item.get('amounts')}'
+
+        if amount_type is None:
+            save_list.append(BalanceSave(date_data=f'{item.date_lesson.day}.{item.date_lesson.month}.{item.date_lesson.year}',
+                                        time_data=item.time_lesson if item.time_lesson else None,
+                                        event=event,
+                                        user=user,
+                                        type_event=type_event,
+                                        amount=amount
+                                        )
+            )
+        else:
+            save_list.append(BalanceSave(date_data=item.get('date_lesson'),
+                                         time_data=None,
+                                         event=None,
+                                         user=user,
+                                         type_event=None,
+                                         amount=amount
+                                         )
+            )
+
+    BalanceSave.objects.bulk_create(save_list)
+
+    return True
+
+def save_xls(request):
+    """ Сохранение баланса в Excel """
+    save_data = BalanceSave.objects.all()
+    summa = save_data.aggregate(Sum('amount')).get('amount__sum')
+
+    balance_exclude_lesson_false = BalanceSave.objects.all().exclude(event__icontains='не проведен')
+    summa_exclude_lesson_false = balance_exclude_lesson_false.aggregate(Sum('amount')).get('amount__sum')
+
+    response = HttpResponse(content_type='application/ms-excel')
+    response['Content-Disposition'] = 'attachment; filename="report.xlsx"'
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Balance"
+
+    # Add headers
+    headers = ["Дата", "Время", "Урок", "Пользователь", "Тип оплаты", "Сумма"]
+    ws.append(headers)
+
+    # Add data from the model
+    for balance in save_data:
+        ws.append([balance.date_data, balance.time_data, balance.event, balance.user, balance.type_event, balance.amount])
+    ws.append(["", "", "", "", "Сумма с учетом запланированных уроков", summa])
+    ws.append(["", "", "", "", "Сумма текущая", summa_exclude_lesson_false])
+
+    # Save the workbook to the HttpResponse
+    wb.save(response)
+    return response

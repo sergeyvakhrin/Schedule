@@ -21,7 +21,7 @@ urlpatterns = [
     path('update/<int:pk>/', BalanceUpdateView.as_view(), name='balance_update'),
     path('delete/<int:pk>/', BalanceDeleteView.as_view(), name='balance_delete'),
 
-    path('/save/', save_xls, name='save_xls'),
+    path('save/', save_xls, name='save_xls'),
 
     path('config/', ConfigSchoolListView.as_view(), name='configschool_list'),
     path('config/create/', ConfigSchoolCreateView.as_view(), name='configschool_create'),

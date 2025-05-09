@@ -13,7 +13,7 @@ from balance.models import Balance, ConfigSchool, Subscription, OpenShift
 import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
-    new_distribution_subscription, distribution_subscription, shift_validate, get_date
+    new_distribution_subscription, distribution_subscription, shift_validate, get_date, balance_save
 from mailing.models import Lesson, Discipline, StaffPerson, Student
 from mailing.services import get_month_year
 from users.models import CHOICES_USER, User
@@ -27,6 +27,15 @@ class BalanceStudentCreateView(LoginRequiredMixin, PermissionRequiredMixin, Crea
     template_name = 'balance/balance_stud_form.html'
     success_url = reverse_lazy('balance:balance_list')
 
+    def form_valid(self, form):
+        """ Установка даты и времени """
+        obj_form = form.save()
+        obj_form.date_lesson = datetime.datetime.now().date()
+        obj_form.time_lesson = datetime.datetime.now().time()
+        obj_form.save()
+
+        return super().form_valid(form)
+
 
 class BalanceStaffCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Контроллер создания расхода денег """
@@ -35,6 +44,15 @@ class BalanceStaffCreateView(LoginRequiredMixin, PermissionRequiredMixin, Create
     permission_required = 'balance.add_balance'
     template_name = 'balance/balance_staff_form.html'
     success_url = reverse_lazy('balance:balance_list')
+
+    def form_valid(self, form):
+        """ Установка даты и времени """
+        obj_form = form.save()
+        obj_form.date_lesson = datetime.datetime.now().date()
+        obj_form.time_lesson = datetime.datetime.now().time()
+        obj_form.save()
+
+        return super().form_valid(form)
 
 
 class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -47,6 +65,8 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
 
+        context['select_type_lesson_all'] = True
+
         date_start = get_date(self.request.GET.get('datepicker1'))
         if self.request.GET.get('datepicker1') == '':
             date_start = datetime.datetime.now().date()
@@ -56,11 +76,17 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         if date_start > date_stop:
             date_stop = date_start
 
+        context['datepicker1'] = date_start
+        context['datepicker2'] = date_stop
+
+
         type_lesson = self.request.GET.get('type_lesson')
         if type_lesson == '1':
             interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop)
+            context['select_type_lesson_all'] = True
         else:
             interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False)
+            context['select_type_lesson_all'] = False
 
 
         type_users = [self.request.GET.get('type_users')]
@@ -73,8 +99,8 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         else:
             choices_user_pk = [int(balance_user_id)]
 
-
-        context['object_list'] = interval.filter(user__status__in=type_users, user__in=choices_user_pk)
+        filter_data = interval.filter(user__status__in=type_users, user__in=choices_user_pk)
+        context['object_list'] = filter_data
 
 
         context['summa_table_all'] = context.get('object_list').aggregate(Sum('amount')).get('amount__sum')
@@ -84,6 +110,8 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
             context['summa_table_all'] = None
 
         context['users'] = User.objects.all().order_by('last_name', 'first_name')
+
+        balance_save(filter_data)
 
         return context
 
@@ -133,6 +161,8 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
 
+        context['type_balance_day'] = True
+
         date_start = get_date(self.request.GET.get('datepicker1'))
         if self.request.GET.get('datepicker1') == '':
             date_start = datetime.datetime.now().date()
@@ -141,8 +171,6 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             date_start = datetime.datetime.now().date()
         if date_start > date_stop:
             date_stop = date_start
-
-        type_balance = self.request.GET.get('type_balance')
 
         type_users = [self.request.GET.get('type_users')]
         if self.request.GET.get('type_users') == '':
@@ -157,15 +185,29 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False)
         temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk)
 
-        group_data = temp_qs.values('date_lesson', 'user').annotate(amounts=Sum('amount')).order_by('-date_lesson', 'user')
-        for item in group_data:
-            user_id = item.get('user')
-            item['user'] = User.objects.get(pk=user_id)
+        type_balance = self.request.GET.get('type_balance')
+        if type_balance == 'day':
+            context['type_balance_day'] = True
+            group_data = temp_qs.values('date_lesson', 'user').annotate(amounts=Sum('amount')).order_by('-date_lesson', 'user')
+            for item in group_data:
+                user_id = item.get('user')
+                item['user'] = User.objects.get(pk=user_id)
+
+        else:
+            context['type_balance_day'] = False
+            group_data = temp_qs.values('user').order_by('user').annotate(amounts=Sum('amount'))
+
+            for item in group_data:
+                user_id = item.get('user')
+                item['user'] = User.objects.get(pk=user_id)
+                item['date_lesson'] = f'{date_start.day}.{date_start.month}.{date_start.year} - {date_stop.day}.{date_stop.month}.{date_stop.year}'
+
+        context['summa_table'] = group_data.aggregate(Sum('amounts')).get('amounts__sum')
+        context['users'] = User.objects.all().order_by('last_name', 'first_name')
 
         context['object_list'] = group_data
 
-        context['summa_table'] = context.get('object_list').aggregate(Sum('amount')).get('amount__sum')
-        context['users'] = User.objects.all().order_by('last_name', 'first_name')
+        balance_save(group_data, True)
 
         return context
 
@@ -176,6 +218,15 @@ class BalanceUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
     form_class = BalanceUpdateForm
     permission_required = 'balance.change_balance'
     success_url = reverse_lazy('balance:balance_list')
+
+    def form_valid(self, form):
+        """ Установка даты и времени """
+        obj_form = form.save()
+        obj_form.date_lesson = datetime.datetime.now().date()
+        obj_form.time_lesson = datetime.datetime.now().time()
+        obj_form.save()
+
+        return super().form_valid(form)
 
 
 class BalanceDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):

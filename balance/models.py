@@ -31,7 +31,7 @@ class Subscription(models.Model):
     price = models.PositiveIntegerField(verbose_name='Стоимость абонемента')
     count_visits = models.PositiveIntegerField(verbose_name='Использовано посещений', default=0)
     is_active = models.BooleanField(default=False, verbose_name='Абонемент израсходован')
-    date_bay = models.DateField(verbose_name='Дата покупки абонемента', default=datetime.datetime.now().date())
+    date_bay = models.DateField(verbose_name='Дата покупки абонемента', **NULLABLE)
     description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
     for_delete = models.BooleanField(verbose_name='Помечено на удаление', default=False)
 
@@ -58,19 +58,19 @@ class Subscription(models.Model):
 
 class Balance(models.Model):
     """ Модель для поступления денег """
-    user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE, db_index=True)
-    amount = models.FloatField(verbose_name="Сумма", default=0, db_index=True)
+    user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.PROTECT, **NULLABLE)
+    amount = models.FloatField(verbose_name="Сумма", default=0)
     type_amount = models.CharField(max_length=50, verbose_name='Тип оплаты', choices=TYPE_AMOUNT)
-    sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE, db_index=True)
-    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson', db_index=True)
-    date_lesson = models.DateField(verbose_name="Дата урока", default=datetime.datetime.now().date(), db_index=True)
-    time_lesson = models.TimeField(verbose_name="Время урока", default=datetime.datetime.now().time(), db_index=True)
-    description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
+    sertificate = models.CharField(max_length=50, verbose_name="Токен сертификата", **NULLABLE)
+    lesson = models.ForeignKey(Lesson, verbose_name="Урок", on_delete=models.CASCADE, **NULLABLE, related_name='balance_lesson')
+    date_lesson = models.DateField(verbose_name="Дата урока", **NULLABLE)
+    time_lesson = models.TimeField(verbose_name="Время урока", **NULLABLE)
+    description = models.TextField(verbose_name="Описание", **NULLABLE)
     subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, verbose_name='Абонемент', **NULLABLE)
     type_lesson = models.BooleanField(verbose_name='Урок для группы', default=False)
     payroll = models.BooleanField(verbose_name='Начисление за купленный абонемент', default=False)
-    created_at = models.DateTimeField(verbose_name="Дата создания", default=datetime.datetime.now(), db_index=True)
-    update_at = models.DateTimeField(verbose_name="Дата изменения", default=datetime.datetime.now(), db_index=True)
+    created_at = models.DateTimeField(verbose_name="Дата создания", auto_now_add=True)
+    update_at = models.DateTimeField(verbose_name="Дата изменения", auto_now=True)
 
     class Meta:
         verbose_name = "Баланс"
@@ -84,8 +84,8 @@ class Balance(models.Model):
 class OpenShift(models.Model):
     """ Модель для хранения истории открытия и закрытия смены """
     status = models.BooleanField(verbose_name='Статус смены')
-    date_shift = models.DateField(verbose_name='Дата открытия/закрытия', default=datetime.datetime.now().date())
-    time_shift = models.TimeField(verbose_name='Время открытия/закрытия', default=datetime.datetime.now().time())
+    date_shift = models.DateField(verbose_name='Дата открытия/закрытия', **NULLABLE)
+    time_shift = models.TimeField(verbose_name='Время открытия/закрытия', **NULLABLE)
     user = models.ForeignKey(User, on_delete=models.SET_NULL, verbose_name='Работник', **NULLABLE)
     description = models.TextField(verbose_name="Описание", **NULLABLE, db_index=True)
 
@@ -96,6 +96,23 @@ class OpenShift(models.Model):
 
     def __str__(self):
         return f'{self.user} {self.status}'
+
+
+class BalanceSave(models.Model):
+    """ Модель для выгрузки в Excel """
+    date_data = models.CharField(max_length=100, verbose_name='Дата')
+    time_data = models.TimeField(verbose_name='Время', **NULLABLE)
+    event = models.CharField(max_length=50, verbose_name='Событие', **NULLABLE)
+    user = models.CharField(max_length=255, verbose_name='Пользователь')
+    type_event = models.CharField(max_length=50, verbose_name='Примечание', **NULLABLE)
+    amount = models.FloatField(verbose_name='Сумма')
+
+    class Meta:
+        verbose_name = "Выгрузка"
+        verbose_name_plural = "Выгрузки"
+
+    def __str__(self):
+        return f'{self.date_data} {self.time_data} {self.event} {self.user} {self.type_event} {self.amount}'
 
 
 class ConfigSchool(models.Model):
