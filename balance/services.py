@@ -419,13 +419,13 @@ def balance_save(filter_data, amount_type=None): # TODO: Переделать э
             if item.user.status == 'student':
                 user = f'Учащийся {item.user}'
             else:
-                user = f'Работник {item.user.user_staff} {item.user.user_staff.salary}'
+                user = f'Работник {item.user.user_staff} {item.user.user_staff.salary}%'
         else:
             user = item.get('user')
             if user.status == 'student':
                 user = f'Учащийся {user}'
             else:
-                user = f'Работник {user.user_staff} {user.user_staff.salary}'
+                user = f'Работник {user.user_staff} {user.user_staff.salary}%'
 
         if amount_type is None:
             if item.subscription:
@@ -464,6 +464,52 @@ def balance_save(filter_data, amount_type=None): # TODO: Переделать э
     BalanceSave.objects.bulk_create(save_list)
 
     return True
+
+
+def cash_register_save(filter_data, amount_type=None): # TODO: Переделать этот ужас!!!!!!!!!!!
+    """ Сохранение отчета в базу """
+
+    BalanceSave.objects.all().delete()
+    with connection.cursor() as cursor:
+        cursor.execute(f'TRUNCATE TABLE balance_balancesave RESTART IDENTITY CASCADE;')
+
+    save_list = []
+    for item in filter_data:
+
+        if item.user.status == 'student':
+            if item.subscription:
+                event = 'Покупка абонемента'
+            else:
+                event = 'Внесение'
+        else:
+            event = 'Выплата'
+
+        if item.user.status == 'student':
+            user = f'Учащийся {item.user}'
+        else:
+            user = f'Работник {item.user.user_staff} {item.user.user_staff.salary}%'
+
+        if item.subscription:
+            type_event = item.subscription
+        else:
+            type_event = item.type_amount
+
+        amount = item.amount
+
+        save_list.append(BalanceSave(date_data=f'{item.date_lesson.day}.{item.date_lesson.month}.{item.date_lesson.year}',
+                                    time_data=item.time_lesson,
+                                    event=event,
+                                    user=user,
+                                    type_event=type_event,
+                                    amount=amount
+                                    )
+        )
+
+
+    BalanceSave.objects.bulk_create(save_list)
+
+    return True
+
 
 def save_xls(request):
     """ Сохранение баланса в Excel """

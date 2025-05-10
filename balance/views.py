@@ -13,7 +13,7 @@ from balance.models import Balance, ConfigSchool, Subscription, OpenShift, TYPE_
 import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
-    new_distribution_subscription, distribution_subscription, shift_validate, get_date, balance_save
+    new_distribution_subscription, distribution_subscription, shift_validate, get_date, balance_save, cash_register_save
 from mailing.models import Lesson, Discipline, StaffPerson, Student
 from mailing.services import get_month_year
 from users.models import CHOICES_USER, User
@@ -278,10 +278,6 @@ class BalanceCashRegisterListView(LoginRequiredMixin, PermissionRequiredMixin, L
         if type_amount[0] == 'all':
             type_amount = list(TYPE_AMOUNT.keys())
 
-
-        # interval = CashRegister.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False).exclude(lesson__is_active=True)
-        # temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk, type_amount__in=type_amount)
-
         interval = CashRegister.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop)
         temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk, type_amount__in=type_amount)
 
@@ -290,7 +286,7 @@ class BalanceCashRegisterListView(LoginRequiredMixin, PermissionRequiredMixin, L
 
         context['object_list'] = temp_qs
 
-        # balance_save(temp_qs)
+        cash_register_save(temp_qs)
 
         return context
 
