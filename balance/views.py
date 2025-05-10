@@ -13,7 +13,8 @@ from balance.models import Balance, ConfigSchool, Subscription, OpenShift, TYPE_
 import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
-    new_distribution_subscription, distribution_subscription, shift_validate, get_date, balance_save, cash_register_save
+    new_distribution_subscription, distribution_subscription, shift_validate, get_date, balance_save, \
+    cash_register_save, update_cash_register_when_update_subscription, update_cash_register_when_update_balance
 from mailing.models import Lesson, Discipline, StaffPerson, Student
 from mailing.services import get_month_year
 from users.models import CHOICES_USER, User
@@ -299,11 +300,10 @@ class BalanceUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
     success_url = reverse_lazy('balance:balance_list')
 
     def form_valid(self, form):
-        """ Установка даты и времени """
+        """ Обновление записи в таблице Касса """
         obj_form = form.save()
-        obj_form.date_lesson = datetime.datetime.now().date()
-        obj_form.time_lesson = datetime.datetime.now().time()
-        obj_form.save()
+
+        update_cash_register_when_update_balance(obj_form)
 
         return super().form_valid(form)
 
@@ -313,6 +313,14 @@ class BalanceDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
     model = Balance
     permission_required = 'balance.delete_balance'
     success_url = reverse_lazy('balance:balance_list')
+
+    def form_valid(self, form):
+        """ Удаление записи в таблице Касса """
+        obj_form = self.object
+
+        CashRegister.objects.filter(balance=obj_form).delete()
+
+        return super().form_valid(form)
 
 
 class ConfigSchoolListView(ListView):
@@ -476,6 +484,8 @@ class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Update
 
         update_balance_when_update_subscription(subscription)
 
+        update_cash_register_when_update_subscription(subscription)
+
         return super().form_valid(form)
 
 
@@ -490,6 +500,8 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
         subscription = self.object
         subscription.for_delete = True
         subscription.save()
+
+        CashRegister.objects.filter(subscription=subscription).delete()
 
         # Удаляем начисление учителю за абонемент
         balance_to_delete = Balance.objects.filter(subscription=subscription, payroll=True).first()

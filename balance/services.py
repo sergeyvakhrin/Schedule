@@ -3,7 +3,7 @@ import secrets
 from django.db.models import Sum, Q
 from django.db import connection
 
-from balance.models import Balance, Subscription, OpenShift, BalanceSave
+from balance.models import Balance, Subscription, OpenShift, BalanceSave, CashRegister
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
 from users.models import User
@@ -231,6 +231,34 @@ def update_balance_when_update_subscription(subscription):
         new_distribution_subscription([subscription])
 
     return []
+
+
+def update_cash_register_when_update_subscription(subscription):
+    """ Обновление записи в кассе при изменении абонемента """
+    cash_register = CashRegister.objects.filter(subscription=subscription).first()
+
+    cash_register.date_lesson = subscription.date_bay
+    cash_register.user = subscription.student.name
+    cash_register.type_amount = subscription.type_amount
+    cash_register.amount = subscription.price
+    cash_register.balance = subscription.balance_set.get(subscription=subscription)
+
+    cash_register.save()
+
+    return True
+
+
+def update_cash_register_when_update_balance(balance):
+    """ Обновление записи в кассе при изменении баланса """
+    cash_register = CashRegister.objects.filter(balance=balance).first()
+
+    cash_register.user = balance.user
+    cash_register.type_amount = balance.type_amount
+    cash_register.amount = balance.amount
+
+    cash_register.save()
+
+    return True
 
 
 def new_distribution_subscription(subscription_list):
