@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.conf.global_settings import EMAIL_BACKEND
@@ -52,6 +53,7 @@ INSTALLED_APPS = [
     'contact',
 
     'sass_processor',
+    'django_celery_beat',
 
 ]
 
@@ -137,7 +139,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-ru'
 
-TIME_ZONE = 'Asia/Baku' # Todo: установить местное время
+TIME_ZONE = 'Europe/Istanbul' # Todo: установить местное время
 # Московское - Europe/Istanbul
 # Самара - Asia/Baku
 
@@ -179,6 +181,9 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 TG_TOKEN = os.getenv('TG_TOKEN')
 
+SMS_API_KEY = os.getenv('SMS_API_KEY')
+EMAIL_TO_SMSAERO = os.getenv('EMAIL_TO_SMSAERO')
+
 
 CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
 
@@ -203,6 +208,15 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_TRACK_STARTED = True
 # Максимальное время на выполнение задачи
 CELERY_TASK_TIME_LIMIT = 30 * 60
+
+
+# Настройки для Celery
+CELERY_BEAT_SCHEDULE = {
+    'task-name': {
+        'task': 'mailing.tasks.sms_info_about_lesson_tomorrow',  # Путь к задаче
+        'schedule': timedelta(days=1),  # Расписание выполнения задачи (например, каждые 10 минут)
+    },
+}
 
 
 STATICFILES_FINDERS = [
