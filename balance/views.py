@@ -14,7 +14,8 @@ import secrets
 
 from balance.services import add_admixture, update_balance, update_balance_when_update_subscription, \
     new_distribution_subscription, distribution_subscription, shift_validate, get_date, balance_save, \
-    cash_register_save, update_cash_register_when_update_subscription, update_cash_register_when_update_balance
+    cash_register_save, update_cash_register_when_update_subscription, update_cash_register_when_update_balance, \
+    get_balance_smsaero
 from mailing.models import Lesson, Discipline, StaffPerson, Student
 from mailing.services import get_month_year
 from users.models import CHOICES_USER, User
@@ -325,8 +326,16 @@ class BalanceDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
 
 class ConfigSchoolListView(ListView):
     """ Контроллер настроек школы """
-    model = ConfigSchool
+    # model = ConfigSchool
     permission_required = 'balance.view_configschool'
+
+    def get_queryset(self):
+        """ Обновляем остаток на smsaero.ru """
+        configschool = ConfigSchool.objects.first()
+        if configschool:
+            configschool.balance_smsaero = get_balance_smsaero()
+            configschool.save()
+        return ConfigSchool.objects.all()
 
 
 class ConfigSchoolCreateView(CreateView):

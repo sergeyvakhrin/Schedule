@@ -72,10 +72,11 @@ def sms_info_about_lesson_tomorrow():
                 configschool.last_send_sms = datetime.now()
                 configschool.save()
                 email_smsaero = configschool.email_smsaero
-                smsaero_api_key = configschool.smsaero_api_key
+                smsaero_api_key = configschool.smsaero_api_key[:32]
                 send_url = f'https://{email_smsaero}:{smsaero_api_key}@gate.smsaero.ru/v2/sms/send?number={phone}&text={text}&sign=SMSAero'
 
                 response = requests.request("GET", send_url)
                 response = json.loads(response.text)
 
                 print(response)
+    return True

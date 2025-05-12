@@ -3,13 +3,16 @@ import secrets
 from django.db.models import Sum, Q
 from django.db import connection
 
-from balance.models import Balance, Subscription, OpenShift, BalanceSave, CashRegister
+from balance.models import Balance, Subscription, OpenShift, BalanceSave, CashRegister, ConfigSchool
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
 from users.models import User
 
 from django.http import HttpResponse
 from openpyxl import Workbook
+
+import requests
+import json
 
 
 def create_balance(lesson, student_list, group_list, staffperson, price, subscription_id_set=None):
@@ -571,3 +574,22 @@ def save_xls(request):
     # Save the workbook to the HttpResponse
     wb.save(response)
     return response
+
+
+def get_balance_smsaero():
+    """ Получает денежный остаток на smsaero.ru """
+    configschool = ConfigSchool.objects.first()
+    if configschool:
+        email_smsaero = configschool.email_smsaero
+        smsaero_api_key = configschool.smsaero_api_key[:32]
+        send_url = f'https://{email_smsaero}:{smsaero_api_key}@gate.smsaero.ru/v2/balance'
+
+        try:
+            if email_smsaero is not None and smsaero_api_key is not None:
+                response = requests.request("GET", send_url)
+                response = json.loads(response.text)
+                if response.get('data'):
+                    return response.get('data').get('balance')
+        except:
+            return 0
+    return 0

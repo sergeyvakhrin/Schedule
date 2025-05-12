@@ -5,7 +5,7 @@ from django.forms import ModelForm, TextInput, PasswordInput
 from django import forms
 
 from balance.models import Balance, ConfigSchool, Subscription, OpenShift
-from balance.services import shift_validate
+from balance.services import shift_validate, get_balance, get_balance_smsaero
 from mailing.forms import StyleMixin
 from sertificate.models import Sertificate
 from users.models import CHOICES_USER, User
@@ -153,19 +153,20 @@ class ConfigSchoolUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления настроек """
     class Meta:
         model = ConfigSchool
-        # fields = '__all__'
         # fields = ['name', 'inn', 'ogrn', 'rs', 'bik', 'bank', 'ks', 'address', 'director', 'buhgalter', 'okved', 'phone', 'description', 'period_day', 'period_week', 'period_month']
         exclude = ('sertificate_reneration', )
-        # widgets = {
-        #     "telegram_bot_token": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
-        #     "password": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
-        #     "smsaero_api_key": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
-        # }
+        widgets = {
+            "telegram_bot_token": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+            "password": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+            "smsaero_api_key": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+        }
 
     time_sms = forms.TimeField(widget=forms.TextInput(attrs={
         'class': 'timepicker',
         'type': 'time',
     }), label='')
+
+
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """

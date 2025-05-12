@@ -22,6 +22,10 @@ import smtplib
 
 from users.models import User
 
+from django.core.files.base import ContentFile
+from PIL import Image, ImageOps
+from io import BytesIO
+
 
 def clean_lessonform_create(self, date_control=False):
     """ Подготовка данных на валидацию при создании одного урока для выдачи ошибки в форму """
@@ -970,7 +974,6 @@ def lesson_report_delete():
     Lesson.objects.filter(pk__in=pk_list).delete()
     ReportLesson.objects.all().delete()
     return True
-
 
 
 
