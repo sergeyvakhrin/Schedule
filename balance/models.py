@@ -170,11 +170,18 @@ class ConfigSchool(models.Model):
     password = models.CharField(verbose_name="Пароль", max_length=255, help_text='Пароль для приложений. Заводится отдельно на сайте!!! Не тот по которому простой вход!!!', **NULLABLE)
     default_sender = models.EmailField(verbose_name="E-mail отправителя", default="noreply@example.com")
 
+    smsaero_api_key = models.CharField(max_length=255, verbose_name='Токен smsaero.ru', **NULLABLE)
+    email_smsaero = models.EmailField(verbose_name='Почта указанная при регистрации на smsaero.ru', **NULLABLE)
+    balance_smsaero = models.FloatField(verbose_name='Остаток денег на балансе smsaero.ru', default=0)
+
+    time_sms = models.TimeField(verbose_name='Время отправки смс о назначенных на завтра уроках', default='17:00:00')
+    last_send_sms = models.DateTimeField(verbose_name='Последняя отправка смс', **NULLABLE)
+
     def str(self):
-        return f"SMTP: {self.smtp_server}:{self.port}"
+        return f"{self.name}"
 
     class Meta:
-        verbose_name = "Настройки почты"
-        verbose_name_plural = "Настройки почты"
+        verbose_name = "Настройка"
+        verbose_name_plural = "Настройки"
 
 

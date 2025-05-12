@@ -1,7 +1,7 @@
 import datetime
 
 from django.db.models import Q
-from django.forms import ModelForm
+from django.forms import ModelForm, TextInput, PasswordInput
 from django import forms
 
 from balance.models import Balance, ConfigSchool, Subscription, OpenShift
@@ -156,6 +156,27 @@ class ConfigSchoolUpdateForm(StyleMixin, ModelForm):
         # fields = '__all__'
         # fields = ['name', 'inn', 'ogrn', 'rs', 'bik', 'bank', 'ks', 'address', 'director', 'buhgalter', 'okved', 'phone', 'description', 'period_day', 'period_week', 'period_month']
         exclude = ('sertificate_reneration', )
+        # widgets = {
+        #     "telegram_bot_token": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+        #     "password": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+        #     "smsaero_api_key": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+        # }
+
+    time_sms = forms.TimeField(widget=forms.TextInput(attrs={
+        'class': 'timepicker',
+        'type': 'time',
+    }), label='')
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(ConfigSchoolUpdateForm, self).__init__(*args, **kwargs)
+
+        self.fields['balance_smsaero'].disabled = True
+        self.fields['last_send_sms'].disabled = True
+
+        # password = kwargs.get('instance').password
+        # telegram_bot_token = kwargs.get('instance').telegram_bot_token
+        # smsaero_api_key = kwargs.get('instance').smsaero_api_key
 
 
 class SubscriptionCreateForm(StyleMixin, ModelForm):

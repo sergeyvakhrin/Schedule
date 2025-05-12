@@ -4,19 +4,38 @@ import json
 
 from celery import shared_task
 
-from config.settings import SMS_API_KEY, EMAIL_TO_SMSAERO
+from balance.models import ConfigSchool
 from mailing.models import Lesson
 from mailing.services import get_list_unique_user_to_send_phone
 from users.models import User
 
 
-SMSAERO_EMAIL = EMAIL_TO_SMSAERO
-SMSAERO_API_KEY = SMS_API_KEY
-
-
 @shared_task
+def set_schedule(*args, **kwargs):
+    """ Периодическая задача """
+    print("set_schedule")
+    date_now = datetime.now().date()
+    time_now = datetime.now().time()
+
+    configschool = ConfigSchool.objects.first()
+    if configschool:
+        last_send_sms = configschool.last_send_sms
+        time_sms = configschool.time_sms
+        if last_send_sms is None and time_now > time_sms:
+            sms_info_about_lesson_tomorrow()
+            return True
+        date_last_send_sms = last_send_sms.date()
+        if date_last_send_sms == date_now:
+            return True
+        if time_now > time_sms:
+            sms_info_about_lesson_tomorrow()
+
+    return True
+
+
 def sms_info_about_lesson_tomorrow():
     """ СМС информирование о назначенных ураках на завтра """
+    print("sms_info_about_lesson_tomorrow")
     date_now = datetime.now().date()
     tomorrow = date_now + timedelta(days=1)
 
@@ -44,11 +63,19 @@ def sms_info_about_lesson_tomorrow():
                 if item in delete_characters:
                     phone = phone.replace(item, '')
 
-            text = f'{name}+{message}'
+            text = f'{name} {message}'
 
-            send_url = f'https://{SMSAERO_EMAIL}:{SMSAERO_API_KEY}@gate.smsaero.ru/v2/sms/send?number={phone}&text={text}&sign=SMSAero'
+            print(phone, text)
 
-            response = requests.request("GET", send_url)
-            response = json.loads(response.text)
+            configschool = ConfigSchool.objects.first()
+            if configschool:
+                configschool.last_send_sms = datetime.now()
+                configschool.save()
+                email_smsaero = configschool.email_smsaero
+                smsaero_api_key = configschool.smsaero_api_key
+                send_url = f'https://{email_smsaero}:{smsaero_api_key}@gate.smsaero.ru/v2/sms/send?number={phone}&text={text}&sign=SMSAero'
 
-            print(response)
+                response = requests.request("GET", send_url)
+                response = json.loads(response.text)
+
+                print(response)

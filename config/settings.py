@@ -181,8 +181,8 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 TG_TOKEN = os.getenv('TG_TOKEN')
 
-SMS_API_KEY = os.getenv('SMS_API_KEY')
-EMAIL_TO_SMSAERO = os.getenv('EMAIL_TO_SMSAERO')
+# SMS_API_KEY = os.getenv('SMS_API_KEY')
+# EMAIL_TO_SMSAERO = os.getenv('EMAIL_TO_SMSAERO')
 
 
 CACHE_ENABLED = os.getenv('CACHE_ENABLED', False) == 'True'
@@ -213,8 +213,8 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 # Настройки для Celery
 CELERY_BEAT_SCHEDULE = {
     'task-name': {
-        'task': 'mailing.tasks.sms_info_about_lesson_tomorrow',  # Путь к задаче
-        'schedule': timedelta(days=1),  # Расписание выполнения задачи (например, каждые 10 минут)
+        'task': 'mailing.tasks.set_schedule',  # Путь к задаче
+        'schedule': timedelta(minutes=1),  # Расписание выполнения задачи (например, каждые 10 минут)
     },
 }
 
