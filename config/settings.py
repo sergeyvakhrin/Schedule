@@ -55,8 +55,6 @@ INSTALLED_APPS = [
     'sass_processor',
     'django_celery_beat',
 
-
-
 ]
 
 MIDDLEWARE = [
