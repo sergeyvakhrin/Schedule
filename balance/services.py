@@ -1,11 +1,18 @@
 from datetime import datetime
 import secrets
 from django.db.models import Sum, Q
+from django.db import connection
 
-from balance.models import Balance, Subscription
+from balance.models import Balance, Subscription, OpenShift, BalanceSave, CashRegister, ConfigSchool
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
 from users.models import User
+
+from django.http import HttpResponse
+from openpyxl import Workbook
+
+import requests
+import json
 
 
 def create_balance(lesson, student_list, group_list, staffperson, price, subscription_id_set=None):
@@ -76,7 +83,9 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
         #     amount = -price * (100 - float(student.discount)) / 100
         #     subscription = None
 
-        amount = -price * (100 - float(user.student.discount)) / 100
+        # try: # TODO: по хорошему, нужно переделать Группы, связать с таблицей Student, а не с User
+        # TODO: Либо нужно добавить автоматическую проверку присутствия и создание пользователя в таблице Student
+        amount = -price * (100 - float(user.student.discount)) / 100 # TODO: Если каким-то волшебным образом пользователь со статусом student не попадет в группу Student, то в этом месте программа упадет
         subscription = None
         type_lesson = True
         Balance.objects.create(
@@ -88,6 +97,7 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
             lesson=lesson,
             type_lesson=type_lesson
         )
+
         # if subscription:
         #     subscription.count_visits = Balance.objects.filter(subscription=subscription).count()
         #     subscription.save()
@@ -102,6 +112,8 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
             subscription=subscription,
             lesson=lesson
         ))
+        # except:
+        #     print("Пользователь не студент!!! Отсутствует в таблице ")
 
     if subscription_id_set:
         subscription_count_visits_update(subscription_id_set)
@@ -220,6 +232,34 @@ def update_balance_when_update_subscription(subscription):
     else:
         print("\nБалансы с таким Абонементом не найдены!!!")
         new_distribution_subscription([subscription])
+
+    return []
+
+
+def update_cash_register_when_update_subscription(subscription):
+    """ Обновление записи в кассе при изменении абонемента """
+    cash_register = CashRegister.objects.filter(subscription=subscription).first()
+
+    cash_register.date_lesson = subscription.date_bay
+    cash_register.user = subscription.student.name
+    cash_register.type_amount = subscription.type_amount
+    cash_register.amount = subscription.price
+    cash_register.balance = subscription.balance_set.get(subscription=subscription)
+
+    cash_register.save()
+
+    return True
+
+
+def update_cash_register_when_update_balance(balance):
+    """ Обновление записи в кассе при изменении баланса """
+    cash_register = CashRegister.objects.filter(balance=balance).first()
+
+    cash_register.user = balance.user
+    cash_register.type_amount = balance.type_amount
+    cash_register.amount = balance.amount
+
+    cash_register.save()
 
     return True
 
@@ -346,16 +386,210 @@ def get_balance(user):
     return True
 
 
-def add_admixture(obj): # TODO: Добавить соль в телеграм
+def add_admixture(obj):
     """ Добавляем примесь в приватные данные """
     admixture = secrets.token_hex(ADMIXTURE_SIZE)
     pass_email = obj.password if obj.password else 'Укажите тут пароль для приложений от почты!'
     telegram_bot_token = obj.telegram_bot_token if obj.telegram_bot_token else 'Укажите тут токен доступа к Телеграм боту! Он потребуется для рассылки сообщений желающим получать обновления на Телеграм.'
+    smsaero_api_key = obj.smsaero_api_key if obj.smsaero_api_key else 'Укажите тут api токен с сайта smsaero.ru.'
     obj.password = pass_email
     obj.telegram_bot_token = telegram_bot_token
+    obj.smsaero_api_key = smsaero_api_key
     if len(pass_email) <= 16:
         obj.password = f'{pass_email}{admixture}'
     if len(telegram_bot_token) <= 46:
         obj.telegram_bot_token = f'{telegram_bot_token}{admixture}'
+    if len(smsaero_api_key) <= 32:
+        obj.smsaero_api_key = f'{smsaero_api_key}{admixture}'
     obj.save()
     return True
+
+
+def shift_validate():
+    """ Проверка открытия смены """
+    shifts = OpenShift.objects.all().order_by('-id')
+    if shifts:
+        return shifts.first().status
+    else:
+        return False
+
+
+def get_date(date_form):
+    """ Получаем месяц и год для расписания """
+    if date_form and date_form != 'Время':
+        date_form = date_form.replace(' ', '')
+        date_form = date_form.replace('.', '')
+        return datetime.strptime(date_form, '%d%m%Y').date()
+    return datetime.now().date()
+
+
+def balance_save(filter_data, amount_type=None): # TODO: Переделать этот ужас!!!!!!!!!!!
+    """ Сохранение отчета в базу """
+
+    BalanceSave.objects.all().delete()
+    with connection.cursor() as cursor:
+        cursor.execute(f'TRUNCATE TABLE balance_balancesave RESTART IDENTITY CASCADE;')
+
+    save_list = []
+    for item in filter_data:
+
+        if amount_type is None:
+            if item.lesson:
+                if item.lesson.is_active:
+                    event = f'Урок {item.lesson} завершен'
+                else:
+                    event = f'Урок {item.lesson} не проведен'
+            else:
+                if item.user.status == 'student':
+                    event = 'Внесение'
+                else:
+                    if item.subscription:
+                        event = 'Начисление'
+                    else:
+                        event = 'Выплата'
+        else:
+            event = None
+
+        if amount_type is None:
+            if item.user.status == 'student':
+                user = f'Учащийся {item.user}'
+            else:
+                user = f'Работник {item.user.user_staff} {item.user.user_staff.salary}%'
+        else:
+            user = item.get('user')
+            if user.status == 'student':
+                user = f'Учащийся {user}'
+            else:
+                user = f'Работник {user.user_staff} {user.user_staff.salary}%'
+
+        if amount_type is None:
+            if item.subscription:
+                type_event = f'{item.subscription}'
+            else:
+                type_event = f'{item.type_amount}'
+            if item.type_lesson:
+                type_event = 'Урок для группы'
+        else:
+            type_event = None
+
+        if amount_type is None:
+            amount = f'{item.amount}'
+        else:
+            amount = f'{item.get('amounts')}'
+
+        if amount_type is None:
+            save_list.append(BalanceSave(date_data=f'{item.date_lesson.day}.{item.date_lesson.month}.{item.date_lesson.year}',
+                                        time_data=item.time_lesson if item.time_lesson else None,
+                                        event=event,
+                                        user=user,
+                                        type_event=type_event,
+                                        amount=amount
+                                        )
+            )
+        else:
+            save_list.append(BalanceSave(date_data=item.get('date_lesson'),
+                                         time_data=None,
+                                         event=None,
+                                         user=user,
+                                         type_event=None,
+                                         amount=amount
+                                         )
+            )
+
+    BalanceSave.objects.bulk_create(save_list)
+
+    return True
+
+
+def cash_register_save(filter_data, amount_type=None): # TODO: Переделать этот ужас!!!!!!!!!!!
+    """ Сохранение отчета в базу """
+
+    BalanceSave.objects.all().delete()
+    with connection.cursor() as cursor:
+        cursor.execute(f'TRUNCATE TABLE balance_balancesave RESTART IDENTITY CASCADE;')
+
+    save_list = []
+    for item in filter_data:
+
+        if item.user.status == 'student':
+            if item.subscription:
+                event = 'Покупка абонемента'
+            else:
+                event = 'Внесение'
+        else:
+            event = 'Выплата'
+
+        if item.user.status == 'student':
+            user = f'Учащийся {item.user}'
+        else:
+            user = f'Работник {item.user.user_staff} {item.user.user_staff.salary}%'
+
+        if item.subscription:
+            type_event = item.subscription
+        else:
+            type_event = item.type_amount
+
+        amount = item.amount
+
+        save_list.append(BalanceSave(date_data=f'{item.date_lesson.day}.{item.date_lesson.month}.{item.date_lesson.year}',
+                                    time_data=item.time_lesson,
+                                    event=event,
+                                    user=user,
+                                    type_event=type_event,
+                                    amount=amount
+                                    )
+        )
+
+
+    BalanceSave.objects.bulk_create(save_list)
+
+    return True
+
+
+def save_xls(request):
+    """ Сохранение баланса в Excel """
+    save_data = BalanceSave.objects.all()
+    summa = save_data.aggregate(Sum('amount')).get('amount__sum')
+
+    balance_exclude_lesson_false = BalanceSave.objects.all().exclude(event__icontains='не проведен')
+    summa_exclude_lesson_false = balance_exclude_lesson_false.aggregate(Sum('amount')).get('amount__sum')
+
+    response = HttpResponse(content_type='application/ms-excel')
+    response['Content-Disposition'] = 'attachment; filename="report.xlsx"'
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Balance"
+
+    # Add headers
+    headers = ["Дата", "Время", "Урок", "Пользователь", "Тип оплаты", "Сумма"]
+    ws.append(headers)
+
+    # Add data from the model
+    for balance in save_data:
+        ws.append([balance.date_data, balance.time_data, balance.event, balance.user, balance.type_event, balance.amount])
+    ws.append(["", "", "", "", "Сумма с учетом запланированных уроков", summa])
+    ws.append(["", "", "", "", "Сумма текущая", summa_exclude_lesson_false])
+
+    # Save the workbook to the HttpResponse
+    wb.save(response)
+    return response
+
+
+def get_balance_smsaero():
+    """ Получает денежный остаток на smsaero.ru """
+    configschool = ConfigSchool.objects.first()
+    if configschool:
+        email_smsaero = configschool.email_smsaero
+        smsaero_api_key = configschool.smsaero_api_key[:32]
+        send_url = f'https://{email_smsaero}:{smsaero_api_key}@gate.smsaero.ru/v2/balance'
+
+        try:
+            if email_smsaero is not None and smsaero_api_key is not None:
+                response = requests.request("GET", send_url)
+                response = json.loads(response.text)
+                if response.get('data'):
+                    return response.get('data').get('balance')
+        except:
+            return 0
+    return 0

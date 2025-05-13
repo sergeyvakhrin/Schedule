@@ -1,7 +1,11 @@
-from django.forms import ModelForm
+import datetime
+
+from django.db.models import Q
+from django.forms import ModelForm, TextInput, PasswordInput
 from django import forms
 
-from balance.models import Balance, ConfigSchool, Subscription
+from balance.models import Balance, ConfigSchool, Subscription, OpenShift
+from balance.services import shift_validate, get_balance, get_balance_smsaero
 from mailing.forms import StyleMixin
 from sertificate.models import Sertificate
 from users.models import CHOICES_USER, User
@@ -11,7 +15,7 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
     """ Форма для создания прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'description')
+        fields = ('user', 'type_amount', 'amount', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -21,6 +25,9 @@ class BalanceCreateStudentForm(StyleMixin, ModelForm):
 
     def clean_user(self):
         """ Вносятся деньги учащимися за обучение """
+        if not shift_validate():
+            raise forms.ValidationError('Смена не открыта!!!')
+
         cleaned_data = self.cleaned_data['user']
         if cleaned_data is None:
             raise forms.ValidationError('Укажите студента!!!')
@@ -66,7 +73,7 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
     """ Форма для создания прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'description')
+        fields = ('user', 'type_amount', 'amount', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -76,6 +83,9 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
 
     def clean_user(self):
         """ Вносятся деньги работникам """
+        if not shift_validate():
+            raise forms.ValidationError('Смена не открыта!!!')
+
         cleaned_data = self.cleaned_data['user']
         if cleaned_data.status == 'student':
             raise forms.ValidationError("Выберите преподавателя или администратора!!! Выплачиваются деньги работникам.")
@@ -93,22 +103,35 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления прихода денег """
     class Meta:
         model = Balance
-        fields = ('user', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description', 'payroll')
+        fields = ('user', 'type_amount', 'amount', 'lesson', 'date_lesson', 'time_lesson', 'description')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         super(BalanceUpdateForm, self).__init__(*args, **kwargs)
 
-        self.fields['user'].disabled = True
         amount = kwargs.get('instance').amount
         user = kwargs.get('instance').user
+        subscription = kwargs.get('instance').subscription
+        lesson = kwargs.get('instance').lesson
+        type_amount = kwargs.get('instance').type_amount # TODO: убрать из отображения в форме если нет типа оплаты
+
+        self.fields['user'].disabled = True
+        self.fields['amount'].disabled = True
+        self.fields['type_amount'].disabled = True
+        if lesson:
+            self.fields['type_amount'].widget = forms.HiddenInput()
+        if subscription:
+            self.fields['type_amount'].choices = {subscription: subscription}
+        if lesson is None:
+            self.fields['lesson'].widget = forms.HiddenInput()
+
         if user.status == 'student':
             if amount <= 0.0:
                 self.fields['amount'].disabled = True
+                self.fields['type_amount'].disabled = True
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
-                self.fields['payroll'].disabled = True
             else:
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
@@ -116,10 +139,10 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
         else:
             if amount >= 0.0:
                 self.fields['amount'].disabled = True
+                self.fields['type_amount'].disabled = True
                 self.fields['lesson'].disabled = True
                 self.fields['date_lesson'].disabled = True
                 self.fields['time_lesson'].disabled = True
-                self.fields['payroll'].disabled = True
             else:
                 self.fields['lesson'].widget = forms.HiddenInput()
                 self.fields['date_lesson'].widget = forms.HiddenInput()
@@ -130,16 +153,38 @@ class ConfigSchoolUpdateForm(StyleMixin, ModelForm):
     """ Форма для обновления настроек """
     class Meta:
         model = ConfigSchool
-        # fields = '__all__'
         # fields = ['name', 'inn', 'ogrn', 'rs', 'bik', 'bank', 'ks', 'address', 'director', 'buhgalter', 'okved', 'phone', 'description', 'period_day', 'period_week', 'period_month']
         exclude = ('sertificate_reneration', )
+        widgets = {
+            "telegram_bot_token": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+            "password": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+            "smsaero_api_key": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
+        }
+
+    time_sms = forms.TimeField(widget=forms.TextInput(attrs={
+        'class': 'timepicker',
+        'type': 'time',
+    }), label='')
+
+
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        super(ConfigSchoolUpdateForm, self).__init__(*args, **kwargs)
+
+        self.fields['balance_smsaero'].disabled = True
+        self.fields['last_send_sms'].disabled = True
+
+        # password = kwargs.get('instance').password
+        # telegram_bot_token = kwargs.get('instance').telegram_bot_token
+        # smsaero_api_key = kwargs.get('instance').smsaero_api_key
 
 
 class SubscriptionCreateForm(StyleMixin, ModelForm):
     """ Форма для ручного добавления сертификатов """
     class Meta:
         model = Subscription
-        fields = ('discipline', 'staff', 'student', 'quantity_visits', 'price', 'description', 'count_visits', 'is_active', 'date_bay')
+        fields = ('discipline', 'staff', 'student', 'quantity_visits', 'price', 'type_amount', 'description', 'count_visits', 'is_active', 'date_bay')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -148,6 +193,7 @@ class SubscriptionCreateForm(StyleMixin, ModelForm):
 
         self.fields['count_visits'].widget = forms.HiddenInput()
         self.fields['is_active'].widget = forms.HiddenInput()
+        self.fields['date_bay'].initial = datetime.datetime.now().date()
         self.fields['date_bay'].widget = forms.HiddenInput()
 
 
@@ -155,7 +201,7 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
     """ Форма для ручного добавления сертификатов """
     class Meta:
         model = Subscription
-        fields = '__all__'
+        fields = ['discipline', 'staff', 'student', 'quantity_visits', 'price', 'type_amount', 'count_visits', 'date_bay', 'description', 'is_active']
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -166,7 +212,7 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
 
         self.fields['count_visits'].disabled = True
         self.fields['is_active'].widget = forms.HiddenInput()
-        # self.fields['date_bay'].disabled = True
+        self.fields['date_bay'].disabled = True
 
         if self.instance.count_visits != 0:
             self.fields['discipline'].disabled = True
@@ -178,3 +224,69 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
 
         if not auth_user.has_perm('balance.delete_subscription'):
             self.fields['is_active'].disabled = True
+
+
+class OpenShiftOpenCreateForm(StyleMixin, ModelForm):
+    """ Форма для создания события открытия/закрытия смены """
+    class Meta:
+        model = OpenShift
+        fields = ['status', 'date_shift', 'time_shift', 'user', 'description']
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(OpenShiftOpenCreateForm, self).__init__(*args, **kwargs)
+
+        auth_user = self.request.user
+
+        self.fields['status'].initial = True
+        self.fields['status'].widget = forms.HiddenInput()
+        self.fields['user'].initial = auth_user
+        self.fields['user'].disabled = True
+        self.fields['date_shift'].initial = datetime.datetime.now().date()
+        self.fields['date_shift'].disabled = True
+        self.fields['time_shift'].initial = datetime.datetime.now().time()
+        self.fields['time_shift'].disabled = True
+        if auth_user.is_superuser:
+            self.fields['user'].disabled = False
+
+    def clean_status(self):
+        cleaned_data = self.cleaned_data['status']
+        shifts = OpenShift.objects.all().order_by('-id')
+        if shifts:
+            if shifts.first().status:
+                raise forms.ValidationError(f"Смена уже открыта {self.request.user}!")
+        return cleaned_data
+
+
+class OpenShiftCloseCreateForm(StyleMixin, ModelForm):
+    """ Форма для создания события открытия/закрытия смены """
+    class Meta:
+        model = OpenShift
+        fields = ['status', 'date_shift', 'time_shift', 'user', 'description']
+
+    def __init__(self, *args, **kwargs):
+        """ Получаем доступ к request """
+        self.request = kwargs.pop('request')
+        super(OpenShiftCloseCreateForm, self).__init__(*args, **kwargs)
+
+        auth_user = self.request.user
+
+        self.fields['status'].initial = False
+        self.fields['status'].widget = forms.HiddenInput()
+        self.fields['user'].initial = auth_user
+        self.fields['user'].disabled = True
+        self.fields['date_shift'].initial = datetime.datetime.now().date()
+        self.fields['date_shift'].disabled = True
+        self.fields['time_shift'].initial = datetime.datetime.now().time()
+        self.fields['time_shift'].disabled = True
+        if auth_user.is_superuser:
+            self.fields['user'].disabled = False
+
+    def clean_status(self):
+        cleaned_data = self.cleaned_data['status']
+        shifts = OpenShift.objects.all().order_by('-id')
+        if shifts:
+            if not shifts.first().status:
+                raise forms.ValidationError(f"Смена уже закрыта!")
+        return cleaned_data

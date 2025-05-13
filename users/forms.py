@@ -55,6 +55,17 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
         return cleaned_data
 
+    def clean_phone(self):
+        """ Проверка корректности телефона """
+        cleaned_data = self.cleaned_data['phone']
+
+        allowed_characters = '+-() 0123456789'
+        for item in cleaned_data:
+            if item not in allowed_characters:
+                raise forms.ValidationError(f'{item} - Не допустимый символ в номере телефона!!!')
+
+        return cleaned_data
+
 
 class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
@@ -107,6 +118,17 @@ class UserCreateForm(StyleMixin, UserCreationForm):
 
         return cleaned_data
 
+    def clean_phone(self):
+        """ Проверка корректности телефона """
+        cleaned_data = self.cleaned_data['phone']
+
+        allowed_characters = '+-() 0123456789'
+        for item in cleaned_data:
+            if item not in allowed_characters:
+                cleaned_data = cleaned_data.replace(item, '')
+
+        return cleaned_data
+
 
 # class UserForm(StyleMixin, ModelForm):
 #     class Meta:
@@ -124,6 +146,17 @@ class UserManagerForm(StyleMixin, ModelForm):
         """ Что бы скрыть в форме "Пароль не задан" """
         self.request = kwargs.pop('request')
         super().__init__(*args, **kwargs)
+
+    def clean_phone(self):
+        """ Проверка корректности телефона """
+        cleaned_data = self.cleaned_data['phone']
+
+        allowed_characters = '+-() 0123456789'
+        for item in cleaned_data:
+            if item not in allowed_characters:
+                cleaned_data = cleaned_data.replace(item, '')
+
+        return cleaned_data
 
 
 class UserProfileForm(StyleMixin, UserChangeForm):
@@ -150,6 +183,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         self.fields['debt'].disabled = True
         self.fields['cash_balance'].disabled = True
         self.fields['password'].widget = forms.HiddenInput()
+        self.fields['phone_confirm'].widget = forms.HiddenInput()
         # if user.tg_id != None: # Уберем это, так как если один раз не верно ввел, то уже не поправишь
         #     self.fields['tg_id'].disabled = True
 
@@ -192,5 +226,17 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         user = self.instance
         if cleaned_data and user.tg_id is None and tg_id is None:
             raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot.')
+
+        return cleaned_data
+
+    def clean_phone(self):
+        """ Проверка корректности телефона """
+        cleaned_data = self.cleaned_data['phone']
+
+        if cleaned_data:
+            allowed_characters = '+-() 0123456789'
+            for item in cleaned_data:
+                if item not in allowed_characters:
+                    cleaned_data = cleaned_data.replace(item, '')
 
         return cleaned_data

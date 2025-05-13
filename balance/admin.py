@@ -1,13 +1,13 @@
 from django.contrib import admin
 
-from balance.models import Balance, ConfigSchool, Subscription
+from balance.models import Balance, ConfigSchool, Subscription, OpenShift, BalanceSave, CashRegister
 from balance.services import add_admixture
 
 
 @admin.register(Balance)
 class BalanceAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу баланс """
-    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount', 'subscription']
+    list_display = ['id', 'date_lesson', 'time_lesson', 'user', 'lesson', 'amount', 'subscription', 'type_amount']
     list_filter = ('user',)
     list_per_page = 20
     actions = ['del_all_balance']
@@ -35,3 +35,22 @@ class ConfigSchoolAdmin(admin.ModelAdmin):
 class SubscriptionAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу баланс """
     list_display = ['id', 'discipline', 'staff', 'student', 'quantity_visits', 'price', 'count_visits', 'created_at', 'update_at', 'is_active']
+
+
+
+@admin.register(OpenShift)
+class OpenShiftAdmin(admin.ModelAdmin):
+    """ Выводим в админ панель таблицу баланс """
+    list_display = ['id', 'status', 'date_shift', 'time_shift', 'user', 'description']
+
+
+@admin.register(BalanceSave)
+class BalanceSaveAdmin(admin.ModelAdmin):
+    """ Выводим в админ панель таблицу баланс """
+    list_display = ['id', 'date_data', 'time_data', 'event', 'user', 'type_event', 'amount']
+
+
+@admin.register(CashRegister)
+class CashRegisterAdmin(admin.ModelAdmin):
+    """ Выводим в админ панель таблицу баланс """
+    list_display = ['id', 'date_lesson', 'time_lesson', 'event', 'user', 'type_amount', 'amount']

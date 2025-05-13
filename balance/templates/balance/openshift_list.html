@@ -1,0 +1,26 @@
+{% extends 'mailing/home.html' %}
+{% load my_tags %}
+
+
+{% block content %}
+<div class="album py-5 bg-body-tertiary">
+    <div class="container">
+        <div class="row p-3">
+            <div class="btn-group text-center">
+                <div class="col text-center">
+                    {% if not shift_context_processors %}
+                        <a style="text-decoration: none;" class="btn btn-outline-info" href="{% url 'balance:openshiftopen_create' %}" role="button"> Открыть смену </a>
+                    {% else %}
+                        <a style="text-decoration: none;" class="btn btn-outline-info" href="{% url 'balance:openshiftclose_create' %}" role="button"> Закрыть смену </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <p class="form-control text-center">История открытия/закрытия смен</p>
+    </div>
+
+   {% include 'balance/includes/openshift_table.html' %}
+
+</div>
+
+{% endblock %}

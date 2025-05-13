@@ -46,8 +46,10 @@
 <!--                    {% else %}-->
 <!--                        <p class="card-text">Не учится</p>-->
 <!--                    {% endif %}-->
-                    <a style="color:green;text-decoration: none;" href="{% url 'balance:user_balance_list' object.name.pk %}" class="card-text">Текущий баланс: {{ object.name.debt }}</a>
-                    <a style="color:silver;text-decoration: none;" href="{% url 'balance:user_balance_all_list' object.name.pk %}" class="card-text">Баланс с учетом запланированных уроков: {{ object.name.cash_balance }}</a>
+                    {% if shift_context_processors %}
+                        <a style="color:green;text-decoration: none;" href="{% url 'balance:user_balance_list' object.name.pk %}" class="card-text">Текущий баланс: {{ object.name.debt }}</a>
+                        <a style="color:silver;text-decoration: none;" href="{% url 'balance:user_balance_all_list' object.name.pk %}" class="card-text">Баланс с учетом запланированных уроков: {{ object.name.cash_balance }}</a>
+                    {% endif %}
                 {% endif %}
                 <hr>
                 <div class="d-flex justify-content-between align-items-center">

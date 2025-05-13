@@ -3,6 +3,10 @@ from django.contrib.auth.models import Group
 from mailing.models import StaffPerson, Student
 from users.models import CHOICES_USER
 
+from django.core.files.base import ContentFile
+from PIL import Image
+from io import BytesIO
+
 
 def create_users(user):
     """ Получает объект user. Создает пользователей staff и student. Присваиваем группы. """

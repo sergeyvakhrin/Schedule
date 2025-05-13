@@ -17,6 +17,7 @@
                         Сервис
                     </button>
                     <ul class="dropdown-menu">
+
                         {% if perms.users.add_user %}
                             <li><a class="dropdown-item" href="{% url 'users:user_create' %}?None?None?None?None?None?None?None?None?None?None">Новый пользователь</a></li>
                             <hr>
@@ -37,17 +38,23 @@
                         {% endif %}
 
 
-                        {% if perms.balance.add_balance %}
+                        {% if perms.balance.add_balance and shift_context_processors %}
                             <li><a class="dropdown-item" href="{% url 'balance:balance_create_student' %}">Внесение денег</a></li>
                             <li><a class="dropdown-item" href="{% url 'balance:balance_create_staff' %}">Выплата денег</a></li>
                             <li><a class="dropdown-item" href="{% url 'balance:balance_list' %}">Все внесения/выплаты</a></li>
                             <hr>
                         {% endif %}
 
-                        {% if perms.balance.view_subscription %}
+                        {% if perms.balance.view_subscription and shift_context_processors %}
                             <li><a class="dropdown-item" href="{% url 'balance:subscription_list_is_active' %}">Абонементы</a></li>
                             <hr>
                         {% endif %}
+
+                        {% if perms.balance.add_openshift and not shift_context_processors %}
+                            <li><a style="color:red;" class="dropdown-item" href="{% url 'balance:openshiftopen_create' %}"> Открыть смену </a></li>
+                            <hr>
+                        {% endif %}
+
 
                         <li><a class="dropdown-item" href="{% url 'mailing:staff_list' %}">Преподаватели</a></li>
                         <li><a class="dropdown-item" href="{% url 'mailing:stud_list' %}">Ученики</a></li>

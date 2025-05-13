@@ -1,11 +1,13 @@
 import secrets
 import smtplib
+import os
 
 from django.contrib.auth import logout
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
+from django.core.files.base import ContentFile
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
@@ -14,7 +16,7 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, D
 from balance.models import Balance
 from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
-from users.models import User, CHOICES_USER
+from users.models import User, CHOICES_USER, resize_and_pad_image
 from users.services import create_users
 from users.tasks import send_mail_registerview, send_mail_recovery_password
 
@@ -42,7 +44,8 @@ class RegisterView(CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
-        user.status = CHOICES_USER.get('student')
+        # user.status = CHOICES_USER.get('student')
+        user.status = 'student'
         user.save()
 
         create_users(user)
@@ -159,6 +162,15 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         kwargs['request'] = self.request
         return kwargs
 
+    def form_valid(self, form):
+        """ Сжатие фото """
+        obj = form.save()
+        image = obj.avatar
+        obj.avatar = resize_and_pad_image(image, target_size=(1024, 768))
+        obj.save()
+
+        return super().form_valid(form)
+
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
@@ -203,3 +215,5 @@ def tg_verification(request, token):  # TODO: добавить в личном �
     user.tg_confirm = True
     user.save()
     return redirect(reverse('users:login'))
+
+

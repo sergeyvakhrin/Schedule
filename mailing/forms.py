@@ -45,14 +45,12 @@ class LessonFormCreate(StyleMixin, ModelForm):
 
     class Meta:
         model = Lesson
-        exclude = ('is_active', 'add_lesson', 'disabled_true', 'change_disabled_true')
+        fields = ['date_lesson', 'time_lesson', 'period', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price']
 
         widgets = {
             'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
             'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
         }
-
-    # TODO: Добавить передачу аргумента (учитель, аудитория, студент, группа) из формы для автоматической подстановки
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -61,7 +59,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
 
         # self.fields['student'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
         # self.fields['groupstudents'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
-
 
         auth_user = self.request.user
 
@@ -73,6 +70,8 @@ class LessonFormCreate(StyleMixin, ModelForm):
             self.audience = None if self.audience == "None" else self.audience
             self.student = None if self.student == "None" else self.student
             self.groupstudents = None if self.groupstudents == "None" else self.groupstudents
+
+            self.fields['staffPerson'].queryset = StaffPerson.objects.filter(start_time__lte=self.time_slot, stop_time__gte=self.time_slot)
 
             if self.discipline:
                 discipline = Discipline.objects.filter(pk=self.discipline).first()
@@ -93,8 +92,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
                 groupstudents = GroupStudents.objects.filter(pk=self.groupstudents).first()
                 self.fields['groupstudents'].initial = groupstudents
 
-
-
             # Добавляем отображение календаря при указании даты
             self.fields['date_lesson'] = forms.DateField(widget=forms.TextInput(attrs={
                 'class': 'datepicker form-control',
@@ -104,8 +101,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
                 label='Дата',
             )
             self.fields['time_lesson'].initial = self.time_slot
-
-
 
         else:
             print('LessonFormCreate')
@@ -120,9 +115,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
             # self.price =
             # self.is_active =
 
-
-
-
     def clean(self):
         """ Контроль изменения уроков. Уроков во временнОм слоте не должно быть больше, чем аудиторий. """
         res = clean_lessonform_create(self)
@@ -136,12 +128,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
         if self.cleaned_data['discipline'] is None:
             raise forms.ValidationError("Выберите дисциплину.")
         return cleaned_data
-
-    # def clean_period(self): # TODO: Позже реализовать. Когда в изменяемом уроке ставится периодичность, создавать периодические связанные уроки.
-    #     """ Отслеживаем и создаем периодические уроки. """
-    #     cleaned_data = self.cleaned_data['period']
-    #     cleaned_data = create_period_lesson(cleaned_data)
-    #     return cleaned_data
 
 
 class LessonFormUpdate(StyleMixin, ModelForm):
