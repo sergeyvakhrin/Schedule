@@ -233,9 +233,10 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         """ Проверка корректности телефона """
         cleaned_data = self.cleaned_data['phone']
 
-        allowed_characters = '+-() 0123456789'
-        for item in cleaned_data:
-            if item not in allowed_characters:
-                cleaned_data = cleaned_data.replace(item, '')
+        if cleaned_data:
+            allowed_characters = '+-() 0123456789'
+            for item in cleaned_data:
+                if item not in allowed_characters:
+                    cleaned_data = cleaned_data.replace(item, '')
 
         return cleaned_data

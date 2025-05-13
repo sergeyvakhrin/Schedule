@@ -7,6 +7,11 @@ import datetime as dt
 
 from users.models import User
 
+from PIL import Image
+from io import BytesIO
+from django.core.files.base import ContentFile
+
+
 NULLABLE = {"null": True, "blank": True}
 PERCENTAGE_VALIDATOR = [MinValueValidator(0), MaxValueValidator(100)]
 CHOICES_TIME_LESSON =  [(None, '------')] + [(dt.time(hour=x), '{:02d}:00'.format(x)) for x in range(9, 21)] # TODO: добавить динамическое формирование в зависимости от продолжительности урока
@@ -29,10 +34,10 @@ class Discipline(models.Model):
         verbose_name = "Дисциплина"
         verbose_name_plural = "Дисциплины"
 
-    # def save(self, *args, **kwargs):
-    #     if self.avatar:
-    #         self.avatar = resize_and_pad_image(self.avatar)
-    #     super().save(*args, **kwargs)
+    def save(self, *args, **kwargs):
+        if self.avatar:
+            self.avatar = resize_and_pad_image(self.avatar)
+        super().save(*args, **kwargs)
 
 
 class StaffPerson(models.Model):
@@ -93,10 +98,10 @@ class GroupStudents(models.Model):
         verbose_name_plural = "Группы"
         ordering = ("name",)
 
-    # def save(self, *args, **kwargs):
-    #     if self.avatar:
-    #         self.avatar = resize_and_pad_image(self.avatar)
-    #     super().save(*args, **kwargs)
+    def save(self, *args, **kwargs):
+        if self.avatar:
+            self.avatar = resize_and_pad_image(self.avatar)
+        super().save(*args, **kwargs)
 
 
 class Audience(models.Model):
@@ -120,10 +125,10 @@ class Audience(models.Model):
         verbose_name_plural = "Аудитории"
         ordering = ("name",)
 
-    # def save(self, *args, **kwargs):
-    #     if self.avatar:
-    #         self.avatar = resize_and_pad_image(self.avatar)
-    #     super().save(*args, **kwargs)
+    def save(self, *args, **kwargs):
+        if self.avatar:
+            self.avatar = resize_and_pad_image(self.avatar)
+        super().save(*args, **kwargs)
 
 
 class Lesson(models.Model):
@@ -225,3 +230,16 @@ class SingUpLesson(models.Model):
         verbose_name = "Запись на урок"
         verbose_name_plural = "Записи на уроки"
 
+
+def resize_and_pad_image(image, target_size=(1024, 768), background_color=(0, 0, 0)):
+    # Изменяет размер изображения и заполняет пустоты белым цветом.
+
+    img = Image.open(image)
+    img = img.convert('RGB')
+
+    # Изменяем размер изображения с сохранением пропорций
+    img.thumbnail(target_size, Image.Resampling.LANCZOS)
+    img_io = BytesIO()
+    img.save(img_io, 'JPEG', quality=70)
+    new_image_file = ContentFile(img_io.getvalue(), name=image.name)
+    return new_image_file

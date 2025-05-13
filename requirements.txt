@@ -26,3 +26,4 @@ django-filter
 coverage
 django-session-timeout
 openpyxl
+django-cleanup

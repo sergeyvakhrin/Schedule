@@ -1,5 +1,6 @@
 from django.db import models
 
+from mailing.models import resize_and_pad_image
 from users.models import User
 
 NULLABLE = {"null": True, "blank": True}
@@ -42,11 +43,7 @@ class Sertificate(models.Model):
             ('can_edit_user', 'can edit user'),
         ]
 
-    # def save(self, *args, **kwargs):
-    #     if self.image:
-    #         self.image = resize_and_pad_image(self.image)
-    #     super().save(*args, **kwargs)
-
-
-
-
+    def save(self, *args, **kwargs):
+        if self.image:
+            self.image = resize_and_pad_image(self.image)
+        super().save(*args, **kwargs)
