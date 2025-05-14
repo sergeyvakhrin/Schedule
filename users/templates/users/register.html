@@ -4,6 +4,7 @@
 <div class="album py-2 bg-body-tertiary">
     <div class="container">
 <div class="col-12">
+
     <form class="row" method="post" enctype="multipart/form-data">
 
         <div class="col-12">
@@ -15,7 +16,11 @@
                 </div>
                 <div class="card-body">
                     {% csrf_token %}
-                    {{ form.as_p }}
+                    <div class="form-error">{{ form.non_field_errors }}</div>
+                    {% for f in form %}
+                        <p><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</p>
+                        <div class="form-error">{{ f.errors }}</div>
+                    {% endfor %}
                     <button type="submit" class="btn btn-success">Регистрация</button>
 
                 </div>
@@ -23,6 +28,7 @@
             </div>
         </div>
     </form>
+
 </div>
         </div>
     </div>
