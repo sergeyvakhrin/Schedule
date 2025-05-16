@@ -148,7 +148,8 @@ def get_month_year(date_form):
     if date_form and date_form != 'Время':
         date_form = date_form.replace(' ', '')
         date_form = date_form.replace('.', '')
-        date_now = datetime.strptime(date_form, '%d%m%Y')
+        date_form = date_form.replace('-', '')
+        date_now = datetime.strptime(date_form, '%Y%m%d').date()
     else:
         date_now = datetime.now()
     day_date = date_now.day
@@ -160,6 +161,11 @@ def get_month_year(date_form):
 def get_head_get_context_data(self, context, object_content):
     """ Получаем вводные данные для get_context_data(self, *, object_list=None, **kwargs) """
     date_form = self.request.GET.get('datepicker')
+    if self.request.GET.get('datepicker') == '' or self.request.GET.get('datepicker') is None:
+        date_start = datetime.now().date()
+        context['datepicker'] = str(date_start)
+    else:
+        context['datepicker'] = date_form
     _, month, year = get_month_year(date_form)
     context['head_table'] = ['Время']
     context['time_slot'] = []
