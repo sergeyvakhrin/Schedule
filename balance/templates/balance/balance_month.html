@@ -38,7 +38,7 @@
 
                     <form method="get"  action="{% url 'balance:balance_month_list' %}" class="form-floating m-1" >
                         {% csrf_token %}
-                        <div class="text-primary">Дата начала:   Дата окончания:
+                        <div class="text-primary">Период:
 
                             {% include 'balance/includes/datepicker12.html' %}
 

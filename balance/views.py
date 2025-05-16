@@ -109,9 +109,8 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         if date_start > date_stop:
             date_stop = date_start
 
-        context['datepicker1'] = date_start
-        context['datepicker2'] = date_stop
-
+        context['datepicker1'] = str(date_start)
+        context['datepicker2'] = str(date_stop)
 
         type_lesson = self.request.GET.get('type_lesson')
         if type_lesson == '1':
@@ -208,6 +207,9 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         if date_start > date_stop:
             date_stop = date_start
 
+        context['datepicker1'] = str(date_start)
+        context['datepicker2'] = str(date_stop)
+
         type_users = [self.request.GET.get('type_users')]
         if self.request.GET.get('type_users') == 'all' or self.request.GET.get('type_users') is None:
             type_users = list(CHOICES_USER.keys())
@@ -270,6 +272,9 @@ class BalanceCashRegisterListView(LoginRequiredMixin, PermissionRequiredMixin, L
             date_start = datetime.datetime.now().date()
         if date_start > date_stop:
             date_stop = date_start
+
+        context['datepicker1'] = str(date_start)
+        context['datepicker2'] = str(date_stop)
 
         type_users = [self.request.GET.get('type_users')]
         if self.request.GET.get('type_users') == 'all' or self.request.GET.get('type_users') is None:

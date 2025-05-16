@@ -419,7 +419,8 @@ def get_date(date_form):
     if date_form and date_form != 'Время':
         date_form = date_form.replace(' ', '')
         date_form = date_form.replace('.', '')
-        return datetime.strptime(date_form, '%d%m%Y').date()
+        date_form = date_form.replace('-', '')
+        return datetime.strptime(date_form, '%Y%m%d').date()
     return datetime.now().date()
 
 
