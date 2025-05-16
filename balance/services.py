@@ -6,7 +6,7 @@ from django.db import connection
 from balance.models import Balance, Subscription, OpenShift, BalanceSave, CashRegister, ConfigSchool
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
-from users.models import User
+from users.models import User, CHOICES_USER
 
 from django.http import HttpResponse
 from openpyxl import Workbook

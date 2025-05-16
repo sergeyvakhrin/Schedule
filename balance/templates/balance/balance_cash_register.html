@@ -40,33 +40,36 @@
                         {% csrf_token %}
                         <div class="text-primary">Дата начала:   Дата окончания:
 
-                            <div class="d-flex justify-content-start text-primary">
-
-                                <div id="datepicker1" data-coreui-locale="ru-RU" class="input-group input-group-sm date me-1 mb-1" data-date-format="dd.mm.yyyy" style="width: 107px">
-                                    <input name="datepicker1" class="form-control" type="text" readonly/>
-                                    <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
-                                </div>
-
-                                <div id="datepicker2" data-coreui-locale="ru-RU" class="input-group input-group-sm date me-1 mb-1" data-date-format="dd.mm.yyyy" style="width: 107px">
-                                    <input name="datepicker2" class="form-control" type="text" readonly/>
-                                    <span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
-                                </div>
-                            </div>
+                            {% include 'balance/includes/datepicker12.html' %}
 
                             <select name="type_amount" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">
+                                {% if select_type_amount is None or select_type_amount == 'all' %}
                                     <option value="all" selected>Все типы оплаты</option>
                                     <option value="cash">Наличные</option>
                                     <option value="card">Картой</option>
                                     <option value="bank">На расчетны счет</option>
+                                {% endif %}
+                                {% if select_type_amount == 'cash' %}
+                                    <option value="all">Все типы оплаты</option>
+                                    <option value="cash" selected>Наличные</option>
+                                    <option value="card">Картой</option>
+                                    <option value="bank">На расчетны счет</option>
+                                {% endif %}
+                                {% if select_type_amount == 'card' %}
+                                    <option value="all">Все типы оплаты</option>
+                                    <option value="cash">Наличные</option>
+                                    <option value="card" selected>Картой</option>
+                                    <option value="bank">На расчетны счет</option>
+                                {% endif %}
+                                {% if select_type_amount == 'bank' %}
+                                    <option value="all">Все типы оплаты</option>
+                                    <option value="cash">Наличные</option>
+                                    <option value="card">Картой</option>
+                                    <option value="bank" selected>На расчетны счет</option>
+                                {% endif %}
                             </select>
 
-                            <select name="type_users" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">
-                                <option value="" selected>Все группы</option>
-                                <option value="staff">Преподаватели</option>
-                                <option value="moderator">Администраторы</option>
-                                <option value="director">Директора</option>
-                                <option value="student">Ученики</option>
-                            </select>
+                            {% include 'balance/includes/select_type_users.html' %}
 
                             <select name="balance_user" class="form-control form-select form-select-sm mb-1" style="width: 220px" aria-label="...">
                                 <option value="" selected>Все пользователи</option>

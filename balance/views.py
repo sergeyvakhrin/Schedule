@@ -100,8 +100,6 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Формируем данные для передачи в шаблон """
         context = super().get_context_data(**kwargs)
 
-        context['select_type_lesson_all'] = True
-
         date_start = get_date(self.request.GET.get('datepicker1'))
         if self.request.GET.get('datepicker1') == '':
             date_start = datetime.datetime.now().date()
@@ -123,10 +121,13 @@ class BalanceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
             interval = Balance.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop).exclude(lesson__is_active=False)
             context['select_type_lesson_all'] = False
 
-
         type_users = [self.request.GET.get('type_users')]
-        if self.request.GET.get('type_users') == '':
+        if self.request.GET.get('type_users') == 'all' or self.request.GET.get('type_users') is None:
             type_users = list(CHOICES_USER.keys())
+            context['select_type_user'] = 'all'
+        else:
+            type_users = type_users
+            context['select_type_user'] = type_users[0]
 
         balance_user_id = self.request.GET.get('balance_user')
         if balance_user_id == '' or balance_user_id is None:
@@ -208,8 +209,12 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             date_stop = date_start
 
         type_users = [self.request.GET.get('type_users')]
-        if self.request.GET.get('type_users') == '':
+        if self.request.GET.get('type_users') == 'all' or self.request.GET.get('type_users') is None:
             type_users = list(CHOICES_USER.keys())
+            context['select_type_user'] = 'all'
+        else:
+            type_users = type_users
+            context['select_type_user'] = type_users[0]
 
         balance_user_id = self.request.GET.get('balance_user')
         if balance_user_id == '' or balance_user_id is None:
@@ -267,8 +272,12 @@ class BalanceCashRegisterListView(LoginRequiredMixin, PermissionRequiredMixin, L
             date_stop = date_start
 
         type_users = [self.request.GET.get('type_users')]
-        if self.request.GET.get('type_users') == '':
+        if self.request.GET.get('type_users') == 'all' or self.request.GET.get('type_users') is None:
             type_users = list(CHOICES_USER.keys())
+            context['select_type_user'] = 'all'
+        else:
+            type_users = type_users
+            context['select_type_user'] = type_users[0]
 
         balance_user_id = self.request.GET.get('balance_user')
         if balance_user_id == '' or balance_user_id is None:
@@ -277,8 +286,12 @@ class BalanceCashRegisterListView(LoginRequiredMixin, PermissionRequiredMixin, L
             choices_user_pk = [int(balance_user_id)]
 
         type_amount = [self.request.GET.get('type_amount')]
-        if type_amount[0] == 'all':
+        if self.request.GET.get('type_amount') == 'all' or self.request.GET.get('type_amount') is None:
             type_amount = list(TYPE_AMOUNT.keys())
+            context['select_type_amount'] = 'all'
+        else:
+            type_amount = type_amount
+            context['select_type_amount'] = type_amount[0]
 
         interval = CashRegister.objects.filter(date_lesson__gte=date_start, date_lesson__lte=date_stop)
         temp_qs = interval.filter(user__status__in=type_users, user__in=choices_user_pk, type_amount__in=type_amount)
