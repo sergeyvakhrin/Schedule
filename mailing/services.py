@@ -45,8 +45,8 @@ def clean_lessonform_create(self, date_control=False):
         if self.time_slot < staffPerson.start_time or self.time_slot > staffPerson.stop_time:
             return False, f'Выбранный преподаватель в это время не работает!'
 
-    student_list = self.cleaned_data['student']
-    group_list = self.cleaned_data['groupstudents']
+    student_list = self.cleaned_data.get('student')
+    group_list = self.cleaned_data.get('groupstudents')
     control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
     return control_ok, message_mistake
 
@@ -107,25 +107,29 @@ def lesson_validata(date_control, time_control, audience_control, staffPerson, s
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
     lesson_count = lesson_list.count()
 
-    if audience_count <= lesson_count:
-        return False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время."
-    elif lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
-        return False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время."
+    if audience_control:
+        if audience_count <= lesson_count:
+            return False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время."
+        elif lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
+            return False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время."
 
-    if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
-        return False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время."
+    if staffPerson:
+        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
+            return False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время."
 
-    for student in student_list:
+    if student_list:
+        for student in student_list:
+            for group in group_list:
+                students_in_group_list = group.users.values_list('id', flat=True)
+                if student.name.pk in list(students_in_group_list):
+                    return False, f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке."
+            if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
+                return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
+
+    if group_list:
         for group in group_list:
-            students_in_group_list = group.users.values_list('id', flat=True)
-            if student.name.pk in list(students_in_group_list):
-                return False, f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке."
-        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
-            return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
-
-    for group in group_list:
-        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-            return False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время."
+            if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
+                return False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время."
 
     for lesson in lesson_list:
         for group in lesson.groupstudents.all():
