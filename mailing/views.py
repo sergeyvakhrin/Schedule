@@ -617,47 +617,58 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         """ Формируем данные для расписания """
         context = super().get_context_data(**kwargs)
 
-        if self.request.GET.get('datepicker'):
-            date_form = self.request.GET.get('datepicker')
-            date_form = date_form.replace(' ', '.')
-            if date_form == '' or date_form == "Время":
-                day_slot = datetime.now()
-            else:
-                day_slot = datetime.strptime(date_form, '%d.%m.%Y')
-            context['date_for_date'] = day_slot
+        date_form = self.request.GET.get('datepicker')
 
-            queryset_db = Lesson.objects.filter(date_lesson=day_slot)
+        if date_form == '' or date_form == "Время":
+            day_slot = datetime.now()
+            date_start = datetime.now().date()
+            context['datepicker'] = str(date_start)
+        else:
+            date_form = date_form.replace(' ', '')
+            date_form = date_form.replace('.', '')
+            date_form = date_form.replace('-', '')
+            try:
+                date_now = datetime.strptime(date_form, '%Y%m%d')
+            except:
+                date_now = datetime.strptime(date_form, '%d%m%Y')
 
-            context['head_table'] = ['Кабинет', 'Время']
-            for time_slots in CHOICES_TIME_LESSON:
-                time_slot = time_slots[1]
-                if time_slot == '------':
-                    continue
-                context['head_table'].append(time_slot)
+            day_slot = date_now
+            context['datepicker'] = str(date_now.date())
 
-            auth_user = self.request.user
-            key = f'key_lessons_day_{day_slot.date()}_{hash(tuple(queryset_db))}'
+        context['date_for_date'] = day_slot
 
-            # # Низкоуровневое кеширование данных на Главной странице
-            if not settings.CACHE_ENABLED:
-                # Если кеширование выключено, получаем данные с базы
+        queryset_db = Lesson.objects.filter(date_lesson=day_slot)
+
+        context['head_table'] = ['Кабинет', 'Время']
+        for time_slots in CHOICES_TIME_LESSON:
+            time_slot = time_slots[1]
+            if time_slot == '------':
+                continue
+            context['head_table'].append(time_slot)
+
+        auth_user = self.request.user
+        key = f'key_lessons_day_{day_slot.date()}_{hash(tuple(queryset_db))}'
+
+        # # Низкоуровневое кеширование данных на Главной странице
+        if not settings.CACHE_ENABLED:
+            # Если кеширование выключено, получаем данные с базы
+            context = get_day_content(auth_user, context, day_slot, queryset_db)
+            print("CACHE OFF")
+            return context
+
+        if key:
+            key_lessons = f'key_lessons_{auth_user}{key}'
+            # Получаем данные по ключу
+            time_slot = cache.get(key_lessons)
+            if time_slot is None:
+                print("Получаем из базы")
                 context = get_day_content(auth_user, context, day_slot, queryset_db)
-                print("CACHE OFF")
-                return context
 
-            if key:
-                key_lessons = f'key_lessons_{auth_user}{key}'
-                # Получаем данные по ключу
-                time_slot = cache.get(key_lessons)
-                if time_slot is None:
-                    print("Получаем из базы")
-                    context = get_day_content(auth_user, context, day_slot, queryset_db)
-
-                    # Записываем данные с ключом
-                    cache.set(key_lessons, context['time_slot'])
-                    return context
-                context['time_slot'] = time_slot
+                # Записываем данные с ключом
+                cache.set(key_lessons, context['time_slot'])
                 return context
+            context['time_slot'] = time_slot
+            return context
         return context
 
 
