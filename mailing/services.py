@@ -149,7 +149,7 @@ def get_month_year(date_form):
         date_form = date_form.replace(' ', '')
         date_form = date_form.replace('.', '')
         date_form = date_form.replace('-', '')
-        date_now = datetime.strptime(date_form, '%Y%m%d').date()
+        date_now = datetime.strptime(date_form, '%Y%m').date()
     else:
         date_now = datetime.now()
     day_date = date_now.day
@@ -163,7 +163,7 @@ def get_head_get_context_data(self, context, object_content):
     date_form = self.request.GET.get('datepicker')
     if self.request.GET.get('datepicker') == '' or self.request.GET.get('datepicker') is None:
         date_start = datetime.now().date()
-        context['datepicker'] = str(date_start)
+        context['datepicker'] = datetime.strftime(date_start, '%Y-%m')
     else:
         context['datepicker'] = date_form
     _, month, year = get_month_year(date_form)

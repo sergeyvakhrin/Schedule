@@ -113,7 +113,6 @@ class BalanceUpdateForm(StyleMixin, ModelForm):
         user = kwargs.get('instance').user
         subscription = kwargs.get('instance').subscription
         lesson = kwargs.get('instance').lesson
-        type_amount = kwargs.get('instance').type_amount # TODO: убрать из отображения в форме если нет типа оплаты
 
         self.fields['user'].disabled = True
         self.fields['amount'].disabled = True
