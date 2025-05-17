@@ -22,7 +22,7 @@ from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
-from balance.models import Balance
+from balance.models import Balance, Subscription
 from balance.services import create_balance, delete_balance, get_balance, update_balance
 from blog.models import Blog
 from config import settings
@@ -485,13 +485,18 @@ class StudDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     permission_required = 'mailing.view_student'
     template_name = 'mailing/stud_detail.html'
 
-    def get_context_data(self, *args, **kwargs):
+    def get_context_data(self, *, object_list=None, **kwargs):
         """ Считаем баланс """
+        context = super().get_context_data(**kwargs)
+
         user = self.object.name
+        auth_user = self.request.user
+        if user == auth_user or auth_user.status != 'student':
+            context['user_subscription'] = Subscription.objects.filter(student=user.student, is_active=False)
 
         get_balance(user)
 
-        return super().get_context_data(*args, **kwargs)
+        return context
 
 
 class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):

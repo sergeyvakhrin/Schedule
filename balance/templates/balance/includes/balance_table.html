@@ -98,9 +98,10 @@ th:first-child, td:first-child
                                         {% endif %}
                                     {% endif %}
                                     {% if object.type_lesson %}
-                                        <a class="no-click" style="text-decoration: none;" href="#">
-                                            Урок для группы
-                                        </a>
+                                        <a class="no-click" style="text-decoration: none;">Урок для группы</a>
+                                    {% endif %}
+                                    {% if not object.subscription and object.amount == 0 %}
+                                        <a class="no-click>" style="text-decoration: none;">Урок с абонементом</a>
                                     {% endif %}
                                 {% endif %}
                             </td>
