@@ -397,7 +397,7 @@ def add_admixture(obj):
     obj.password = pass_email
     obj.telegram_bot_token = telegram_bot_token
     obj.smsaero_api_key = smsaero_api_key
-    if len(pass_email) <= 16:
+    if len(pass_email) <= 20:
         obj.password = f'{pass_email}{admixture}'
     if len(telegram_bot_token) <= 46:
         obj.telegram_bot_token = f'{telegram_bot_token}{admixture}'

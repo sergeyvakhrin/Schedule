@@ -182,7 +182,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
     # Низкоуровневое кеширование данных на Главной странице
     if not settings.CACHE_ENABLED:
         # Если кеширование выключено, получаем данные с базы
-        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
+        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, True)
         print("CACHE OFF")
         return context
 
@@ -192,7 +192,7 @@ def get_content_if(auth_user, context, month, year, queryset_db, object_content,
     if time_slot is None:
         print("Получаем из базы")
 
-        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, btn_add)
+        context = get_content_if_cache(auth_user, context, month, year, queryset_db, object_content, True)
 
         # Записываем данные с ключом
         cache.set(key_lessons, context['time_slot'])
@@ -630,6 +630,7 @@ def get_email_config():
     config = ConfigSchool.objects.first()
     if config:
         if config.password and config.smtp_server and config.port and config.username:
+            print(config.password, config.smtp_server, config.port, config.username)
             backend = EmailBackend(
                 host=config.smtp_server,
                 port=config.port,
@@ -826,17 +827,18 @@ def send_email(email_list, message):
     """ Отправка сообщения на почту при регистрации. """
     backend, config = get_email_config()
 
-    try:
-        server_response = send_mail(
-            subject="",
-            message=message,
-            from_email=config.default_sender,
-            recipient_list=email_list,
-            connection=backend
-        )
-        return True
-    except smtplib.SMTPException as server_response:
-        return False
+    if config:
+        try:
+            server_response = send_mail(
+                subject="",
+                message=message,
+                from_email=config.default_sender,
+                recipient_list=email_list,
+                connection=backend
+            )
+            return True
+        except:
+            return False
 
 
 ########################################################################

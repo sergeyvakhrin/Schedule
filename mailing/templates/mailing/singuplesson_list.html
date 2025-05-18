@@ -15,46 +15,49 @@
 
             {% for object in object_list %}
 
-            <a class="btn" href="{% url 'mailing:singup_update' object.pk %}">
-            <div class="col">
-                <div class="card shadow-sm">
+            {% if perms.mailing.change_singuplesson %}
+                <a class="btn" href="{% url 'mailing:singup_update' object.pk %}">
+            {% endif %}
+                <div class="col">
+                    <div class="card shadow-sm">
 
-                    <div class="card-body">
+                        <div class="card-body">
 
-                        {% if object.user %}
-                            <p class="card-text">Записавшийся: {{ object.user.last_name }} {{ object.user.first_name }}</p>
-                        {% else %}
-                            <p class="card-text">Записавшийся: {{ object.guest }}</p>
-                        {% endif %}
-
-                        {% if object.user.phone %}
-                            <p class="card-text">Телефон: {{ object.user.phone }}</p>
-                        {% else %}
-                            {% if object.phone %}
-                                <p class="card-text">Телефон: {{ object.phone }}</p>
+                            {% if object.user %}
+                                <p class="card-text">Записавшийся: {{ object.user.last_name }} {{ object.user.first_name }}</p>
                             {% else %}
-                                 <p class="card-text">Телефон: не указан</p>
+                                <p class="card-text">Записавшийся: {{ object.guest }}</p>
                             {% endif %}
-                        {% endif %}
 
-                        <p class="card-text">Дисциплина: {{ object.discipline }}</p>
+                            {% if object.user.phone %}
+                                <p class="card-text">Телефон: {{ object.user.phone }}</p>
+                            {% else %}
+                                {% if object.phone %}
+                                    <p class="card-text">Телефон: {{ object.phone }}</p>
+                                {% else %}
+                                     <p class="card-text">Телефон: не указан</p>
+                                {% endif %}
+                            {% endif %}
 
-                        <p class="card-text">Желаемая дата и время: {{ object.date_lesson }} {{ object.time_lesson }}</p>
+                            <p class="card-text">Дисциплина: {{ object.discipline }}</p>
 
-                        {% if object.description %}
-                            <p class="card-text">Примечание: {{ object.description }}</p>
-                        {% endif %}
+                            <p class="card-text">Желаемая дата и время: {{ object.date_lesson }} {{ object.time_lesson }}</p>
 
-                        {% if object.is_active %}
-                            <p class="card-text">Урок назначен</p>
-                        {% else %}
-                            <p class="card-text">Урок не назначен</p>
-                        {% endif %}
+                            {% if object.description %}
+                                <p class="card-text">Примечание: {{ object.description }}</p>
+                            {% endif %}
+
+                            {% if object.is_active %}
+                                <p class="card-text">Урок назначен</p>
+                            {% else %}
+                                <p class="card-text">Урок не назначен</p>
+                            {% endif %}
+                        </div>
+
                     </div>
-
                 </div>
-            </div>
-            </a>
+                </a>
+
             {% endfor %}
         </div>
     </div>

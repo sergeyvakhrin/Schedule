@@ -33,7 +33,7 @@
 <!--                        {% endif %}-->
 
                         {% if perms.mailing.view_singuplesson %}
-                            <li><a class="dropdown-item" href="{% url 'mailing:singup_list' %}">Записи на урок</a></li>
+                            <li><a class="dropdown-item" href="{% url 'mailing:singup_list_not_active' %}">Записи на урок</a></li>
                             <hr>
                         {% endif %}
 
