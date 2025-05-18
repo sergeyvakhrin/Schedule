@@ -34,11 +34,19 @@ def clean_lessonform_create(self, date_control=False):
     time_control = self.cleaned_data['time_lesson']
     audience_control = self.cleaned_data['audience']
     staffPerson = self.cleaned_data['staffPerson']
-    print(staffPerson.start_time, '-', staffPerson.stop_time, '/', self.time_slot)
-    if self.time_slot < staffPerson.start_time or self.time_slot > staffPerson.stop_time:
-        return False, f'Выбранный преподаватель в это время не работает!'
-    student_list = self.cleaned_data['student']
-    group_list = self.cleaned_data['groupstudents']
+
+    if staffPerson:
+        if staffPerson.start_time is None:
+            staffPerson.start_time = CHOICES_TIME_LESSON[1]
+        if staffPerson.stop_time is None:
+            staffPerson.stop_time = CHOICES_TIME_LESSON[-1]
+        print(staffPerson.start_time, '-', staffPerson.stop_time, '/', self.time_slot)
+
+        if self.time_slot < staffPerson.start_time or self.time_slot > staffPerson.stop_time:
+            return False, f'Выбранный преподаватель в это время не работает!'
+
+    student_list = self.cleaned_data.get('student')
+    group_list = self.cleaned_data.get('groupstudents')
     control_ok, message_mistake = lesson_validata(date_control, time_control, audience_control, staffPerson, student_list, group_list)
     return control_ok, message_mistake
 
@@ -99,25 +107,29 @@ def lesson_validata(date_control, time_control, audience_control, staffPerson, s
     lesson_list = Lesson.objects.filter(date_lesson=date_control, time_lesson=time_control)
     lesson_count = lesson_list.count()
 
-    if audience_count <= lesson_count:
-        return False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время."
-    elif lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
-        return False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время."
+    if audience_control:
+        if audience_count <= lesson_count:
+            return False, f"{date_control} {time_control}: В это время все аудитории заняты! Выберите другое время."
+        elif lesson_list.filter(date_lesson=date_control, time_lesson=time_control, audience=audience_control).exists() and audience_control:
+            return False, f"{date_control} {time_control}: Аудитория {audience_control.name} в это время занята! Выберите другую аудиторию или другое время."
 
-    if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
-        return False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время."
+    if staffPerson:
+        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, staffPerson=staffPerson).exists() and staffPerson:
+            return False, f"{date_control} {time_control}: Преподаватель {staffPerson.name} в это время занят! Выберите другого преподавателя или другое время."
 
-    for student in student_list:
+    if student_list:
+        for student in student_list:
+            for group in group_list:
+                students_in_group_list = group.users.values_list('id', flat=True)
+                if student.name.pk in list(students_in_group_list):
+                    return False, f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке."
+            if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
+                return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
+
+    if group_list:
         for group in group_list:
-            students_in_group_list = group.users.values_list('id', flat=True)
-            if student.name.pk in list(students_in_group_list):
-                return False, f"Ученик {student.name} в составе группы, которую поставили в этот урок! Уберите ученика из урока, так как он уже будет с группой на создаваемом уроке."
-        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, student=student).exists():
-            return False, f"{date_control} {time_control}: Ученик {student.name} в это время уже учится! Выберите другое время."
-
-    for group in group_list:
-        if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
-            return False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время."
+            if lesson_list.filter(date_lesson=date_control, time_lesson=time_control, groupstudents=group).exists():
+                return False, f"{date_control} {time_control}: Группа {group.name} в это время уже учится! Выберите другое время."
 
     for lesson in lesson_list:
         for group in lesson.groupstudents.all():
@@ -136,7 +148,8 @@ def get_month_year(date_form):
     if date_form and date_form != 'Время':
         date_form = date_form.replace(' ', '')
         date_form = date_form.replace('.', '')
-        date_now = datetime.strptime(date_form, '%d%m%Y')
+        date_form = date_form.replace('-', '')
+        date_now = datetime.strptime(date_form, '%Y%m').date()
     else:
         date_now = datetime.now()
     day_date = date_now.day
@@ -148,6 +161,11 @@ def get_month_year(date_form):
 def get_head_get_context_data(self, context, object_content):
     """ Получаем вводные данные для get_context_data(self, *, object_list=None, **kwargs) """
     date_form = self.request.GET.get('datepicker')
+    if self.request.GET.get('datepicker') == '' or self.request.GET.get('datepicker') is None:
+        date_start = datetime.now().date()
+        context['datepicker'] = datetime.strftime(date_start, '%Y-%m')
+    else:
+        context['datepicker'] = date_form
     _, month, year = get_month_year(date_form)
     context['head_table'] = ['Время']
     context['time_slot'] = []

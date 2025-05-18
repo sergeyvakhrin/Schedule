@@ -1,0 +1,37 @@
+<select name="type_users" class="form-control form-select form-select-sm mb-1" aria-label="..." style="width: 220px">
+                                {% if select_type_user is None or select_type_user == 'all' %}
+                                    <option value="all" selected>Все группы</option>
+                                    <option value="staff">Преподаватели</option>
+                                    <option value="moderator">Администраторы</option>
+                                    <option value="director">Директора</option>
+                                    <option value="student">Ученики</option>
+                                {% endif %}
+                                 {% if select_type_user == 'staff' %}
+                                    <option value="all">Все группы</option>
+                                    <option value="staff" selected>Преподаватели</option>
+                                    <option value="moderator">Администраторы</option>
+                                    <option value="director">Директора</option>
+                                    <option value="student">Ученики</option>
+                                {% endif %}
+                                 {% if select_type_user == 'moderator' %}
+                                    <option value="all">Все группы</option>
+                                    <option value="staff">Преподаватели</option>
+                                    <option value="moderator" selected>Администраторы</option>
+                                    <option value="director">Директора</option>
+                                    <option value="student">Ученики</option>
+                                {% endif %}
+                                 {% if select_type_user == 'director' %}
+                                    <option value="all">Все группы</option>
+                                    <option value="staff">Преподаватели</option>
+                                    <option value="moderator">Администраторы</option>
+                                    <option value="director" selected>Директора</option>
+                                    <option value="student">Ученики</option>
+                                {% endif %}
+                                 {% if select_type_user == "student" %}
+                                    <option value="all">Все группы</option>
+                                    <option value="staff">Преподаватели</option>
+                                    <option value="moderator">Администраторы</option>
+                                    <option value="director">Директора</option>
+                                    <option value="student" selected>Ученики</option>
+                                {% endif %}
+                            </select>

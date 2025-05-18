@@ -6,10 +6,12 @@ from django.db import connection
 from balance.models import Balance, Subscription, OpenShift, BalanceSave, CashRegister, ConfigSchool
 from config.settings import ADMIXTURE_SIZE
 from mailing.models import Lesson
-from users.models import User
+from users.models import User, CHOICES_USER
 
 from django.http import HttpResponse
+import openpyxl
 from openpyxl import Workbook
+from openpyxl import load_workbook
 
 import requests
 import json
@@ -419,7 +421,8 @@ def get_date(date_form):
     if date_form and date_form != 'Время':
         date_form = date_form.replace(' ', '')
         date_form = date_form.replace('.', '')
-        return datetime.strptime(date_form, '%d%m%Y').date()
+        date_form = date_form.replace('-', '')
+        return datetime.strptime(date_form, '%Y%m%d').date()
     return datetime.now().date()
 
 
@@ -469,6 +472,8 @@ def balance_save(filter_data, amount_type=None): # TODO: Переделать э
                 type_event = f'{item.type_amount}'
             if item.type_lesson:
                 type_event = 'Урок для группы'
+            if not item.subscription and item.amount == 0:
+                type_event = 'Урок с абонементом'
         else:
             type_event = None
 
@@ -557,7 +562,7 @@ def save_xls(request):
     response = HttpResponse(content_type='application/ms-excel')
     response['Content-Disposition'] = 'attachment; filename="report.xlsx"'
 
-    wb = Workbook()
+    wb = load_workbook('balance.xlsx')
     ws = wb.active
     ws.title = "Balance"
 
@@ -567,12 +572,15 @@ def save_xls(request):
 
     # Add data from the model
     for balance in save_data:
-        ws.append([balance.date_data, balance.time_data, balance.event, balance.user, balance.type_event, balance.amount])
-    ws.append(["", "", "", "", "Сумма с учетом запланированных уроков", summa])
+        ws.append(
+            [balance.date_data, balance.time_data, balance.event, balance.user, balance.type_event, balance.amount])
+    if summa != summa_exclude_lesson_false:
+        ws.append(["", "", "", "", "Сумма с учетом запланированных уроков", summa])
     ws.append(["", "", "", "", "Сумма текущая", summa_exclude_lesson_false])
 
     # Save the workbook to the HttpResponse
     wb.save(response)
+
     return response
 
 

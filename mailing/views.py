@@ -22,7 +22,7 @@ from django.views import View
 from django.views.generic.edit import FormMixin, ModelFormMixin
 from redis.commands.search.reducers import count
 
-from balance.models import Balance
+from balance.models import Balance, Subscription
 from balance.services import create_balance, delete_balance, get_balance, update_balance
 from blog.models import Blog
 from config import settings
@@ -485,13 +485,18 @@ class StudDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     permission_required = 'mailing.view_student'
     template_name = 'mailing/stud_detail.html'
 
-    def get_context_data(self, *args, **kwargs):
+    def get_context_data(self, *, object_list=None, **kwargs):
         """ Считаем баланс """
+        context = super().get_context_data(**kwargs)
+
         user = self.object.name
+        auth_user = self.request.user
+        if user == auth_user or auth_user.status != 'student':
+            context['user_subscription'] = Subscription.objects.filter(student=user.student, is_active=False)
 
         get_balance(user)
 
-        return super().get_context_data(*args, **kwargs)
+        return context
 
 
 class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
@@ -617,47 +622,58 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         """ Формируем данные для расписания """
         context = super().get_context_data(**kwargs)
 
-        if self.request.GET.get('datepicker'):
-            date_form = self.request.GET.get('datepicker')
-            date_form = date_form.replace(' ', '.')
-            if date_form == '' or date_form == "Время":
-                day_slot = datetime.now()
-            else:
-                day_slot = datetime.strptime(date_form, '%d.%m.%Y')
-            context['date_for_date'] = day_slot
+        date_form = self.request.GET.get('datepicker')
 
-            queryset_db = Lesson.objects.filter(date_lesson=day_slot)
+        if date_form == '' or date_form == "Время":
+            day_slot = datetime.now()
+            date_start = datetime.now().date()
+            context['datepicker'] = str(date_start)
+        else:
+            date_form = date_form.replace(' ', '')
+            date_form = date_form.replace('.', '')
+            date_form = date_form.replace('-', '')
+            try:
+                date_now = datetime.strptime(date_form, '%Y%m%d')
+            except:
+                date_now = datetime.strptime(date_form, '%d%m%Y')
 
-            context['head_table'] = ['Кабинет', 'Время']
-            for time_slots in CHOICES_TIME_LESSON:
-                time_slot = time_slots[1]
-                if time_slot == '------':
-                    continue
-                context['head_table'].append(time_slot)
+            day_slot = date_now
+            context['datepicker'] = str(date_now.date())
 
-            auth_user = self.request.user
-            key = f'key_lessons_day_{day_slot.date()}_{hash(tuple(queryset_db))}'
+        context['date_for_date'] = day_slot
 
-            # # Низкоуровневое кеширование данных на Главной странице
-            if not settings.CACHE_ENABLED:
-                # Если кеширование выключено, получаем данные с базы
+        queryset_db = Lesson.objects.filter(date_lesson=day_slot)
+
+        context['head_table'] = ['Кабинет', 'Время']
+        for time_slots in CHOICES_TIME_LESSON:
+            time_slot = time_slots[1]
+            if time_slot == '------':
+                continue
+            context['head_table'].append(time_slot)
+
+        auth_user = self.request.user
+        key = f'key_lessons_day_{day_slot.date()}_{hash(tuple(queryset_db))}'
+
+        # # Низкоуровневое кеширование данных на Главной странице
+        if not settings.CACHE_ENABLED:
+            # Если кеширование выключено, получаем данные с базы
+            context = get_day_content(auth_user, context, day_slot, queryset_db)
+            print("CACHE OFF")
+            return context
+
+        if key:
+            key_lessons = f'key_lessons_{auth_user}{key}'
+            # Получаем данные по ключу
+            time_slot = cache.get(key_lessons)
+            if time_slot is None:
+                print("Получаем из базы")
                 context = get_day_content(auth_user, context, day_slot, queryset_db)
-                print("CACHE OFF")
-                return context
 
-            if key:
-                key_lessons = f'key_lessons_{auth_user}{key}'
-                # Получаем данные по ключу
-                time_slot = cache.get(key_lessons)
-                if time_slot is None:
-                    print("Получаем из базы")
-                    context = get_day_content(auth_user, context, day_slot, queryset_db)
-
-                    # Записываем данные с ключом
-                    cache.set(key_lessons, context['time_slot'])
-                    return context
-                context['time_slot'] = time_slot
+                # Записываем данные с ключом
+                cache.set(key_lessons, context['time_slot'])
                 return context
+            context['time_slot'] = time_slot
+            return context
         return context
 
 

@@ -1,4 +1,5 @@
 from django import forms
+from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm, AuthenticationForm
 from django.core.mail import send_mail
 from django.forms import ModelForm
@@ -43,6 +44,9 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
     def clean_email(self):
         """ Проверяем почту на существование. """
         cleaned_data = self.cleaned_data['email']
+        user = User.objects.filter(email=cleaned_data).first()
+        if user:
+            raise ValidationError(f'Пользователь с такой почтой уже существует!!!')
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
@@ -51,7 +55,7 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
         if server_response:
             return cleaned_data
         else:
-            raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+            raise ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
 
         return cleaned_data
 
@@ -59,10 +63,11 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
         """ Проверка корректности телефона """
         cleaned_data = self.cleaned_data['phone']
 
-        allowed_characters = '+-() 0123456789'
-        for item in cleaned_data:
-            if item not in allowed_characters:
-                raise forms.ValidationError(f'{item} - Не допустимый символ в номере телефона!!!')
+        if cleaned_data:
+            allowed_characters = '+-() 0123456789' # TODO: сделать отдельный метод validation_phone. Добавить проверку кол-ва цифр в номере.
+            for item in cleaned_data:
+                if item not in allowed_characters:
+                    raise ValidationError(f'{item} - Не допустимый символ в номере телефона!!!')
 
         return cleaned_data
 
@@ -106,6 +111,9 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     def clean_email(self):
         """ Проверяем почту на существование. """
         cleaned_data = self.cleaned_data['email']
+        user = User.objects.filter(email=cleaned_data).first()
+        if user:
+            raise ValidationError(f'Пользователь с такой почтой уже существует!!!')
 
                                # TODO: ВКЛЮЧИТЬ В БОЕВОМ РЕЖИМЕ!!!!
 
@@ -114,7 +122,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
         if server_response:
             return cleaned_data
         else:
-            raise forms.ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
+            raise ValidationError(f"Что-то пошло не так! Вероятно почта {cleaned_data} не существует! Попробуйте еще раз.")
 
         return cleaned_data
 
@@ -122,10 +130,11 @@ class UserCreateForm(StyleMixin, UserCreationForm):
         """ Проверка корректности телефона """
         cleaned_data = self.cleaned_data['phone']
 
-        allowed_characters = '+-() 0123456789'
-        for item in cleaned_data:
-            if item not in allowed_characters:
-                cleaned_data = cleaned_data.replace(item, '')
+        if cleaned_data:
+            allowed_characters = '+-() 0123456789'
+            for item in cleaned_data:
+                if item not in allowed_characters:
+                    raise forms.ValidationError(f'{item} - Не допустимый символ в номере телефона!!!')
 
         return cleaned_data
 
@@ -225,7 +234,7 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         tg_id = self.cleaned_data['tg_id']
         user = self.instance
         if cleaned_data and user.tg_id is None and tg_id is None:
-            raise forms.ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot.')
+            raise ValidationError('Нельзя получать сообщения на Телеграм, если не заполнено поле Телеграм ID. Заполните это поле, воспользовавшись ботом @getmy_idbot.')
 
         return cleaned_data
 

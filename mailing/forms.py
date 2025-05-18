@@ -4,6 +4,7 @@ from os import replace
 
 from django.contrib import admin
 from django.contrib.admin import widgets
+from django.contrib.admin.options import BaseModelAdmin
 from django.contrib.admin.widgets import AdminDateWidget, FilteredSelectMultiple, ManyToManyRawIdWidget
 from django.core.cache import cache
 from django.db import models
@@ -32,33 +33,44 @@ class StyleMixin:
 
 class LessonFormCreate(StyleMixin, ModelForm):
     """ Форма для создания урока """
-    # authors = forms.ModelMultipleChoiceField(queryset=User.objects.all(), widget=forms.CheckboxSelectMultiple)
-    # categories = forms.ModelMultipleChoiceField(
-    #     queryset=User.objects.all(),
-    #     widget=forms.CheckboxSelectMultiple
-    # )
-    # books = forms.ModelMultipleChoiceField(
-    #     queryset=User.objects.all(),
-    #     widget=admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
-    # )
-    # filter_horizontal = ['student', 'groupstudents']
+    # filter_horizontal = ('student',)
+
+    student = forms.ModelMultipleChoiceField(
+        queryset=Student.objects.all(),
+        widget=FilteredSelectMultiple("Студенты", is_stacked=False), required=False,
+    )
+    groupstudents = forms.ModelMultipleChoiceField(
+        queryset=GroupStudents.objects.all(),
+        widget=FilteredSelectMultiple("Группы", is_stacked=False), required=False,
+    )
 
     class Meta:
         model = Lesson
         fields = ['date_lesson', 'time_lesson', 'period', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price']
 
-        widgets = {
-            'student': forms.widgets.SelectMultiple(attrs={'size': '10'}),
-            'groupstudents': forms.widgets.SelectMultiple(attrs={'size': '10'}),
-        }
+        # widgets = {
+        #     'student': forms.ModelMultipleChoiceField(
+        #         queryset=Student.objects.all(),
+        #         widget=FilteredSelectMultiple("Студенты", is_stacked=False)
+        #     ),
+        #     'groupstudents': forms.ModelMultipleChoiceField(
+        #         queryset=Student.objects.all(),
+        #         widget=FilteredSelectMultiple("Students", is_stacked=False)
+        #     ),
+        # }
+
+    class Media:
+        css = {'all': ['admin/css/widgets.css']}
+        js = ['/admin/jsi18n/']
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormCreate, self).__init__(*args, **kwargs)
 
-        # self.fields['student'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
-        # self.fields['groupstudents'].widget = admin.widgets.FilteredSelectMultiple("Books", is_stacked=False),
+        self.fields['student'].label = ''
+        self.fields['groupstudents'].label = ''
+        self.fields['price'].label = 'Цена для каждого пришедшего на урок.'
 
         auth_user = self.request.user
 
@@ -132,6 +144,16 @@ class LessonFormCreate(StyleMixin, ModelForm):
 
 class LessonFormUpdate(StyleMixin, ModelForm):
     """ Форма для обновления урока """
+
+    student = forms.ModelMultipleChoiceField(
+        queryset=Student.objects.all(),
+        widget=FilteredSelectMultiple("Студенты", is_stacked=False), required=False,
+    )
+    groupstudents = forms.ModelMultipleChoiceField(
+        queryset=GroupStudents.objects.all(),
+        widget=FilteredSelectMultiple("Группы", is_stacked=False), required=False,
+    )
+
     class Meta:
         model = Lesson
         exclude = ('add_lesson', 'disabled_true', 'change_disabled_true')
@@ -141,6 +163,9 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         self.request = kwargs.pop('request')
         super(LessonFormUpdate, self).__init__(*args, **kwargs)
+
+        self.fields['student'].label = ''
+        self.fields['groupstudents'].label = ''
 
         auth_user = self.request.user
         lesson = self.instance
