@@ -217,11 +217,10 @@ def update_balance_when_update_subscription(subscription):
     balance_to_update = Balance.objects.filter(subscription=subscription, payroll=False)
     if balance_to_update:
         lessons_balance_to_update_id = balance_to_update.values_list('lesson', flat=True)
-        print('update_balance_when_update_subscription','/', 'lessons_balance_to_update_id', lessons_balance_to_update_id)
+        # print('update_balance_when_update_subscription','/', 'lessons_balance_to_update_id', lessons_balance_to_update_id)
         lessons_balance_to_update = Lesson.objects.filter(pk__in=lessons_balance_to_update_id)
 
         for lesson in lessons_balance_to_update:
-            print(lesson)
             student_list = lesson.student.all()
             group_list = lesson.groupstudents.all()
             staffperson = lesson.staffPerson
@@ -232,7 +231,7 @@ def update_balance_when_update_subscription(subscription):
             return lessons_balance_to_update
 
     else:
-        print("\nБалансы с таким Абонементом не найдены!!!")
+        # print("\nБалансы с таким Абонементом не найдены!!!")
         new_distribution_subscription([subscription])
 
     return []
@@ -315,10 +314,10 @@ def new_distribution_subscription(subscription_list):
 def distribution_subscription(subscription):
     """ Распределение абонемента на будущие уроки, есть урок на будущее с даты покупки абонемента, и на этот урок не распределен другой абонемент """
 
-    print('\nПошли искать уроки подходящие под абонемент для перераспределения:', subscription, subscription.student, subscription.date_bay, subscription.pk)
+    # print('\nПошли искать уроки подходящие под абонемент для перераспределения:', subscription, subscription.student, subscription.date_bay, subscription.pk)
 
     student = subscription.student
-    print("Получили студента из абонемента:", student)
+    # print("Получили студента из абонемента:", student)
     discipline = subscription.discipline
     staff = subscription.staff
     date_bay_subscription = subscription.date_bay
@@ -329,12 +328,12 @@ def distribution_subscription(subscription):
     for find_balance in find_balances:
         # Если есть подходящий Баланс, то получаем Урок этого Баланса и обновляем Балансы по уроку.
         if find_balance:
-            print("Нашли запись в Балансе, подходящую под абонемент:", find_balance.date_lesson, find_balance.subscription)
+            # print("Нашли запись в Балансе, подходящую под абонемент:", find_balance.date_lesson, find_balance.subscription)
             lesson = find_balance.lesson
-            print("Нашли урок, подходящий под абонемент:", lesson, lesson.date_lesson)
+            # print("Нашли урок, подходящий под абонемент:", lesson, lesson.date_lesson)
 
             balance_list = Balance.objects.filter(lesson=lesson)
-            print("Получили все записи в Балансе по этому уроку для пересоздания:", balance_list)
+            # print("Получили все записи в Балансе по этому уроку для пересоздания:", balance_list)
             student_list = lesson.student.all()
             group_list = lesson.groupstudents.all()
             staffperson = lesson.staffPerson
@@ -343,12 +342,12 @@ def distribution_subscription(subscription):
             # Удаляем записи в таблице Balance
             subscription_id = balance_list.values_list('subscription', flat=True)
             subscription_id_set = set(subscription_id)
-            print('subscription_id_set', subscription_id_set)
+            # print('subscription_id_set', subscription_id_set)
             balance_list.delete()
-            print("Удалили все найденные записи в Балансе по этому Уроку:", balance_list)
+            # print("Удалили все найденные записи в Балансе по этому Уроку:", balance_list)
 
             # Создаем новые записи в таблице Balance и плюсуем балансы пользователей
-            print("\nПошил создавать новые записи в Балансе по найденному уроку для перераспределения Абонемента!!!")
+            # print("\nПошил создавать новые записи в Балансе по найденному уроку для перераспределения Абонемента!!!")
             create_balance(lesson, student_list, group_list, staffperson, price, subscription_id_set)
 
         else:

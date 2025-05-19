@@ -79,7 +79,7 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         super(BalanceCreateStaffForm, self).__init__(*args, **kwargs)
 
-        self.fields['user'].queryset = User.objects.filter(status__in=['staff', 'moderator', 'director']).exclude(is_superuser=True).order_by('last_name')
+        self.fields['user'].queryset = User.objects.filter(status__in=['student', 'staff', 'moderator', 'director']).exclude(is_superuser=True).order_by('last_name')
 
     def clean_user(self):
         """ Вносятся деньги работникам """
@@ -87,8 +87,8 @@ class BalanceCreateStaffForm(StyleMixin, ModelForm):
             raise forms.ValidationError('Смена не открыта!!!')
 
         cleaned_data = self.cleaned_data['user']
-        if cleaned_data.status == 'student':
-            raise forms.ValidationError("Выберите преподавателя или администратора!!! Выплачиваются деньги работникам.")
+        # if cleaned_data.status == 'student':
+        #     raise forms.ValidationError("Выберите преподавателя или администратора!!! Выплачиваются деньги работникам.")
         return cleaned_data
 
     def clean_amount(self):

@@ -7,7 +7,10 @@
                 <form class="row justify-content-center" method="post" enctype="multipart/form-data">
                     <div class="row">
                         <div class="form-control">
-                         <p class="card-text text-center">Подтвердите удаление</p>
+                         <h3 class="card-text text-center">Подтвердите удаление</h3>
+                            <p style="color:red">ВНИМАНИЕ!!!</p>
+                            <p style="color:red">Удаление абонемента повлечет изменения в балансах пользователей!</p>
+                            <p style="color:red">А так же удалит оплату за данный абонемент!!!</p>
                             {% csrf_token %}
                             <button type="submit" class="btn btn-primary">Удалить</button>
                             <a class="btn btn-primary" href="{% url 'sertificate:sertificate_list' %}" role="button">Отмена</a>

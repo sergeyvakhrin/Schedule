@@ -541,7 +541,6 @@ class SubscriptionDeleteView(LoginRequiredMixin, PermissionRequiredMixin, Delete
         # Дополнительно пересоздаем балансы, так как последний удаленный абонемент оставляет Нули - Костыль
         if lessons_balance_to_update:
             for lesson in lessons_balance_to_update:
-                print(lesson)
                 student_list = lesson.student.all()
                 group_list = lesson.groupstudents.all()
                 staffperson = lesson.staffPerson
