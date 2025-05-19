@@ -1,20 +1,21 @@
 
 <div class="text-end">
-    <a href="{% url 'mailing:home' %}">Главная</a>
+    <div class="btn-group">
+    <a class="p-1" href="{% url 'mailing:home' %}" style="text-decoration: none;">Главная</a>
     {% if perms.mailing.view_lesson %}
-        <a href="{% url 'users:profile' %}">
+        <a class="p-1" href="{% url 'users:profile' %}" style="text-decoration: none;">
             {% if user.last_name %}
                 {{ auth_user.last_name }} {{ auth_user.first_name }}
             {% else %}
                 {{ user.email }}
             {% endif %}
         </a>
-        <a href="{% url 'users:logout' %}">Выход</a>
+        <a class="p-1" href="{% url 'users:logout' %}" style="text-decoration: none;">Выход</a>
 
 
                 <div class="dropdown">
-                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Сервис
+                    <button class="btn btn-secondary btn-outline-info dropdown-toggle btn-sm rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+
                     </button>
                     <ul class="dropdown-menu">
 
@@ -71,9 +72,10 @@
 
 
     {% else %}
-        <a href="{% url 'users:login' %}">Вход</a>
-        <a href="{% url 'users:register' %}">Регистрация</a>
+        <a class="p-1" href="{% url 'users:login' %}" style="text-decoration: none;">Вход</a>
+        <a class="p-1" href="{% url 'users:register' %}" style="text-decoration: none;">Регистрация</a>
     {% endif %}
+</div>
 </div>
 
 
