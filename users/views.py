@@ -14,6 +14,7 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView, DetailView, DeleteView
 
 from balance.models import Balance
+from balance.services import get_balance
 from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER, resize_and_pad_image
@@ -129,6 +130,9 @@ class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
     def get_object(self, queryset=None):
+        """ Обновляет баланс при входе в профиль """
+        auth_user = self.request.user
+        get_balance(auth_user)
         return self.request.user
 
     def get_form_kwargs(self):

@@ -5,7 +5,7 @@
 
 <div class="album py-5 bg-body-tertiary">
     <div class="container">
-        {% if perms.users.add_user %}
+        {% if perms.mailing.add_audience %}
             <a type="button" class="btn btn-outline-info form-control text-center" href="{% url 'mailing:audien_create' %}"> Аудитории школы </a>
         {% else %}
             <a type="button" class="btn btn-outline-info form-control text-center disabled" href="{% url 'mailing:audien_create' %}"> Аудитории школы </a>

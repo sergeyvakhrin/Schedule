@@ -29,10 +29,13 @@
                                             {% for group in object.groupstudents.all %}
                                             <a href="{% url 'mailing:group_detail' group.pk %}">{{ group.name }}</a><br>
                                             {% endfor %}
-
                 </p>
                 <p class="card-text">Стоимость: {{ object.price }}</p>
-                <p class="card-text">Урок завершен:{{ object.is_active }}</p>
+                {% if object.is_active %}
+                    <p class="card-text">Урок завершен</p>
+                {% else %}
+                    <p class="card-text">Урок не проведен</p>
+                {% endif %}
                 <p></p>
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="btn-group">

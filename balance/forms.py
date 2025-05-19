@@ -154,11 +154,11 @@ class ConfigSchoolUpdateForm(StyleMixin, ModelForm):
         model = ConfigSchool
         # fields = ['name', 'inn', 'ogrn', 'rs', 'bik', 'bank', 'ks', 'address', 'director', 'buhgalter', 'okved', 'phone', 'description', 'period_day', 'period_week', 'period_month']
         exclude = ('sertificate_reneration', )
-        widgets = {
-            "telegram_bot_token": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
-            "password": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
-            "smsaero_api_key": PasswordInput(attrs={'placeholder':'******************','autocomplete': 'off','data-toggle': 'password'}),
-        }
+        # widgets = {
+        #     "telegram_bot_token": PasswordInput(attrs={'placeholder':'******************************************************','autocomplete': 'off','data-toggle': 'password'}),
+        #     "password": PasswordInput(attrs={'placeholder':'******************************************************','autocomplete': 'off','data-toggle': 'password'}),
+        #     "smsaero_api_key": PasswordInput(attrs={'placeholder':'******************************************************','autocomplete': 'off','data-toggle': 'password'}),
+        # }
 
     time_sms = forms.TimeField(widget=forms.TextInput(attrs={
         'class': 'timepicker',
