@@ -425,7 +425,7 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
         for audience_slot in audience_db:
             temp_list = [audience_slot.name]
             if len(temp_list) == 1:
-                temp_list.append(f'<p style="width:100px;">Дисциплина\nПреподаватель\nУченик</p>')
+                temp_list.append(f'<p>Дисциплина\nПреподаватель\nУченик</p>')
             for time_slots in CHOICES_TIME_LESSON:
                 time_slot = time_slots[1]
                 if time_slot == '------':
@@ -630,7 +630,6 @@ def get_email_config():
     config = ConfigSchool.objects.first()
     if config:
         if config.password and config.smtp_server and config.port and config.username:
-            print(config.password, config.smtp_server, config.port, config.username)
             backend = EmailBackend(
                 host=config.smtp_server,
                 port=config.port,
