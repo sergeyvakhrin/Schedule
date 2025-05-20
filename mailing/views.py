@@ -695,11 +695,9 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         context = super().get_context_data(**kwargs)
 
         date_form = self.request.GET.get('datepicker')
-
         if date_form == '' or date_form == "Время":
-            day_slot = datetime.now()
-            date_start = datetime.now().date()
-            context['datepicker'] = str(date_start)
+            date_now = datetime.now()
+            context['datepicker'] = str(date_now.date())
         else:
             date_form = date_form.replace(' ', '')
             date_form = date_form.replace('.', '')
@@ -708,13 +706,11 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                 date_now = datetime.strptime(date_form, '%Y%m%d')
             except:
                 date_now = datetime.strptime(date_form, '%d%m%Y')
-
-            day_slot = date_now
             context['datepicker'] = str(date_now.date())
 
-        context['date_for_date'] = day_slot
+        context['date_for_date'] = date_now
 
-        queryset_db = Lesson.objects.filter(date_lesson=day_slot)
+        queryset_db = Lesson.objects.filter(date_lesson=date_now.date())
 
         context['head_table'] = ['Кабинет', 'Время']
         for time_slots in CHOICES_TIME_LESSON:
@@ -724,12 +720,12 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             context['head_table'].append(time_slot)
 
         auth_user = self.request.user
-        key = f'key_lessons_day_{day_slot.date()}_{hash(tuple(queryset_db))}'
+        key = f'key_lessons_day_{date_now.date()}_{hash(tuple(queryset_db))}'
 
         # # Низкоуровневое кеширование данных на Главной странице
         if not settings.CACHE_ENABLED:
             # Если кеширование выключено, получаем данные с базы
-            context = get_day_content(auth_user, context, day_slot, queryset_db)
+            context = get_day_content(auth_user, context, date_now.date(), queryset_db)
             print("CACHE OFF")
             return context
 
@@ -739,7 +735,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             time_slot = cache.get(key_lessons)
             if time_slot is None:
                 print("Получаем из базы")
-                context = get_day_content(auth_user, context, day_slot, queryset_db)
+                context = get_day_content(auth_user, context, date_now.date(), queryset_db)
 
                 # Записываем данные с ключом
                 cache.set(key_lessons, context['time_slot'])

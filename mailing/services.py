@@ -413,6 +413,7 @@ def get_content_else(auth_user, context, month, year, object_content=None):
 
 def get_day_content(auth_user, context, day_slot, queryset_db):
     """ Формирует данные для дневного расписания """
+
     start_time = datetime.now()
 
     perms_user_validate_v2(auth_user, queryset_db)
