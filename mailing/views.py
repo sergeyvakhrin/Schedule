@@ -29,7 +29,7 @@ from config import settings
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
     ReportLessonForm, SingUpLessonUser, SingUpLessonGuest, SingUpLessonUpdate
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
-    CHOICES_TIME_LESSON, ReportLesson, SingUpLesson
+    CHOICES_TIME_LESSON, ReportLesson, SingUpLesson, resize_and_pad_image
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
@@ -310,6 +310,13 @@ class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
             self.object = form.save()
+
+            if self.object.avatar == '':
+                self.object.avatar = 'pic.jpg'
+            else:
+                self.object.avatar = resize_and_pad_image(self.object.avatar, target_size=(1024, 768))
+            self.object.save()
+
             formset.instance = self.object
             formset.save()
             return super().form_valid(form)
@@ -373,6 +380,14 @@ class DiscipUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     form_class = DiscipForm
     success_url = reverse_lazy('mailing:discip_list', )
 
+    def form_valid(self, form):
+        """ Фото по умолчанию """
+        obj = form.save()
+        if obj.avatar == '':
+            obj.avatar = 'pic.jpg'
+            obj.save()
+        return super().form_valid(form)
+
 
 class DiscipCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Создание дисциплины """
@@ -430,6 +445,14 @@ class AudienUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     template_name = 'mailing/audien_form.html'
     form_class = AudienForm
     success_url = reverse_lazy('mailing:audien_list', )
+
+    def form_valid(self, form):
+        """ Фото по умолчанию """
+        obj = form.save()
+        if obj.avatar == '':
+            obj.avatar = 'pic.jpg'
+            obj.save()
+        return super().form_valid(form)
 
 
 class AudienCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -529,6 +552,13 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
             self.object = form.save()
+
+            if self.object.avatar == '':
+                self.object.avatar = 'pic.jpg'
+            else:
+                self.object.avatar = resize_and_pad_image(self.object.avatar, target_size=(1024, 768))
+            self.object.save()
+
             formset.instance = self.object
             formset.save()
             return super().form_valid(form)
@@ -584,8 +614,8 @@ class GroupListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class GroupDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     """ Контроллер деталей групп. """
     model = GroupStudents
-    permission_required = 'mailing.view_groupstudents'
     template_name = 'mailing/group_detail.html'
+    permission_required = 'mailing.view_groupstudents'
 
     # TODO: Добавить отображение списка состава группы
 
@@ -593,21 +623,30 @@ class GroupDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
 class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления данных групп. """
     model = GroupStudents
-    permission_required = 'mailing.change_groupstudents'
-    template_name = 'mailing/group_form.html'
     form_class = GroupForm
+    template_name = 'mailing/group_form.html'
+    permission_required = 'mailing.change_groupstudents'
     success_url = reverse_lazy('mailing:group_list', )
 
     # TODO: Добавить отображение списка состава группы
     # TODO: Баг!!! При добавлении учащегося в группу, нужно проверять все уроки, что бы не было одновременных уроков этого ученика и этой группы
 
+    def form_valid(self, form):
+        """ Фото по умолчанию """
+        obj = form.save()
+        print(obj.avatar)
+        if obj.avatar == '':
+            obj.avatar = 'pic.jpg'
+            obj.save()
+        return super().form_valid(form)
+
 
 class GroupCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Создание группы """
     model = GroupStudents
-    permission_required = 'mailing.add_groupstudents'
     form_class = GroupForm
     template_name = 'mailing/group_form.html'
+    permission_required = 'mailing.add_groupstudents'
     success_url = reverse_lazy('mailing:group_list',)
 
 

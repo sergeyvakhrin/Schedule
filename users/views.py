@@ -47,6 +47,9 @@ class RegisterView(CreateView):
         user.email = user.email.lower()
         # user.status = CHOICES_USER.get('student')
         user.status = 'student'
+
+        user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
+
         user.save()
 
         create_users(user)
@@ -76,6 +79,7 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
+        user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
         user.save()
 
         create_users(user)
@@ -129,6 +133,16 @@ class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
+    def form_valid(self, form):
+        """ Фото по умолчанию """
+        obj = form.save()
+        if obj.avatar == '':
+            obj.avatar = 'pic.jpg'
+        else:
+            obj.avatar = resize_and_pad_image(obj.avatar, target_size=(1024, 768))
+        obj.save()
+        return super().form_valid(form)
+
     def get_object(self, queryset=None):
         """ Обновляет баланс при входе в профиль """
         auth_user = self.request.user
@@ -170,7 +184,10 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         """ Сжатие фото """
         obj = form.save()
         image = obj.avatar
-        obj.avatar = resize_and_pad_image(image, target_size=(1024, 768))
+        if image == '':
+            obj.avatar = 'pic.jpg'
+        else:
+            obj.avatar = resize_and_pad_image(image, target_size=(1024, 768))
         obj.save()
 
         return super().form_valid(form)

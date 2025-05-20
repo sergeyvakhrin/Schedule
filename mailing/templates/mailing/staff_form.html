@@ -13,7 +13,9 @@
                     {% if object %}
                         <div class="form-control">
                             {{ formset.management_form }}
-                            {{ form.as_p }}
+                            {% for form in formset.forms %}
+                               {{ form.as_p }}
+                            {% endfor %}
                         </div>
                     {% endif %}
 

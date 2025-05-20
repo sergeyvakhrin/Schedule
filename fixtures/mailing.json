@@ -1,0 +1,2011 @@
+[
+  {
+    "model": "mailing.discipline",
+    "pk": 6,
+    "fields": {
+      "name": "Вокал",
+      "description": "",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 7,
+    "fields": {
+      "name": "Вокальное Сольфеджио",
+      "description": "",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 8,
+    "fields": {
+      "name": "Видеомастерская Л.И.Ц.А",
+      "description": "Курс \"Клип на коленке\"",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 9,
+    "fields": {
+      "name": "Вокальная йога",
+      "description": "Способ гармонизовать голос и тело",
+      "price": 1500.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 10,
+    "fields": {
+      "name": "Гитара",
+      "description": "Описание",
+      "price": 1200.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 11,
+    "fields": {
+      "name": "Театральная мастерская, Сценическая речь",
+      "description": "Описание",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 12,
+    "fields": {
+      "name": "Ансамбль",
+      "description": "Групповое занятие с детьми от 7 до 13 лет",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 13,
+    "fields": {
+      "name": "Администратор",
+      "description": "Администратор с правами администратора",
+      "price": 1500.0,
+      "is_active": false,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 14,
+    "fields": {
+      "name": "Студия звукозаписи",
+      "description": "запись песен, сведение, песня под ключ",
+      "price": 0.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 15,
+    "fields": {
+      "name": "Школа Раннего Музыкального Развития",
+      "description": "работа в группе с детьми от 3 до 5 лет с их родителями",
+      "price": 600.0,
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.discipline",
+    "pk": 16,
+    "fields": {
+      "name": "1",
+      "description": "Описание",
+      "price": 1111.0,
+      "is_active": true,
+      "avatar": "mailing/discipline/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 6,
+    "fields": {
+      "name": 9,
+      "description": "",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": [
+        8,
+        9,
+        10
+      ]
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 7,
+    "fields": {
+      "name": 4,
+      "description": "Описание",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 9,
+    "fields": {
+      "name": 11,
+      "description": "вокальное сольфеджио капелла ансамбль фортепиано",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 11,
+    "fields": {
+      "name": 14,
+      "description": "Сборка песен для записи в студии, ансамбль, музицирование",
+      "salary": "75",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 12,
+    "fields": {
+      "name": 15,
+      "description": "Курс \"Клип на коленке\"",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 13,
+    "fields": {
+      "name": 16,
+      "description": "Гармонизация голоса и тела",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 14,
+    "fields": {
+      "name": 17,
+      "description": "Акустическая, электронная и бас гитара",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 15,
+    "fields": {
+      "name": 18,
+      "description": "Постановка сценической речи, участие в театральных постановках",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 16,
+    "fields": {
+      "name": 20,
+      "description": "права администратора",
+      "salary": "100",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 17,
+    "fields": {
+      "name": 21,
+      "description": "Вокал Ансамбль",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 18,
+    "fields": {
+      "name": 23,
+      "description": "запись песен, сведение, песня под ключ",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 19,
+    "fields": {
+      "name": 24,
+      "description": "работа в группе с детьми от 3 до 5 лет с их родителями",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 20,
+    "fields": {
+      "name": 29,
+      "description": "Вокал",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 21,
+    "fields": {
+      "name": 32,
+      "description": "",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": [
+        8,
+        9,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 22,
+    "fields": {
+      "name": 35,
+      "description": "Описание",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.staffperson",
+    "pk": 23,
+    "fields": {
+      "name": 42,
+      "description": "Описание",
+      "salary": "50",
+      "is_active": true,
+      "start_time": "09:00:00",
+      "stop_time": "20:00:00",
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 3,
+    "fields": {
+      "name": 13,
+      "description": "",
+      "discount": "0",
+      "is_active": true,
+      "discipline": [
+        8,
+        9,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 4,
+    "fields": {
+      "name": 19,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 5,
+    "fields": {
+      "name": 22,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 6,
+    "fields": {
+      "name": 25,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 7,
+    "fields": {
+      "name": 26,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 9,
+    "fields": {
+      "name": 30,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 10,
+    "fields": {
+      "name": 31,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 11,
+    "fields": {
+      "name": 33,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 12,
+    "fields": {
+      "name": 34,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 13,
+    "fields": {
+      "name": 36,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 14,
+    "fields": {
+      "name": 37,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 15,
+    "fields": {
+      "name": 38,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.student",
+    "pk": 16,
+    "fields": {
+      "name": 39,
+      "description": "Описание",
+      "discount": "0",
+      "is_active": true,
+      "discipline": []
+    }
+  },
+  {
+    "model": "mailing.groupstudents",
+    "pk": 3,
+    "fields": {
+      "name": "Группа 1",
+      "discipline": null,
+      "description": "",
+      "discount": "0",
+      "is_active": true,
+      "avatar": "mailing/group/pic.jpg",
+      "users": [
+        30
+      ]
+    }
+  },
+  {
+    "model": "mailing.groupstudents",
+    "pk": 4,
+    "fields": {
+      "name": "Группа 2",
+      "discipline": null,
+      "description": "",
+      "discount": "0",
+      "is_active": true,
+      "avatar": "mailing/group/pic_xL8dpDu.jpg",
+      "users": [
+        19,
+        13,
+        22
+      ]
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 6,
+    "fields": {
+      "name": "Синяя",
+      "color": "primary",
+      "discipline": null,
+      "description": "Кабинет вокала",
+      "is_active": true,
+      "avatar": "mailing/avatar/DSC03809.jpg"
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 7,
+    "fields": {
+      "name": "Белая",
+      "color": "light",
+      "discipline": null,
+      "description": "Вокал. Хор . Ансамбль. Школа Раннего Музыкального Развития.",
+      "is_active": true,
+      "avatar": ""
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 8,
+    "fields": {
+      "name": "Зелёная",
+      "color": "success",
+      "discipline": null,
+      "description": "Вокал Вокальное Сольфеджио Фортепиано Ансамбль",
+      "is_active": true,
+      "avatar": "mailing/avatar/1000002160.jpg"
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 9,
+    "fields": {
+      "name": "Красная",
+      "color": "danger",
+      "discipline": null,
+      "description": "Студия звукозаписи",
+      "is_active": true,
+      "avatar": "mailing/avatar/DSC03747.jpg"
+    }
+  },
+  {
+    "model": "mailing.audience",
+    "pk": 10,
+    "fields": {
+      "name": "Оливковый",
+      "color": "background-color: #808000",
+      "discipline": null,
+      "description": "",
+      "is_active": true,
+      "avatar": "mailing/avatar/pic.jpg"
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 379,
+    "fields": {
+      "date_lesson": "2025-05-01",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": true,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 380,
+    "fields": {
+      "date_lesson": "2025-05-02",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 381,
+    "fields": {
+      "date_lesson": "2025-05-03",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": true,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 382,
+    "fields": {
+      "date_lesson": "2025-05-04",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 383,
+    "fields": {
+      "date_lesson": "2025-05-05",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 384,
+    "fields": {
+      "date_lesson": "2025-05-06",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 385,
+    "fields": {
+      "date_lesson": "2025-05-07",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 386,
+    "fields": {
+      "date_lesson": "2025-05-08",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 387,
+    "fields": {
+      "date_lesson": "2025-05-09",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 388,
+    "fields": {
+      "date_lesson": "2025-05-10",
+      "time_lesson": "12:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 7,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 389,
+    "fields": {
+      "date_lesson": "2025-05-01",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": true,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 390,
+    "fields": {
+      "date_lesson": "2025-05-02",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 391,
+    "fields": {
+      "date_lesson": "2025-05-03",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": true,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 392,
+    "fields": {
+      "date_lesson": "2025-05-04",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 393,
+    "fields": {
+      "date_lesson": "2025-05-05",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 394,
+    "fields": {
+      "date_lesson": "2025-05-06",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 395,
+    "fields": {
+      "date_lesson": "2025-05-07",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 396,
+    "fields": {
+      "date_lesson": "2025-05-08",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 397,
+    "fields": {
+      "date_lesson": "2025-05-09",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 398,
+    "fields": {
+      "date_lesson": "2025-05-10",
+      "time_lesson": "11:00:00",
+      "period": "Каждый день",
+      "discipline": 9,
+      "description": "Описание",
+      "staffPerson": 22,
+      "audience": 8,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3,
+        4,
+        5
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 410,
+    "fields": {
+      "date_lesson": "2025-05-01",
+      "time_lesson": "14:00:00",
+      "period": null,
+      "discipline": 6,
+      "description": "Описание",
+      "staffPerson": 7,
+      "audience": 6,
+      "price": 1500.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 411,
+    "fields": {
+      "date_lesson": "2025-05-09",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 412,
+    "fields": {
+      "date_lesson": "2025-05-10",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 413,
+    "fields": {
+      "date_lesson": "2025-05-11",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 414,
+    "fields": {
+      "date_lesson": "2025-05-12",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 415,
+    "fields": {
+      "date_lesson": "2025-05-13",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3
+      ],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 416,
+    "fields": {
+      "date_lesson": "2025-05-14",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 417,
+    "fields": {
+      "date_lesson": "2025-05-15",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 418,
+    "fields": {
+      "date_lesson": "2025-05-16",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 419,
+    "fields": {
+      "date_lesson": "2025-05-17",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 420,
+    "fields": {
+      "date_lesson": "2025-05-18",
+      "time_lesson": "10:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": 6,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 421,
+    "fields": {
+      "date_lesson": "2025-05-04",
+      "time_lesson": "09:00:00",
+      "period": null,
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 0.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 422,
+    "fields": {
+      "date_lesson": "2025-05-03",
+      "time_lesson": "09:00:00",
+      "period": null,
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 0.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 423,
+    "fields": {
+      "date_lesson": "2025-05-02",
+      "time_lesson": "09:00:00",
+      "period": null,
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        3
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 424,
+    "fields": {
+      "date_lesson": "2025-05-16",
+      "time_lesson": "15:00:00",
+      "period": null,
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 0.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 425,
+    "fields": {
+      "date_lesson": "2025-05-01",
+      "time_lesson": "09:00:00",
+      "period": null,
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        4
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 426,
+    "fields": {
+      "date_lesson": "2025-04-01",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": 6,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 427,
+    "fields": {
+      "date_lesson": "2025-04-02",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 428,
+    "fields": {
+      "date_lesson": "2025-04-03",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 429,
+    "fields": {
+      "date_lesson": "2025-04-04",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 430,
+    "fields": {
+      "date_lesson": "2025-04-05",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 431,
+    "fields": {
+      "date_lesson": "2025-04-06",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 432,
+    "fields": {
+      "date_lesson": "2025-04-07",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 433,
+    "fields": {
+      "date_lesson": "2025-04-08",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 434,
+    "fields": {
+      "date_lesson": "2025-04-09",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 435,
+    "fields": {
+      "date_lesson": "2025-04-10",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.lesson",
+    "pk": 436,
+    "fields": {
+      "date_lesson": "2025-05-05",
+      "time_lesson": "09:00:00",
+      "period": null,
+      "discipline": 15,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 0.0,
+      "is_active": false,
+      "add_lesson": true,
+      "disabled_true": "",
+      "change_disabled_true": "",
+      "student": [],
+      "groupstudents": []
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 411,
+    "fields": {
+      "date_lesson": "2025-04-01",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 426,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 412,
+    "fields": {
+      "date_lesson": "2025-04-02",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 427,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 413,
+    "fields": {
+      "date_lesson": "2025-04-03",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 428,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 414,
+    "fields": {
+      "date_lesson": "2025-04-04",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 429,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 415,
+    "fields": {
+      "date_lesson": "2025-04-05",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 430,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 416,
+    "fields": {
+      "date_lesson": "2025-04-06",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 431,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 417,
+    "fields": {
+      "date_lesson": "2025-04-07",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 432,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 418,
+    "fields": {
+      "date_lesson": "2025-04-08",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 433,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 419,
+    "fields": {
+      "date_lesson": "2025-04-09",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 434,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.reportlesson",
+    "pk": 420,
+    "fields": {
+      "date_lesson": "2025-04-10",
+      "time_lesson": "09:00:00",
+      "period": "Каждый день",
+      "discipline": 10,
+      "description": "Описание",
+      "staffPerson": null,
+      "audience": null,
+      "price": 1000.0,
+      "is_active": false,
+      "report": "Создан",
+      "url_to_update": "",
+      "lesson": 435,
+      "student": [
+        13,
+        14
+      ],
+      "groupstudents": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "mailing.singuplesson",
+    "pk": 13,
+    "fields": {
+      "user": 1,
+      "guest": null,
+      "phone": null,
+      "discipline": 12,
+      "date_lesson": "2025-04-24",
+      "time_lesson": "12:00:00",
+      "description": "",
+      "is_active": false,
+      "created_at": "2025-04-22T12:07:03.287Z",
+      "update_at": "2025-04-22T12:07:03.287Z"
+    }
+  },
+  {
+    "model": "mailing.singuplesson",
+    "pk": 14,
+    "fields": {
+      "user": null,
+      "guest": "qwer",
+      "phone": "+71111111113",
+      "discipline": 12,
+      "date_lesson": "2025-04-26",
+      "time_lesson": "12:00:00",
+      "description": "",
+      "is_active": true,
+      "created_at": "2025-04-22T12:09:51.740Z",
+      "update_at": "2025-04-22T13:32:51.826Z"
+    }
+  },
+  {
+    "model": "mailing.singuplesson",
+    "pk": 15,
+    "fields": {
+      "user": 13,
+      "guest": null,
+      "phone": "89879666814",
+      "discipline": 8,
+      "date_lesson": "2025-04-25",
+      "time_lesson": "13:00:00",
+      "description": "",
+      "is_active": true,
+      "created_at": "2025-04-22T12:19:22.811Z",
+      "update_at": "2025-04-22T13:31:58.989Z"
+    }
+  },
+  {
+    "model": "mailing.singuplesson",
+    "pk": 16,
+    "fields": {
+      "user": null,
+      "guest": "qwer",
+      "phone": "+71111111113",
+      "discipline": 12,
+      "date_lesson": "2025-04-24",
+      "time_lesson": "11:00:00",
+      "description": "",
+      "is_active": false,
+      "created_at": "2025-04-22T13:30:15.377Z",
+      "update_at": "2025-04-22T13:30:15.377Z"
+    }
+  },
+  {
+    "model": "mailing.singuplesson",
+    "pk": 17,
+    "fields": {
+      "user": 13,
+      "guest": null,
+      "phone": "89879666814",
+      "discipline": 8,
+      "date_lesson": "2025-04-24",
+      "time_lesson": "11:00:00",
+      "description": "",
+      "is_active": false,
+      "created_at": "2025-04-22T13:31:02.095Z",
+      "update_at": "2025-04-22T13:31:02.095Z"
+    }
+  }
+]

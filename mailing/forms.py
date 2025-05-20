@@ -48,17 +48,6 @@ class LessonFormCreate(StyleMixin, ModelForm):
         model = Lesson
         fields = ['date_lesson', 'time_lesson', 'period', 'discipline', 'description', 'staffPerson', 'audience', 'student', 'groupstudents', 'price']
 
-        # widgets = {
-        #     'student': forms.ModelMultipleChoiceField(
-        #         queryset=Student.objects.all(),
-        #         widget=FilteredSelectMultiple("Студенты", is_stacked=False)
-        #     ),
-        #     'groupstudents': forms.ModelMultipleChoiceField(
-        #         queryset=Student.objects.all(),
-        #         widget=FilteredSelectMultiple("Students", is_stacked=False)
-        #     ),
-        # }
-
     class Media:
         css = {'all': ['admin/css/widgets.css']}
         js = ['/admin/jsi18n/']
@@ -418,6 +407,11 @@ class AudienForm(StyleMixin, ModelForm):
 class GroupForm(StyleMixin, ModelForm):
     """ Форма для изменения данных дисциплины. """
 
+    users = forms.ModelMultipleChoiceField(
+        queryset=Student.objects.all(),
+        widget=FilteredSelectMultiple("Студенты", is_stacked=False), required=False,
+    )
+
     class Meta:
         model = GroupStudents
         fields = '__all__'
@@ -428,6 +422,8 @@ class GroupForm(StyleMixin, ModelForm):
         """ Получаем доступ к request """
         super(GroupForm, self).__init__(*args, **kwargs)
         self.fields['users'].queryset = User.objects.filter(status='student')
+
+        self.fields['users'].label = ''
 
 
 class ReportLessonForm(StyleMixin, ModelForm):

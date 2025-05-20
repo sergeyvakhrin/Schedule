@@ -24,7 +24,7 @@ class Discipline(models.Model):
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Преподается", db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="mailing/discipline/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="discipline/", default="pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -86,7 +86,7 @@ class GroupStudents(models.Model):
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
                                    validators=PERCENTAGE_VALIDATOR, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Учатся", db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="mailing/group/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="group/", default="pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -113,7 +113,7 @@ class Audience(models.Model):
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Доступна", db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="mailing/audience/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="audience/", default="pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):

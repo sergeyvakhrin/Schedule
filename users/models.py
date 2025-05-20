@@ -30,7 +30,7 @@ class User(AbstractUser):
     phone = models.CharField(max_length=35, verbose_name="Телефон", **NULLABLE, db_index=True)
     tg_name = models.CharField(max_length=50, verbose_name='Имя в Телеграм @', **NULLABLE, db_index=True)
     tg_id = models.CharField(max_length=50, verbose_name='Телеграм ID', **NULLABLE, db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="users/avatars/", default="users/avatars/pic.jpg", verbose_name="Фото", **NULLABLE, db_index=True)
+    avatar = models.ImageField(max_length=500, upload_to="users/", default="pic.jpg", verbose_name="Фото", **NULLABLE, db_index=True)
     date_of_birth = models.DateField(verbose_name="Дата рождения", **NULLABLE, db_index=True)
     country = models.CharField(max_length=50, verbose_name="Страна", choices=pytz.country_names.items(), **NULLABLE, db_index=True)
     status = models.CharField(max_length=20, verbose_name='Статус', choices=CHOICES_USER, default='student')
@@ -65,8 +65,6 @@ class User(AbstractUser):
 
 def resize_and_pad_image(image, target_size=(1024, 768), background_color=(0, 0, 0)):
     # Изменяет размер изображения и заполняет пустоты белым цветом.
-
-    print(image)
 
     img = Image.open(image)
     img = img.convert('RGB')

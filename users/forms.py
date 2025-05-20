@@ -27,7 +27,7 @@ class UserRegisterForm(StyleMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'tg_name', 'password1', 'password2')
+        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'password1', 'password2')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -76,7 +76,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone', 'tg_name')
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone')
 
     # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
 
