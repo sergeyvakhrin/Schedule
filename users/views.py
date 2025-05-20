@@ -15,6 +15,7 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, D
 
 from balance.models import Balance
 from balance.services import get_balance
+from config.settings import MEDIA_ROOT
 from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
 from users.models import User, CHOICES_USER, resize_and_pad_image
@@ -115,8 +116,8 @@ def recovery_password(request):
 
         try:
             server_response = send_mail_recovery_password.delay(token, email)
-        except smtplib.SMTPException as server_response:
-            print(server_response)
+        except:
+            print('recovery_password', 'False')
 
         if not user_recovery_password.is_active:
             user_recovery_password.is_active = True
@@ -135,6 +136,12 @@ class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         """ Фото по умолчанию """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
         obj = form.save()
         if obj.avatar == '':
             obj.avatar = 'pic.jpg'
@@ -182,6 +189,12 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         """ Сжатие фото """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
         obj = form.save()
         image = obj.avatar
         if image == '':

@@ -5,6 +5,8 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from blog.forms import BlogForm
 from blog.models import Blog
+from config.settings import MEDIA_ROOT
+import os
 
 
 class BlogListView(ListView):
@@ -35,6 +37,20 @@ class BlogUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     form_class = BlogForm
     # fields = ("title", "post", "image")
     success_url = reverse_lazy('blog:blog_list')
+
+    def form_valid(self, form):
+        """ Фото по умолчанию """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
+        obj = form.save()
+        if obj.avatar == '':
+            obj.avatar = 'pic.jpg'
+            obj.save()
+        return super().form_valid(form)
 
 
 class BlogDetailView(DetailView):

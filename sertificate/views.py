@@ -4,12 +4,13 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
 from balance.models import Subscription
-from config.settings import TOKEN_SERTIFICATE_SIZE
+from config.settings import TOKEN_SERTIFICATE_SIZE, MEDIA_ROOT
 from sertificate.forms import SertificateForm, SertificateGenerationForm, SertificateCreateForm
 from sertificate.models import Sertificate
 from sertificate.services import generation_sertificate
 
 import secrets
+import os
 
 
 class SertificateListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -128,6 +129,12 @@ class SertificateUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateV
 
     def form_valid(self, form):
         """ Если сертификат вручили, ставим is_active=False """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
         obj = form.save()
         if obj.user:
             obj.is_active = True

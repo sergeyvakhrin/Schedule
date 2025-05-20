@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import os
 
 from django.contrib.auth.models import Group, Permission
 from django.db.models import Q
@@ -26,6 +27,7 @@ from balance.models import Balance, Subscription
 from balance.services import create_balance, delete_balance, get_balance, update_balance
 from blog.models import Blog
 from config import settings
+from config.settings import MEDIA_ROOT
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
     ReportLessonForm, SingUpLessonUser, SingUpLessonGuest, SingUpLessonUpdate
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
@@ -309,6 +311,13 @@ class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
+
+            path_avatar = self.object.avatar
+            try:
+                file_path = os.path.join(MEDIA_ROOT, path_avatar)
+            except:
+                self.object.avatar = ''
+
             self.object = form.save()
 
             if self.object.avatar == '':
@@ -382,6 +391,12 @@ class DiscipUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         """ Фото по умолчанию """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
         obj = form.save()
         if obj.avatar == '':
             obj.avatar = 'pic.jpg'
@@ -448,6 +463,12 @@ class AudienUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         """ Фото по умолчанию """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
         obj = form.save()
         if obj.avatar == '':
             obj.avatar = 'pic.jpg'
@@ -551,6 +572,13 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
+
+            path_avatar = self.object.avatar
+            try:
+                file_path = os.path.join(MEDIA_ROOT, path_avatar)
+            except:
+                self.object.avatar = ''
+
             self.object = form.save()
 
             if self.object.avatar == '':
@@ -633,8 +661,13 @@ class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         """ Фото по умолчанию """
+        path_avatar = self.object.avatar
+        try:
+            file_path = os.path.join(MEDIA_ROOT, path_avatar)
+        except:
+            self.object.avatar = ''
+
         obj = form.save()
-        print(obj.avatar)
         if obj.avatar == '':
             obj.avatar = 'pic.jpg'
             obj.save()
