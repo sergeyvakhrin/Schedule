@@ -134,22 +134,6 @@ class ProfileView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     # TODO: Реализовать логику отображения полей верификации почты, телефона и телеграм и саму верификацию
 
-    def form_valid(self, form):
-        """ Фото по умолчанию """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        if obj.avatar == '':
-            obj.avatar = 'pic.jpg'
-        else:
-            obj.avatar = resize_and_pad_image(obj.avatar, target_size=(1024, 768))
-        obj.save()
-        return super().form_valid(form)
-
     def get_object(self, queryset=None):
         """ Обновляет баланс при входе в профиль """
         auth_user = self.request.user
@@ -186,24 +170,6 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         kwargs = super(UserUpdateView, self).get_form_kwargs()
         kwargs['request'] = self.request
         return kwargs
-
-    def form_valid(self, form):
-        """ Сжатие фото """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        image = obj.avatar
-        if image == '':
-            obj.avatar = 'pic.jpg'
-        else:
-            obj.avatar = resize_and_pad_image(image, target_size=(1024, 768))
-        obj.save()
-
-        return super().form_valid(form)
 
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
@@ -249,5 +215,3 @@ def tg_verification(request, token):  # TODO: добавить в личном �
     user.tg_confirm = True
     user.save()
     return redirect(reverse('users:login'))
-
-

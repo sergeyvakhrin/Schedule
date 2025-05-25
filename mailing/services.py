@@ -777,7 +777,7 @@ def get_list_unique_user_to_send_email(staffperson, student_list, group_list) ->
 
 def get_list_unique_user_to_send_tg(staffperson, student_list, group_list) -> list:
     """ Отдает список уникальных пользователей, у которых есть Телеграм, и которые хотят получать сообщения на Телеграм """
-    user_list = [staffperson.pk] if staffperson else []
+    user_list = [staffperson.name.pk] if staffperson else []
 
     temp_list = []
     for student in student_list:

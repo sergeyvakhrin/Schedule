@@ -1,4 +1,4 @@
-import datetime
+import os
 
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
@@ -33,11 +33,6 @@ class Discipline(models.Model):
     class Meta:
         verbose_name = "Дисциплина"
         verbose_name_plural = "Дисциплины"
-
-    def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
-        super().save(*args, **kwargs)
 
 
 class StaffPerson(models.Model):
@@ -98,11 +93,6 @@ class GroupStudents(models.Model):
         verbose_name_plural = "Группы"
         ordering = ("name",)
 
-    def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
-        super().save(*args, **kwargs)
-
 
 class Audience(models.Model):
     """ Класс для модели Аудитории """
@@ -124,11 +114,6 @@ class Audience(models.Model):
         verbose_name = "Аудитория"
         verbose_name_plural = "Аудитории"
         ordering = ("name",)
-
-    def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
-        super().save(*args, **kwargs)
 
 
 class Lesson(models.Model):

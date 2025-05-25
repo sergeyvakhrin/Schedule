@@ -13,7 +13,7 @@
                             <p style="color:red">А так же удалит оплату за данный абонемент!!!</p>
                             {% csrf_token %}
                             <button type="submit" class="btn btn-primary">Удалить</button>
-                            <a class="btn btn-primary" href="{% url 'sertificate:sertificate_list' %}" role="button">Отмена</a>
+                            <a class="btn btn-primary" href="{% url 'balance:subscription_list' %}" role="button">Отмена</a>
                         </div>
                     </div>
                 </form>

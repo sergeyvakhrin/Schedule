@@ -1,6 +1,6 @@
 from django.db import models
 
-from mailing.models import NULLABLE, resize_and_pad_image
+from mailing.models import NULLABLE
 from users.models import User
 
 
@@ -23,8 +23,3 @@ class Blog(models.Model):
         verbose_name = "Статья"
         verbose_name_plural = "Статьи"
         ordering = ("title",)
-
-    def save(self, *args, **kwargs):
-        if self.image:
-            self.image = resize_and_pad_image(self.image)
-        super().save(*args, **kwargs)

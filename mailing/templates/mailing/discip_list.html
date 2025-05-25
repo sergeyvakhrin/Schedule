@@ -18,7 +18,9 @@
             <div class="col">
                 <div class="card shadow-sm">
 
-                    <img src="{{ object.avatar | media_filter }}">
+                    {% if object.avatar %}
+                        <img src="{{ object.avatar | media_filter }}">
+                    {% endif %}
 
                     <div class="card-body">
                         <p class="card-text">Наименование: {{ object.name }}</p>

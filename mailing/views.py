@@ -142,7 +142,6 @@ class ReportLessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         return ReportLesson.objects.all().order_by('date_lesson', 'time_lesson')
 
 
-
 class ReportLessonDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     """ Контроллер для просмотра периодических уроков """
     model = ReportLesson
@@ -311,21 +310,6 @@ class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
-
-            path_avatar = self.object.avatar
-            try:
-                file_path = os.path.join(MEDIA_ROOT, path_avatar)
-            except:
-                self.object.avatar = ''
-
-            self.object = form.save()
-
-            if self.object.avatar == '':
-                self.object.avatar = 'pic.jpg'
-            else:
-                self.object.avatar = resize_and_pad_image(self.object.avatar, target_size=(1024, 768))
-            self.object.save()
-
             formset.instance = self.object
             formset.save()
             return super().form_valid(form)
@@ -389,20 +373,6 @@ class DiscipUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     form_class = DiscipForm
     success_url = reverse_lazy('mailing:discip_list', )
 
-    def form_valid(self, form):
-        """ Фото по умолчанию """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        if obj.avatar == '':
-            obj.avatar = 'pic.jpg'
-            obj.save()
-        return super().form_valid(form)
-
 
 class DiscipCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Создание дисциплины """
@@ -460,20 +430,6 @@ class AudienUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     template_name = 'mailing/audien_form.html'
     form_class = AudienForm
     success_url = reverse_lazy('mailing:audien_list', )
-
-    def form_valid(self, form):
-        """ Фото по умолчанию """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        if obj.avatar == '':
-            obj.avatar = 'pic.jpg'
-            obj.save()
-        return super().form_valid(form)
 
 
 class AudienCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -572,21 +528,6 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
-
-            path_avatar = self.object.avatar
-            try:
-                file_path = os.path.join(MEDIA_ROOT, path_avatar)
-            except:
-                self.object.avatar = ''
-
-            self.object = form.save()
-
-            if self.object.avatar == '':
-                self.object.avatar = 'pic.jpg'
-            else:
-                self.object.avatar = resize_and_pad_image(self.object.avatar, target_size=(1024, 768))
-            self.object.save()
-
             formset.instance = self.object
             formset.save()
             return super().form_valid(form)
@@ -599,7 +540,6 @@ class StudDeleteView(DeleteView):
     model = Student
     permission_required = 'mailing.delete_student'
     success_url = reverse_lazy('mailing.stud_list')
-
 
 
 #######################################################
@@ -680,6 +620,13 @@ class GroupCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     form_class = GroupForm
     template_name = 'mailing/group_form.html'
     permission_required = 'mailing.add_groupstudents'
+    success_url = reverse_lazy('mailing:group_list',)
+
+
+class GroupDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    """  Удаление группы """
+    model = GroupStudents
+    permission_required = 'mailing.delete_groupstudents'
     success_url = reverse_lazy('mailing:group_list',)
 
 

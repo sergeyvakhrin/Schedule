@@ -49,14 +49,16 @@
     <div class="album bg-body-tertiary">
         {% if request.path == "/" %}
         <div class="container">
-            <a class="btn btn-outline-info btn-sm form-control text-center disabled mt-3" href="{% url 'blog:blog_list' %}">Дисциплины Школы</a>
+            <a class="btn btn-outline-info btn-sm form-control text-center disabled mt-3" href="#">Дисциплины Школы</a>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
 
                 {% for object in discip %}
                 <a class="btn" href="{% url 'mailing:discip_detail' object.pk %}">
                 <div class="col">
                     <div class="card shadow-sm">
-                        <img src="{{ object.avatar | media_filter }}">
+                        {% if object.avatar %}
+                            <img src="{{ object.avatar | media_filter }}">
+                        {% endif %}
                         <div class="card-body">
                             <p class="card-text">{{ object.name }}</p>
                             <p class="card-text">{{ object.description | slice:":100" }}</p>
@@ -109,7 +111,7 @@
 <!--    <div class="album bg-body-tertiary">-->
 <!--        {% if request.path == "/" %}-->
 <!--        <div class="container">-->
-<!--            <a class="btn btn-outline-info form-control text-center" href="{% url 'blog:blog_list' %}">Блог Школы</a>-->
+<!--            <a class="btn btn-outline-info form-control text-center" href="#">Блог Школы</a>-->
 <!--            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">-->
 
 <!--                {% for object in blog_list %}-->

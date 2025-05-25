@@ -38,20 +38,6 @@ class BlogUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     # fields = ("title", "post", "image")
     success_url = reverse_lazy('blog:blog_list')
 
-    def form_valid(self, form):
-        """ Фото по умолчанию """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        if obj.avatar == '':
-            obj.avatar = 'pic.jpg'
-            obj.save()
-        return super().form_valid(form)
-
 
 class BlogDetailView(DetailView):
     model = Blog
@@ -68,4 +54,3 @@ class BlogDeleteView(DeleteView):
     model = Blog
     permission_required = 'blog.delete_blog'
     success_url = reverse_lazy('blog:blog_list')
-

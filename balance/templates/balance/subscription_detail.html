@@ -32,8 +32,9 @@
                 {% endif %}
                 <div class="btn-group">
                         {% if perms.balance.change_subscription %}
-                            <a class="btn btn-primary"  href="{% url 'balance:subscription_update' object.pk %}" role="button"> Изменить </a>
+                            <a class="btn btn-primary"  href="{% url 'balance:subscription_update' object.pk %}" role="button"> Просмотр </a>
                         {% endif %}
+                            <a class="btn btn-primary"  href="{% url 'balance:subscription_list' %}" role="button"> К списку абонементов </a>
 <!--                        {% if perms.sertificate.delete_subscription %}-->
 <!--                            <a class="btn btn-primary" href="{% url 'balance:subscription_delete' object.pk %}" role="button"> Удалить </a>-->
 <!--                        {% endif %}-->

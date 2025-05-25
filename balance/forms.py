@@ -213,12 +213,14 @@ class SubscriptionUpdateForm(StyleMixin, ModelForm):
         self.fields['is_active'].widget = forms.HiddenInput()
         self.fields['date_bay'].disabled = True
 
-        if self.instance.count_visits != 0:
-            self.fields['discipline'].disabled = True
-            self.fields['staff'].disabled = True
-            self.fields['student'].disabled = True
-            self.fields['quantity_visits'].disabled = True
-            self.fields['price'].disabled = True
+        # if self.instance.count_visits != 0: # TODO: идея была в том, что если еще не было посещений по абонементу, то можно внести в абонемент изменение
+                                            # TODO: но у заказчика вышла ошибка при update и я не смог разобраться в чем причина. Потому убираю это условие.
+        self.fields['discipline'].disabled = True
+        self.fields['staff'].disabled = True
+        self.fields['student'].disabled = True
+        self.fields['quantity_visits'].disabled = True
+        self.fields['price'].disabled = True
+        self.fields['type_amount'].disabled = True
 
 
         if not auth_user.has_perm('balance.delete_subscription'):

@@ -127,41 +127,9 @@ class SertificateUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateV
         kwargs['request'] = self.request
         return kwargs
 
-    def form_valid(self, form):
-        """ Если сертификат вручили, ставим is_active=False """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        if obj.user:
-            obj.is_active = True
-            obj.save()
-
-        return super().form_valid(form)
-
 
 class SertificateDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     """  """
     model = Sertificate
     permission_required = 'sertificate.delete_sertificate'
     success_url = reverse_lazy('sertificate:sertificate_list')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
