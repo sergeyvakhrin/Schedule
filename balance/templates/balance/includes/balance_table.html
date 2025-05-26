@@ -111,9 +111,13 @@ th:first-child, td:first-child
                             {% if object.amounts %}
                                 {{ object.amounts }}
                             {% else %}
-                                <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
-                                    {{ object.amount }}
-                                </a>
+                                {% if object.amount %}
+                                    <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
+                                        {{ object.amount }}
+                                    </a>
+                                {% else %}
+                                    0
+                                {% endif %}
                             {% endif %}
                         </td>
 

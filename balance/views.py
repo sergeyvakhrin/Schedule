@@ -244,7 +244,7 @@ class BalanceMonthListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                 item['user'] = User.objects.get(pk=user_id)
                 item['date_lesson'] = f'{date_start.day}.{date_start.month}.{date_start.year} - {date_stop.day}.{date_stop.month}.{date_stop.year}'
 
-        context['summa_table'] = group_data.aggregate(Sum('amounts')).get('amounts__sum')
+        context['summa_table'] = group_data.aggregate(Sum('amounts')).get('amounts__sum', 0)
         context['users'] = User.objects.all().order_by('last_name', 'first_name')
 
         context['object_list'] = group_data

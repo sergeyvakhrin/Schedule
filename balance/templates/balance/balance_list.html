@@ -22,11 +22,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
     <style>
-      label{margin-left: 20px;}
-      #datepicker1{width:90px;}
-      #datepicker1 > span:hover{cursor: pointer;}
-      #datepicker2{width:90px;}
-      #datepicker2 > span:hover{cursor: pointer;}
+
     </style>
 </head>
 
@@ -61,15 +57,6 @@
                                 {% endfor %}
                             </select>
 
-    <!--                        <select name="type_amount" class="text-primary" aria-label="...">-->
-    <!--                            <option value="all" selected>Все типы оплаты</option>-->
-    <!--                            <option value="lesson">Начисления за уроки</option>-->
-    <!--                            <option value="subscription">Абонементы</option>-->
-    <!--                            <option value="cash">Наличные</option>-->
-    <!--                            <option value="card">Карта</option>-->
-    <!--                            <option value="bank">Расчетный счет</option>-->
-    <!--                        </select>-->
-
                             <div class="btn-group">
                                 <button type="submit" class="btn btn-sm btn-block btn-outline-primary">Показать</button>
                                 {% if object_list %}
@@ -97,9 +84,7 @@
     </div>
 
 
-
         {% include 'balance/includes/balance_table.html' %}
-
 
     <p>Данный отчет показывает все события в соответствии с фильтром.</p>
 
