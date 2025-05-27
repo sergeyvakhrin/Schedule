@@ -26,18 +26,18 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
     if subscription_id_set:
         subscription_count_visits_update(subscription_id_set)
 
-    print("\n\nНОВЫЙ ИЛИ ОБНОВЛЯЕМЫЙ УРОК!!!!")
+    # print("\n\nНОВЫЙ ИЛИ ОБНОВЛЯЕМЫЙ УРОК!!!!")
     for student in student_list:
-        print("\nРаботаем с учеником:", student)
+        # print("\nРаботаем с учеником:", student)
 
         subscription = Subscription.objects.filter(student=student, staff=staffperson, discipline=lesson.discipline, is_active=False, date_bay__lte=lesson.date_lesson, for_delete=False).order_by('date_bay').first()
 
         if subscription:
-            print("Найден абонемент!!!", subscription.student, "Посещений использовано:", subscription.count_visits, subscription.pk)
+            # print("Найден абонемент!!!", subscription.student, "Посещений использовано:", subscription.count_visits, subscription.pk)
             amount = 0
             count_subscription += 1
         else:
-            print("Нет абонемента на урок!!!")
+            # print("Нет абонемента на урок!!!")
             amount = -price * (100 - float(student.discount)) / 100
             subscription = None
 
@@ -51,10 +51,10 @@ def create_balance(lesson, student_list, group_list, staffperson, price, subscri
             lesson=lesson,
             type_lesson=type_lesson
         )
-        print("Новый баланс с абонементом:", new_balance.subscription)
+        # print("Новый баланс с абонементом:", new_balance.subscription)
         if subscription:
             subscription.count_visits = Balance.objects.filter(subscription=subscription, payroll=False).count()
-            print('Обновлено кол-во посещений:', subscription.count_visits)
+            # print('Обновлено кол-во посещений:', subscription.count_visits)
             subscription.save()
 
         # Добавляется в список для подсчета зп работника. Зп зависит от кол-ва учеников на уроке без абонемента.
