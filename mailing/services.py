@@ -331,9 +331,10 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
 
     count_audience = Audience.objects.filter().count()
     c = Calendar()
+    days_in_month = [x for x in c.itermonthdates(year, month) if x.month == month]
 
     # TODO: Расширить модель Lesson, записать туда права пользователя. Этим исключается получение прав в цикле.
-    # TODO: Это работает, но это плохая идея!!! Нужно через сессию переделать!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!В
+    # TODO: Это работает, но это плохая идея!!! Нужно через сессию переделать!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     queryset_db = perms_user_validate_v2(auth_user, queryset_db)
 
     # start_time_test = datetime.now()
@@ -346,7 +347,7 @@ def get_content_if_cache(auth_user, context, month, year, queryset_db, object_co
             continue
         temp_list = [f'<p class="text-info text-center">{time_slot}</p>']
 
-        for day_month in [x for x in c.itermonthdates(year, month) if x.month == month]:
+        for day_month in days_in_month:
             lesson_in_date_timeslot = queryset_db.filter(date_lesson=day_month, time_lesson=time_slot) # Нулевые потери
 
             lesson_list_slot = lessons_all.filter(date_lesson=day_month, time_lesson=time_slot).count()
@@ -481,7 +482,6 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
 
 def perms_user_validate(auth_user, lesson=None):
     """ Проверка прав пользователей """
-    # start_time = datetime.now()
     if auth_user.has_perm('mailing.add_lesson'):
         add_lesson = True
         disabled_true = ''
@@ -494,31 +494,11 @@ def perms_user_validate(auth_user, lesson=None):
     else:
         change_disabled_true = 'disabled'
 
-
-    # Студентам по умолчанию запрещено просматривать детали уроков. Но если студент в этом уроке, то позволяем заходить смотреть детали
-    # if lesson:
-    #
-    #     user_id = lesson.student.all().values_list('name', flat=True)
-    #     users = User.objects.filter(pk__in=user_id)
-    #     if auth_user in users:
-    #         change_disabled_true = ''
-    #         return add_lesson, disabled_true, change_disabled_true
-    #
-    #     user_id = lesson.groupstudents.all().values_list('users', flat=True)
-    #     users = User.objects.filter(pk__in=user_id)
-    #     if auth_user in users:
-    #         change_disabled_true = ''
-    #         return add_lesson, disabled_true, change_disabled_true
-
-    # stop_time = datetime.now()
-    # print("Perms:", stop_time - start_time)
-
     return add_lesson, disabled_true, change_disabled_true
 
 
 def perms_user_validate_v2(auth_user, queryset_db=None):
     """ Проверка прав пользователей """
-    start_time = datetime.now()
     if queryset_db:
 
         if auth_user.has_perm('mailing.add_lesson'):
@@ -542,16 +522,7 @@ def perms_user_validate_v2(auth_user, queryset_db=None):
             lessons_stud = queryset_db.filter(Q(student__name=auth_user) | Q(groupstudents__users=auth_user))
             lessons_stud.update(add_lesson=add_lesson, disabled_true=disabled_true, change_disabled_true=change_disabled_true)
 
-    stop_time = datetime.now()
-    print("Perms:", stop_time - start_time)
     return queryset_db
-
-
-# def get_staff(auth_user):
-#     """ Получаем учителя или отдаем None """
-#     if auth_user.status != 'student' and not auth_user.is_superuser:
-#         return auth_user.staffperson.pk
-#     return None
 
 
 def get_discipline(object_content):

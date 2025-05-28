@@ -170,7 +170,7 @@ class Lesson(models.Model):
     is_active = models.BooleanField(default=False, verbose_name="Завершен урок")
 
     add_lesson = models.BooleanField(default=False, verbose_name='Права на добавление урока. Кнопка Добавить')
-    disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на на добавление урока. Кнопка Пусто.')
+    disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на добавление урока. Кнопка Пусто.')
     change_disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на изменение урока. Активность кнопки урока.')
 
     def __str__(self):

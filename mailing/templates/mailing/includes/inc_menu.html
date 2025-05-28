@@ -1,21 +1,65 @@
 
+<style>
+    .service-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;          /* круглая форма */
+    background-color: transparent;
+    border: 1px solid #0dcaf0; /* голубая рамка */
+    display: flex;
+    flex-direction: column;       /* вертикальное расположение черточек */
+    justify-content: center;
+    align-items: center;
+    gap: 4px;                    /* расстояние между черточками */
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    }
+
+    .service-btn .bar {
+        width: 15px;                 /* длина горизонтальной черточки */
+        height: 1.5px;                 /* толщина черточки */
+        background-color: #0dcaf0;  /* голубой цвет */
+        border-radius: 2px;
+    }
+
+    .service-btn:hover {
+        background-color: #0dcaf0;  /* голубой фон при наведении */
+    }
+
+    .service-btn:hover .bar {
+        background-color: white;    /* белые черточки на голубом фоне */
+    }
+    .dropdown-toggle::after {
+    display: none; /* скрыть стрелочку */
+    }
+    .service-link {
+    color: #0dcaf0; /* тот же голубой цвет, что и у кнопки Сервис */
+    }
+
+    .service-link:hover {
+        color: #0bb8d9; /* можно добавить эффект при наведении */
+    }
+</style>
+
 <div class="text-end">
     <div class="btn-group">
-    <a class="p-1" href="{% url 'mailing:home' %}" style="text-decoration: none;">Главная</a>
+    <a class="p-1 service-link service-link:hover" href="{% url 'mailing:home' %}" style="text-decoration: none;">Главная</a>
     {% if perms.mailing.view_lesson %}
-        <a class="p-1" href="{% url 'users:profile' %}" style="text-decoration: none;">
+        <a class="p-1 service-link service-link:hover" href="{% url 'users:profile' %}" style="text-decoration: none;">
             {% if user.last_name %}
                 {{ auth_user.last_name }} {{ auth_user.first_name }}
             {% else %}
                 {{ user.email }}
             {% endif %}
         </a>
-        <a class="p-1" href="{% url 'users:logout' %}" style="text-decoration: none;">Выход</a>
-
+        <a class="p-1 service-link service-link:hover" href="{% url 'users:logout' %}" style="text-decoration: none;">Выход</a>
 
                 <div class="dropdown">
-                    <button class="btn btn-secondary btn-outline-info dropdown-toggle btn-sm rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-
+                    <button class="btn btn-outline-info dropdown-toggle btn-sm rounded-circle service-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Сервис">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
                     </button>
                     <ul class="dropdown-menu">
 
@@ -72,8 +116,8 @@
 
 
     {% else %}
-        <a class="p-1" href="{% url 'users:login' %}" style="text-decoration: none;">Вход</a>
-        <a class="p-1" href="{% url 'users:register' %}" style="text-decoration: none;">Регистрация</a>
+        <a class="p-1 service-link service-link:hover" href="{% url 'users:login' %}" style="text-decoration: none;">Вход</a>
+        <a class="p-1 service-link service-link:hover" href="{% url 'users:register' %}" style="text-decoration: none;">Регистрация</a>
     {% endif %}
 </div>
 </div>
