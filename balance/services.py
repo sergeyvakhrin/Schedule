@@ -432,6 +432,7 @@ def balance_save(filter_data, amount_type=None): # TODO: Переделать э
     with connection.cursor() as cursor:
         cursor.execute(f'TRUNCATE TABLE balance_balancesave RESTART IDENTITY CASCADE;')
 
+
     save_list = []
     for item in filter_data:
 

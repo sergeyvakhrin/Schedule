@@ -123,7 +123,7 @@ class BalanceSave(models.Model):
     """ Модель для выгрузки в Excel """
     date_data = models.CharField(max_length=100, verbose_name='Дата')
     time_data = models.TimeField(verbose_name='Время', **NULLABLE)
-    event = models.CharField(max_length=50, verbose_name='Событие', **NULLABLE)
+    event = models.CharField(max_length=255, verbose_name='Событие', **NULLABLE)
     user = models.CharField(max_length=255, verbose_name='Пользователь')
     type_event = models.CharField(max_length=50, verbose_name='Примечание', **NULLABLE)
     amount = models.FloatField(verbose_name='Сумма')

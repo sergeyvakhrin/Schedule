@@ -702,7 +702,10 @@ def message_to_users(lessons, staffperson, student_list, group_list, type_do):
 
 def get_list_unique_user_to_send_phone(staffperson, student_list, group_list) -> list:
     """ Отдает список уникальных пользователе, которые хотят получать сообщения по смс """
-    user_list = [staffperson.pk] if staffperson else []
+    user_list = []
+    if staffperson:
+        if staffperson.name.phone_confirm:
+            user_list = [staffperson.name.pk]
 
     temp_list = []
     for student in student_list:
@@ -725,7 +728,10 @@ def get_list_unique_user_to_send_phone(staffperson, student_list, group_list) ->
 
 def get_list_unique_user_to_send_email(staffperson, student_list, group_list) -> list:
     """ Отдает список уникальных пользователе, которые хотят получать сообщения на email """
-    user_list = [staffperson.pk] if staffperson else []
+    user_list = []
+    if staffperson:
+        if staffperson.name.email_confirm:
+            user_list = [staffperson.name.pk]
 
     temp_list = []
     for student in student_list:
@@ -748,7 +754,10 @@ def get_list_unique_user_to_send_email(staffperson, student_list, group_list) ->
 
 def get_list_unique_user_to_send_tg(staffperson, student_list, group_list) -> list:
     """ Отдает список уникальных пользователей, у которых есть Телеграм, и которые хотят получать сообщения на Телеграм """
-    user_list = [staffperson.name.pk] if staffperson else []
+    user_list = []
+    if staffperson:
+        if staffperson.name.tg_confirm:
+            user_list = [staffperson.name.pk]
 
     temp_list = []
     for student in student_list:
