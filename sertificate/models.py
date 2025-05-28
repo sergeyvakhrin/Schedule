@@ -1,3 +1,4 @@
+from PIL import Image
 from django.db import models
 
 from users.models import User
@@ -41,3 +42,17 @@ class Sertificate(models.Model):
             ('can_edit_presentation', 'can edit presentation'),
             ('can_edit_user', 'can edit user'),
         ]
+
+    def save(self, *args, **kwargs):
+        # Сначала сохраняем объект, чтобы получить файл avatar
+        super().save(*args, **kwargs)
+
+        if self.image:
+            img = Image.open(self.image.path)
+
+            # Пример сжатия: изменяем размер, если изображение слишком большое
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+            # Перезаписываем файл сжатым изображением
+            img.save(self.image.path, optimize=True, quality=70)  # качество 70% для сжатия

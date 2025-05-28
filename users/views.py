@@ -18,7 +18,7 @@ from balance.services import get_balance
 from config.settings import MEDIA_ROOT
 from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
-from users.models import User, CHOICES_USER, resize_and_pad_image
+from users.models import User, CHOICES_USER
 from users.services import create_users
 from users.tasks import send_mail_registerview, send_mail_recovery_password
 
@@ -49,7 +49,7 @@ class RegisterView(CreateView):
         # user.status = CHOICES_USER.get('student')
         user.status = 'student'
 
-        user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
+        # user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
 
         user.save()
 
@@ -80,7 +80,7 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
-        user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
+        # user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
         user.save()
 
         create_users(user)

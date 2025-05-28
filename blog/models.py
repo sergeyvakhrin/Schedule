@@ -3,6 +3,8 @@ from django.db import models
 from mailing.models import NULLABLE
 from users.models import User
 
+from PIL import Image
+
 
 class Blog(models.Model):
     """ Класс для модели Попытки """
@@ -23,3 +25,17 @@ class Blog(models.Model):
         verbose_name = "Статья"
         verbose_name_plural = "Статьи"
         ordering = ("title",)
+
+    def save(self, *args, **kwargs):
+        # Сначала сохраняем объект, чтобы получить файл avatar
+        super().save(*args, **kwargs)
+
+        if self.image:
+            img = Image.open(self.image.path)
+
+            # Пример сжатия: изменяем размер, если изображение слишком большое
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+            # Перезаписываем файл сжатым изображением
+            img.save(self.image.path, optimize=True, quality=70)  # качество 70% для сжатия

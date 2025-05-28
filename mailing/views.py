@@ -31,7 +31,7 @@ from config.settings import MEDIA_ROOT
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
     ReportLessonForm, SingUpLessonUser, SingUpLessonGuest, SingUpLessonUpdate
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
-    CHOICES_TIME_LESSON, ReportLesson, SingUpLesson, resize_and_pad_image
+    CHOICES_TIME_LESSON, ReportLesson, SingUpLesson
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from mailing.services import get_month_year, get_content_if, get_content_else, get_head_get_context_data, \
@@ -262,8 +262,8 @@ class StaffListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Выборка is_active """
         user = self.request.user
         if user.has_perm('mailing.change_staffperson'):
-            return StaffPerson.objects.filter().order_by('-is_active')
-        return StaffPerson.objects.filter(is_active=True)
+            return StaffPerson.objects.filter().order_by('-is_active').order_by('name__last_name', 'name__first_name')
+        return StaffPerson.objects.filter(is_active=True).order_by('name__last_name', 'name__first_name')
 
 
 class StaffDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
@@ -351,9 +351,12 @@ class DisciplinesListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
 
 class DiscipListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех дисциплин. """
-    model = Discipline
+    # model = Discipline
     permission_required = 'mailing.view_discipline'
     template_name = 'mailing/discip_list.html'
+
+    def get_queryset(self):
+        return Discipline.objects.all().order_by('name')
 
 
 class DiscipDetailView(DetailView):
@@ -475,8 +478,8 @@ class StudListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Выборка is_active """
         user = self.request.user
         if user.has_perm('mailing.change_student'):
-            return Student.objects.filter().order_by('-is_active')
-        return Student.objects.filter(is_active=True)
+            return Student.objects.filter().order_by('-is_active').order_by('name__last_name', 'name__first_name')
+        return Student.objects.filter(is_active=True).order_by('name__last_name', 'name__first_name')
 
 
 class StudDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
@@ -598,20 +601,6 @@ class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     # TODO: Добавить отображение списка состава группы
     # TODO: Баг!!! При добавлении учащегося в группу, нужно проверять все уроки, что бы не было одновременных уроков этого ученика и этой группы
-
-    def form_valid(self, form):
-        """ Фото по умолчанию """
-        path_avatar = self.object.avatar
-        try:
-            file_path = os.path.join(MEDIA_ROOT, path_avatar)
-        except:
-            self.object.avatar = ''
-
-        obj = form.save()
-        if obj.avatar == '':
-            obj.avatar = 'pic.jpg'
-            obj.save()
-        return super().form_valid(form)
 
 
 class GroupCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
