@@ -451,7 +451,9 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
                     slot = f'<a style="{text_color}height:;width:80px;{color}" type="button" class="btn btn-sm btn-{color_type}{color} {lesson.change_disabled_true}" href="/lesson/{lesson.pk}/">{lesson.discipline.name[:8]}<br>{staff_person[:7]}<br>{student_group_list[:7]}</a>'
                     temp_list.append(slot)
                 else:
+
                     _, disabled_true, _ = perms_user_validate(auth_user)
+
                     discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), get_audience(audience_slot), None, None, None, None
                     temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
             context['time_slot'].append(temp_list)
@@ -465,7 +467,9 @@ def get_day_content(auth_user, context, day_slot, queryset_db):
                 time_slot = time_slots[1]
                 if time_slot == '------':
                     continue
+
                 _, disabled_true, _ = perms_user_validate(auth_user)
+
                 discipline, description, staffPerson, audience, student, groupstudents, price, is_active = None, None, get_staff(auth_user), get_audience(audience_slot), None, None, None, None
                 temp_list.append(f'<a style="height:;width:80px" type="button" class="btn btn-sm btn-outline-info {disabled_true}" href="/lesson/create/?{day_slot}?{time_slot}:00?{discipline}?{description}?{staffPerson}?{audience}?{student}?{groupstudents}?{price}?{is_active}">Пусто</a>')
             context['time_slot'].append(temp_list)
