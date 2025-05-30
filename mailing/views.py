@@ -70,8 +70,24 @@ class LessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         object_content = ''
         context, month, year = get_head_get_context_data(self, context, object_content)
+
         # Формируем строки таблицы по временнЫм слотам.
-        queryset_db = Lesson.objects.filter(date_lesson__month=month)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month).select_related(
+        'discipline', 'staffPerson', 'audience').prefetch_related('student', 'groupstudents').only(
+                                                                                                'time_lesson',
+                                                                                                'date_lesson',
+                                                                                                'period',
+                                                                                                'discipline',
+                                                                                                'description',
+                                                                                                'staffPerson',
+                                                                                                'audience',
+                                                                                                'price',
+                                                                                                'is_active',
+                                                                                                'add_lesson',
+                                                                                                'disabled_true',
+                                                                                                'change_disabled_true'
+                                                                                            )
+
         auth_user = self.request.user
 
         if queryset_db:
@@ -646,7 +662,21 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
 
         context['date_for_date'] = date_now
 
-        queryset_db = Lesson.objects.filter(date_lesson=date_now.date())
+        queryset_db = Lesson.objects.filter(date_lesson=date_now.date()).select_related(
+        'discipline', 'staffPerson', 'audience').prefetch_related('student', 'groupstudents').only(
+                                                                                                'time_lesson',
+                                                                                                'date_lesson',
+                                                                                                'period',
+                                                                                                'discipline',
+                                                                                                'description',
+                                                                                                'staffPerson',
+                                                                                                'audience',
+                                                                                                'price',
+                                                                                                'is_active',
+                                                                                                'add_lesson',
+                                                                                                'disabled_true',
+                                                                                                'change_disabled_true'
+                                                                                            )
 
         context['head_table'] = ['Кабинет', 'Время']
         for time_slots in CHOICES_TIME_LESSON:

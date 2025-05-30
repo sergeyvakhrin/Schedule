@@ -337,6 +337,13 @@ class LessonFormUpdate(StyleMixin, ModelForm):
         if datetime_lesson > date_now:
             raise forms.ValidationError('Нельзя завершить урок, время которого еще на наступило!')
 
+        if not initial_is_active and cleaned_data and not self.cleaned_data.get('groupstudents') and not self.cleaned_data.get('student'):
+            raise forms.ValidationError('Нельзя завершить урок, в котором нет учеников или групп!')
+
+        if not initial_is_active and cleaned_data and not self.cleaned_data.get('staffPerson'):
+            raise forms.ValidationError('Нельзя завершить урок без преподавателя!')
+
+
         # Работаем с Абонементом и балансами ученика и учителя если урок завершен
 
         return cleaned_data

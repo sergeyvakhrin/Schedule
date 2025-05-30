@@ -1,40 +1,63 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const container = document.getElementById('scheduleContainer');
-    const today = new Date();
-    const targetDate = today.toLocaleDateString('ru-RU', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-    }).replace(/\./g, '.'); // Формат DD.MM.YYYY
-
     const headers = Array.from(container.querySelectorAll('thead th'));
-    const targetIndex = headers.findIndex(th =>
-        th.textContent.trim() === targetDate
-    );
 
+    // Функция для парсинга даты из текста в формате "DD.MM.YYYY"
+    function parseDate(str) {
+        const parts = str.split('.');
+        if(parts.length !== 3) return null;
+        return new Date(parts[2], parts[1] - 1, parts[0]);
+    }
+
+    // Подсветка выходных и текущей даты
+    const today = new Date();
+    const targetDateStr = today.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\./g, '.');
+
+    headers.forEach((th, index) => {
+        const text = th.textContent.trim();
+
+        // Пропускаем первый столбец "Время"
+        if(index === 0) return;
+
+        const date = parseDate(text);
+        if(!date) return;
+
+        // Подсветка субботы (6) и воскресенья (0)
+        if(date.getDay() === 6 || date.getDay() === 0) {
+            th.classList.add('weekend-column');
+            // Подсветить ячейки тела таблицы этого столбца
+            const rows = container.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if(cells.length >= index) {
+                    cells[index].classList.add('weekend-column');
+                }
+            });
+        }
+
+        // Подсветка текущей даты (если нужно, например, светло-серым)
+        if(text === targetDateStr) {
+            th.classList.add('highlight-column');
+            const rows = container.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if(cells.length >= index) {
+                    cells[index].classList.add('highlight-column');
+                }
+            });
+        }
+    });
+
+    // Прокрутка к текущей дате (если нужно)
+    const targetIndex = headers.findIndex(th => th.textContent.trim() === targetDateStr);
     if (targetIndex > 0) {
         const targetCell = headers[targetIndex];
         const containerWidth = container.clientWidth;
         const cellPosition = targetCell.offsetLeft - container.offsetLeft;
-
-        // Прокрутка к центру
         container.scrollTo({
             left: cellPosition - (containerWidth / 2) + targetCell.offsetWidth / 2,
             behavior: 'auto'
-        });
-
-        // Добавляем класс выделения к заголовку
-        targetCell.classList.add('highlight-column');
-
-        // Добавляем класс выделения к ячейкам тела таблицы
-        const rows = container.querySelectorAll('tbody tr');
-        rows.forEach(row => {
-            const cells = row.querySelectorAll('td');
-            if(cells.length >= targetIndex) {
-                cells[targetIndex].classList.add('highlight-column');
-
-            }
         });
     }
 });
@@ -76,9 +99,18 @@ document.addEventListener('DOMContentLoaded', function() {
             white-space: nowrap;
         }
         .highlight-column {
-            background-color: #f2f2f2  !important; /* светло-жёлтый фон */
+            background-color: #f2f2f2 !important; /* светло-серый */
+            animation: fadeInHighlight 1s ease forwards;
         }
 
+        .weekend-column {
+            background-color: #f8d7da !important; /* светло-красный */
+        }
+
+        @keyframes fadeInHighlight {
+            from { background-color: transparent; }
+            to { background-color: #f2f2f2; }
+        }
     </style>
 </head>
 <body>

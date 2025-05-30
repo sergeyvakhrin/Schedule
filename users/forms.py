@@ -200,6 +200,9 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         #     self.fields['status'].disabled = True
         #     self.fields['is_active'].widget = forms.HiddenInput()
 
+        # if auth_user != user: # Это пока уберем, так как заказчик сам создает новых пользователей и заполняет данные
+        #     self.fields['tg_id'].widget = forms.HiddenInput()
+
         if auth_user.has_perm('users.Can_edit_is_active'):
             self.fields['status'].disabled = False
         else:

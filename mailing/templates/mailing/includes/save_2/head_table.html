@@ -1,0 +1,13 @@
+
+
+{% for item in head_table %}
+    <th scope="col" class="text-center align-middle">
+        <form method="get" action="{% url 'mailing:date_schedule' %}" class="d-inline">
+            {% csrf_token %}
+            <input name="datepicker" type="hidden" value="{{ item }}">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                {{ item }}
+            </button>
+        </form>
+    </th>
+{% endfor %}
