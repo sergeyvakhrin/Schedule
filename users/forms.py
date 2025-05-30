@@ -22,6 +22,13 @@ from users.tasks import send_mail_userregisterform
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
     """ Добавляем миксин стилей """
 
+    def clean(self):
+        # Приводим логин к нижнему регистру
+        username = self.cleaned_data.get('username')
+        if username:
+            self.cleaned_data['username'] = username.lower()
+        return super().clean()
+
 
 class UserRegisterForm(StyleMixin, UserCreationForm):
 
@@ -200,8 +207,8 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         #     self.fields['status'].disabled = True
         #     self.fields['is_active'].widget = forms.HiddenInput()
 
-        # if auth_user != user: # Это пока уберем, так как заказчик сам создает новых пользователей и заполняет данные
-        #     self.fields['tg_id'].widget = forms.HiddenInput()
+        if auth_user != user: # Это пока уберем, так как заказчик сам создает новых пользователей и заполняет данные
+            self.fields['tg_id'].widget = forms.HiddenInput()
 
         if auth_user.has_perm('users.Can_edit_is_active'):
             self.fields['status'].disabled = False

@@ -656,16 +656,22 @@ def perms_user_validate(auth_user, lesson=None):
     else:
         change_disabled_true = 'disabled'
 
-    # TODO: Есть проблема с просмотром деталей урока студентом, в котором он присутствует
+    if lesson:
+        stud = []
+        students = lesson.student.all()
+        if students:
+            students = students.values_list('name__pk', flat=True)
+            stud.extend(students)
 
-    # students = lesson.student.all().values_list('name__pk', flat=True)
-    # groups = lesson.groupstudents.all()
-    # for group in groups:
-    #     users = group.users.all().values_list('users__pk', flat=True)
-    #     students.extend(users)
-    # if auth_user.pk in students:
-    #     change_disabled_true = ''
+        groups = lesson.groupstudents.all()
+        for group in groups:
+            users = group.users.all()
+            if users:
+                users = users.values_list('pk', flat=True)
+                stud.extend(users)
 
+        if auth_user.pk in stud:
+            change_disabled_true = ''
 
     return add_lesson, disabled_true, change_disabled_true
 
@@ -864,9 +870,9 @@ def message_to_users(lessons, staffperson, student_list, group_list, type_do):
         staff = lesson.staffPerson if lesson.staffPerson else 'пока не назначен'
 
         if type_do == 0:
-            message += f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.\n\n'
+            message += f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}.\n\n'
         else:
-            message += f'Произошли изменения в уроке по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}. Стоимость посещения {lesson.price} руб.\n\n'
+            message += f'Произошли изменения в уроке по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}.\n\n'
 
     for user in users_tg:
         send_telegram(user.tg_id, message)

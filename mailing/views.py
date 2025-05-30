@@ -339,6 +339,14 @@ class StaffDeleteView(DeleteView):
     permission_required = 'mailing.delete_staffperson'
     success_url = reverse_lazy('mailing.staff_list')
 
+    def form_valid(self, form):
+        """ Удаление записи в таблице Касса """
+        obj_form = self.object
+
+        obj_form.name.delete()
+
+        return super().form_valid(form)
+
 
 #######################################################
 
@@ -559,6 +567,14 @@ class StudDeleteView(DeleteView):
     model = Student
     permission_required = 'mailing.delete_student'
     success_url = reverse_lazy('mailing.stud_list')
+
+    def form_valid(self, form):
+        """ Удаление записи в таблице Касса """
+        obj_form = self.object
+
+        obj_form.name.delete()
+
+        return super().form_valid(form)
 
 
 #######################################################

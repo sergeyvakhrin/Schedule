@@ -1,6 +1,7 @@
 import secrets
 import smtplib
 import os
+from django.contrib.auth import login as auth_login
 
 from django.contrib.auth import logout
 from django.contrib.auth.hashers import make_password
@@ -43,6 +44,7 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         user = form.save()
+        user.email = user.email.lower()
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
@@ -80,7 +82,6 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
-        # user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
         user.save()
 
         create_users(user)

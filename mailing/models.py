@@ -122,7 +122,7 @@ class GroupStudents(models.Model):
 class Audience(models.Model):
     """ Класс для модели Аудитории """
     CHOICES_AUDIENCE = {"primary": "Синий", "light": "Белый", "success": "Зеленый", "secondary": "Серый",
-                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", 'background-color: #808000': 'Оливковый'}
+                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", 'olive': 'Оливковый'}
     name = models.CharField(max_length=50, verbose_name='Название аудитории', unique=True, db_index=True)
     color = models.CharField(max_length=100, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info', db_index=True)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
