@@ -284,10 +284,10 @@ class OpenShiftCloseCreateForm(StyleMixin, ModelForm):
         if auth_user.is_superuser:
             self.fields['user'].disabled = False
 
-    def clean_status(self):
-        cleaned_data = self.cleaned_data['status']
-        shifts = OpenShift.objects.all().order_by('-id')
-        if shifts:
-            if not shifts.first().status:
-                raise forms.ValidationError(f"Смена уже закрыта!")
-        return cleaned_data
+    # def clean_status(self):
+    #     cleaned_data = self.cleaned_data['status']
+    #     shifts = OpenShift.objects.all().order_by('-id')
+    #     if shifts:
+    #         if not shifts.first().status:
+    #             raise forms.ValidationError(f"Смена уже закрыта!")
+    #     return cleaned_data

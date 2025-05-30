@@ -871,17 +871,26 @@ def message_to_users(lessons, staffperson, student_list, group_list, type_do):
 
         if type_do == 0:
             message += f'Вам назначен урок по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}.\n\n'
+            print(message)
+            print(lesson.student.all())
+            print(lesson.groupstudents.all())
         else:
             message += f'Произошли изменения в уроке по дисциплине {lesson.discipline} на {datetime_lesson}. Преподаватель {staff}.\n\n'
 
+
     for user in users_tg:
         send_telegram(user.tg_id, message)
+        print("Отправка Телеграм пользователю:", user, '/ tg_id:', user.tg_id)
+
     email_list = []
     for user in users_email:
         email_list.append(user.email)
+        print("Отправка Емаил пользователю:", user, '/ email:', user.email)
     send_email.delay(email_list, message)
+
     for user in users_phone:
         send_phone(user.phone, message)
+        print("Отправка СМС пользователю:", user, '/ phone:', user.phone)
 
     return True
 
