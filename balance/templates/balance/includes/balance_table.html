@@ -100,7 +100,7 @@ th:first-child, td:first-child
                                     {% if object.type_lesson %}
                                         <a class="no-click" style="text-decoration: none;">Урок для группы</a>
                                     {% endif %}
-                                    {% if not object.subscription and object.amount == 0 %}
+                                    {% if not object.subscription and object.amount == 0 and object.user.status == 'staff' %}
                                         <a class="no-click>" style="text-decoration: none;">Урок с абонементом</a>
                                     {% endif %}
                                 {% endif %}
@@ -111,9 +111,13 @@ th:first-child, td:first-child
                             {% if object.amounts %}
                                 {{ object.amounts }}
                             {% else %}
-                                <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
-                                    {{ object.amount }}
-                                </a>
+                                {% if object.amount %}
+                                    <a style="text-decoration: none;" href="{% url 'balance:balance_update' object.pk %}">
+                                        {{ object.amount }}
+                                    </a>
+                                {% else %}
+                                    0
+                                {% endif %}
                             {% endif %}
                         </td>
 

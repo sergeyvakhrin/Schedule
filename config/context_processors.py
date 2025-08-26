@@ -27,16 +27,16 @@ def schedule_menu(request):
             'shift_context_processors': shift_context_processors
         }
     else:
-        staffpersons = StaffPerson.objects.filter(is_active=True).order_by()
-        audiences = Audience.objects.filter(is_active=True)
-        students = Student.objects.filter(is_active=True).order_by()
+        staffpersons = StaffPerson.objects.filter(is_active=True).order_by('name__last_name').exclude(name__first_name='ХОЗНУЖДЫ')
+        audiences = Audience.objects.filter(is_active=True).order_by('name')
+        students = Student.objects.filter(is_active=True).order_by('name__last_name')
 
         if auth_user.status == 'student':
-            groupstudents = GroupStudents.objects.filter(users=auth_user, is_active=True).order_by()
+            groupstudents = GroupStudents.objects.filter(users=auth_user, is_active=True).order_by('name')
         else:
-            groupstudents = GroupStudents.objects.filter(is_active=True).order_by()
+            groupstudents = GroupStudents.objects.filter(is_active=True).order_by('name')
 
-        disciplines = Discipline.objects.filter(is_active=True).order_by()
+        disciplines = Discipline.objects.filter(is_active=True).order_by('name')
 
 
         return {

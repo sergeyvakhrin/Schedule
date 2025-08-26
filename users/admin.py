@@ -8,7 +8,7 @@ from users.models import User
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     """ Выводим в админ панель таблицу пользователей """
-    list_display = ['id', 'email', 'last_name', 'first_name', 'status', 'debt', 'cash_balance', 'is_active', 'email_confirm', 'phone_confirm', 'tg_confirm']
+    list_display = ['id', 'email', 'last_name', 'first_name', 'status', 'tg_id', 'debt', 'cash_balance', 'is_active', 'email_confirm', 'phone_confirm', 'tg_confirm', 'last_login']
     actions = ['set_debt_zero']
     list_filter = ('email',)
     list_per_page = 20

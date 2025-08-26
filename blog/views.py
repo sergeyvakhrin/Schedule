@@ -5,6 +5,8 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from blog.forms import BlogForm
 from blog.models import Blog
+from config.settings import MEDIA_ROOT
+import os
 
 
 class BlogListView(ListView):
@@ -52,4 +54,3 @@ class BlogDeleteView(DeleteView):
     model = Blog
     permission_required = 'blog.delete_blog'
     success_url = reverse_lazy('blog:blog_list')
-

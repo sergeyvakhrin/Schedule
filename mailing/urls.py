@@ -10,7 +10,7 @@ from mailing.views import home, LessonListView, StaffPersonListView, Disciplines
     ReportLessonListView, ReportLessonDeleteListView, ReportLessonDetailView, ReportLessonUpdateView, \
     ReportLessonDeleteView, LessonReportCreateView, StaffDeleteView, StudDeleteView, SingUpLessonUserCreateView, \
     SingUpLessonGuestCreateView, SingUpLessonListView, SingUpLessonUpdateView, SingUpLessonIsActiveListView, \
-    SingUpLessonNotActiveListView
+    SingUpLessonNotActiveListView, GroupDeleteView
 
 app_name = MailingConfig.name
 
@@ -59,6 +59,7 @@ urlpatterns = [
     path('group/detail/<int:pk>/', GroupDetailView.as_view(), name='group_detail'),
     path('group/update/<int:pk>/', GroupUpdateView.as_view(), name='group_update'),
     path('group/create/', GroupCreateView.as_view(), name='group_create'),
+    path('group/delete/<int:pk>/', GroupDeleteView.as_view(), name='group_delete'),
     path('groupstudent/<int:pk>/', GroupStudentsListView.as_view(), name='groupstudents_schedule'),
 
     path('dateschedule/', DateScheduleListView.as_view(), name='date_schedule'),

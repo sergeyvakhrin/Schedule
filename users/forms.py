@@ -22,12 +22,19 @@ from users.tasks import send_mail_userregisterform
 class MyAuthenticationForm(StyleMixin, AuthenticationForm):
     """ Добавляем миксин стилей """
 
+    def clean(self):
+        # Приводим логин к нижнему регистру
+        username = self.cleaned_data.get('username')
+        if username:
+            self.cleaned_data['username'] = username.lower()
+        return super().clean()
+
 
 class UserRegisterForm(StyleMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'tg_name', 'password1', 'password2')
+        fields = ('email', 'avatar', 'first_name', 'last_name', 'phone', 'password1', 'password2')
 
     def __init__(self, *args, **kwargs):
         """ Получаем доступ к request """
@@ -76,7 +83,7 @@ class UserCreateForm(StyleMixin, UserCreationForm):
     """ Форма для создания пользователя вручную. """
     class Meta:
         model = User
-        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone', 'tg_name')
+        fields = ('avatar', 'status', 'first_name', 'last_name', 'email', 'phone')
 
     # TODO: Добавить валидацию полей 'email', 'phone', 'tg_name'
 
@@ -199,6 +206,9 @@ class UserProfileForm(StyleMixin, UserChangeForm):
         # if auth_user.status != 'director':
         #     self.fields['status'].disabled = True
         #     self.fields['is_active'].widget = forms.HiddenInput()
+
+        if auth_user != user: # Это пока уберем, так как заказчик сам создает новых пользователей и заполняет данные
+            self.fields['tg_id'].widget = forms.HiddenInput()
 
         if auth_user.has_perm('users.Can_edit_is_active'):
             self.fields['status'].disabled = False

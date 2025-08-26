@@ -1,15 +1,12 @@
-import datetime
+import os
 
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from decimal import Decimal
 import datetime as dt
+from PIL import Image
 
 from users.models import User
-
-from PIL import Image
-from io import BytesIO
-from django.core.files.base import ContentFile
 
 
 NULLABLE = {"null": True, "blank": True}
@@ -24,7 +21,7 @@ class Discipline(models.Model):
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     price = models.FloatField(verbose_name='Цена базовая за дисциплину', default=0, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Преподается", db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="mailing/discipline/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="discipline/", default="pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -35,9 +32,18 @@ class Discipline(models.Model):
         verbose_name_plural = "Дисциплины"
 
     def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
+        # Сначала сохраняем объект, чтобы получить файл avatar
         super().save(*args, **kwargs)
+
+        if self.avatar:
+            img = Image.open(self.avatar.path)
+
+            # Пример сжатия: изменяем размер, если изображение слишком большое
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+            # Перезаписываем файл сжатым изображением
+            img.save(self.avatar.path, optimize=True, quality=70)  # качество 70% для сжатия
 
 
 class StaffPerson(models.Model):
@@ -86,7 +92,7 @@ class GroupStudents(models.Model):
     discount = models.DecimalField(verbose_name='Процент скидки', max_digits=3, decimal_places=0, default=Decimal(0),
                                    validators=PERCENTAGE_VALIDATOR, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Учатся", db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="mailing/group/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="group/", default="pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -99,21 +105,30 @@ class GroupStudents(models.Model):
         ordering = ("name",)
 
     def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
+        # Сначала сохраняем объект, чтобы получить файл avatar
         super().save(*args, **kwargs)
+
+        if self.avatar:
+            img = Image.open(self.avatar.path)
+
+            # Пример сжатия: изменяем размер, если изображение слишком большое
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+            # Перезаписываем файл сжатым изображением
+            img.save(self.avatar.path, optimize=True, quality=70)  # качество 70% для сжатия
 
 
 class Audience(models.Model):
     """ Класс для модели Аудитории """
     CHOICES_AUDIENCE = {"primary": "Синий", "light": "Белый", "success": "Зеленый", "secondary": "Серый",
-                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", 'background-color: #808000': 'Оливковый'}
+                        "danger": "Красный", "warning": "Оранжевый", "info": "Голубой", 'olive': 'Оливковый'}
     name = models.CharField(max_length=50, verbose_name='Название аудитории', unique=True, db_index=True)
     color = models.CharField(max_length=100, verbose_name='Цвет', choices=CHOICES_AUDIENCE, default='info', db_index=True)
     discipline = models.ForeignKey('Discipline', **NULLABLE, verbose_name='Дисциплина', on_delete=models.SET_NULL, db_index=True)
     description = models.TextField(verbose_name="Описание", default='Описание', **NULLABLE, db_index=True)
     is_active = models.BooleanField(default=True, verbose_name="Доступна", db_index=True)
-    avatar = models.ImageField(max_length=500, upload_to="mailing/audience/", default="mailing/avatar/pic.jpg", verbose_name="Фото",
+    avatar = models.ImageField(max_length=500, upload_to="audience/", default="pic.jpg", verbose_name="Фото",
                                **NULLABLE, db_index=True)
 
     def __str__(self):
@@ -126,9 +141,18 @@ class Audience(models.Model):
         ordering = ("name",)
 
     def save(self, *args, **kwargs):
-        if self.avatar:
-            self.avatar = resize_and_pad_image(self.avatar)
+        # Сначала сохраняем объект, чтобы получить файл avatar
         super().save(*args, **kwargs)
+
+        if self.avatar:
+            img = Image.open(self.avatar.path)
+
+            # Пример сжатия: изменяем размер, если изображение слишком большое
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+            # Перезаписываем файл сжатым изображением
+            img.save(self.avatar.path, optimize=True, quality=70)  # качество 70% для сжатия
 
 
 class Lesson(models.Model):
@@ -146,7 +170,7 @@ class Lesson(models.Model):
     is_active = models.BooleanField(default=False, verbose_name="Завершен урок")
 
     add_lesson = models.BooleanField(default=False, verbose_name='Права на добавление урока. Кнопка Добавить')
-    disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на на добавление урока. Кнопка Пусто.')
+    disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на добавление урока. Кнопка Пусто.')
     change_disabled_true = models.CharField(max_length=8, default='disabled', verbose_name='Права на изменение урока. Активность кнопки урока.')
 
     def __str__(self):
@@ -230,16 +254,3 @@ class SingUpLesson(models.Model):
         verbose_name = "Запись на урок"
         verbose_name_plural = "Записи на уроки"
 
-
-def resize_and_pad_image(image, target_size=(1024, 768), background_color=(0, 0, 0)):
-    # Изменяет размер изображения и заполняет пустоты белым цветом.
-
-    img = Image.open(image)
-    img = img.convert('RGB')
-
-    # Изменяем размер изображения с сохранением пропорций
-    img.thumbnail(target_size, Image.Resampling.LANCZOS)
-    img_io = BytesIO()
-    img.save(img_io, 'JPEG', quality=70)
-    new_image_file = ContentFile(img_io.getvalue(), name=image.name)
-    return new_image_file

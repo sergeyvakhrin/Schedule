@@ -29,8 +29,8 @@ def set_schedule(*args, **kwargs):
             return True
         if time_now > time_sms:
             sms_info_about_lesson_tomorrow()
-
-    return True
+            return True
+    return False
 
 
 def sms_info_about_lesson_tomorrow():

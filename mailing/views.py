@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import os
 
 from django.contrib.auth.models import Group, Permission
 from django.db.models import Q
@@ -26,6 +27,7 @@ from balance.models import Balance, Subscription
 from balance.services import create_balance, delete_balance, get_balance, update_balance
 from blog.models import Blog
 from config import settings
+from config.settings import MEDIA_ROOT
 from mailing.forms import LessonFormCreate, LessonFormUpdate, StaffForm, StudForm, GroupForm, DiscipForm, AudienForm, \
     ReportLessonForm, SingUpLessonUser, SingUpLessonGuest, SingUpLessonUpdate
 from mailing.models import Lesson, StaffPerson, Discipline, Audience, GroupStudents, Student, DateSchedule, \
@@ -68,8 +70,24 @@ class LessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         object_content = ''
         context, month, year = get_head_get_context_data(self, context, object_content)
+
         # Формируем строки таблицы по временнЫм слотам.
-        queryset_db = Lesson.objects.filter(date_lesson__month=month)
+        queryset_db = Lesson.objects.filter(date_lesson__month=month).select_related(
+        'discipline', 'staffPerson', 'audience').prefetch_related('student', 'groupstudents').only(
+                                                                                                'time_lesson',
+                                                                                                'date_lesson',
+                                                                                                'period',
+                                                                                                'discipline',
+                                                                                                'description',
+                                                                                                'staffPerson',
+                                                                                                'audience',
+                                                                                                'price',
+                                                                                                'is_active',
+                                                                                                'add_lesson',
+                                                                                                'disabled_true',
+                                                                                                'change_disabled_true'
+                                                                                            )
+
         auth_user = self.request.user
 
         if queryset_db:
@@ -138,7 +156,6 @@ class ReportLessonListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
     def get_queryset(self):
         """ Сортируем по дате и времени """
         return ReportLesson.objects.all().order_by('date_lesson', 'time_lesson')
-
 
 
 class ReportLessonDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
@@ -261,8 +278,8 @@ class StaffListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Выборка is_active """
         user = self.request.user
         if user.has_perm('mailing.change_staffperson'):
-            return StaffPerson.objects.filter().order_by('-is_active')
-        return StaffPerson.objects.filter(is_active=True)
+            return StaffPerson.objects.filter().order_by('-is_active').order_by('name__last_name', 'name__first_name')
+        return StaffPerson.objects.filter(is_active=True).order_by('name__last_name', 'name__first_name')
 
 
 class StaffDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
@@ -309,7 +326,6 @@ class StaffUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
-            self.object = form.save()
             formset.instance = self.object
             formset.save()
             return super().form_valid(form)
@@ -322,6 +338,14 @@ class StaffDeleteView(DeleteView):
     model = StaffPerson
     permission_required = 'mailing.delete_staffperson'
     success_url = reverse_lazy('mailing.staff_list')
+
+    def form_valid(self, form):
+        """ Удаление записи в таблице Касса """
+        obj_form = self.object
+
+        obj_form.name.delete()
+
+        return super().form_valid(form)
 
 
 #######################################################
@@ -351,9 +375,12 @@ class DisciplinesListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
 
 class DiscipListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """ Контроллер вывода всех дисциплин. """
-    model = Discipline
+    # model = Discipline
     permission_required = 'mailing.view_discipline'
     template_name = 'mailing/discip_list.html'
+
+    def get_queryset(self):
+        return Discipline.objects.all().order_by('name')
 
 
 class DiscipDetailView(DetailView):
@@ -475,8 +502,8 @@ class StudListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         """ Выборка is_active """
         user = self.request.user
         if user.has_perm('mailing.change_student'):
-            return Student.objects.filter().order_by('-is_active')
-        return Student.objects.filter(is_active=True)
+            return Student.objects.filter().order_by('-is_active').order_by('name__last_name', 'name__first_name')
+        return Student.objects.filter(is_active=True).order_by('name__last_name', 'name__first_name')
 
 
 class StudDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
@@ -528,7 +555,6 @@ class StudUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         context_data = self.get_context_data()
         formset = context_data['formset']
         if form.is_valid() and formset.is_valid():
-            self.object = form.save()
             formset.instance = self.object
             formset.save()
             return super().form_valid(form)
@@ -542,6 +568,13 @@ class StudDeleteView(DeleteView):
     permission_required = 'mailing.delete_student'
     success_url = reverse_lazy('mailing.stud_list')
 
+    def form_valid(self, form):
+        """ Удаление записи в таблице Касса """
+        obj_form = self.object
+
+        obj_form.name.delete()
+
+        return super().form_valid(form)
 
 
 #######################################################
@@ -584,8 +617,8 @@ class GroupListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class GroupDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     """ Контроллер деталей групп. """
     model = GroupStudents
-    permission_required = 'mailing.view_groupstudents'
     template_name = 'mailing/group_detail.html'
+    permission_required = 'mailing.view_groupstudents'
 
     # TODO: Добавить отображение списка состава группы
 
@@ -593,9 +626,9 @@ class GroupDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
 class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """ Контроллер обновления данных групп. """
     model = GroupStudents
-    permission_required = 'mailing.change_groupstudents'
-    template_name = 'mailing/group_form.html'
     form_class = GroupForm
+    template_name = 'mailing/group_form.html'
+    permission_required = 'mailing.change_groupstudents'
     success_url = reverse_lazy('mailing:group_list', )
 
     # TODO: Добавить отображение списка состава группы
@@ -605,9 +638,16 @@ class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 class GroupCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """ Создание группы """
     model = GroupStudents
-    permission_required = 'mailing.add_groupstudents'
     form_class = GroupForm
     template_name = 'mailing/group_form.html'
+    permission_required = 'mailing.add_groupstudents'
+    success_url = reverse_lazy('mailing:group_list',)
+
+
+class GroupDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    """  Удаление группы """
+    model = GroupStudents
+    permission_required = 'mailing.delete_groupstudents'
     success_url = reverse_lazy('mailing:group_list',)
 
 
@@ -623,11 +663,9 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         context = super().get_context_data(**kwargs)
 
         date_form = self.request.GET.get('datepicker')
-
         if date_form == '' or date_form == "Время":
-            day_slot = datetime.now()
-            date_start = datetime.now().date()
-            context['datepicker'] = str(date_start)
+            date_now = datetime.now()
+            context['datepicker'] = str(date_now.date())
         else:
             date_form = date_form.replace(' ', '')
             date_form = date_form.replace('.', '')
@@ -636,13 +674,25 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
                 date_now = datetime.strptime(date_form, '%Y%m%d')
             except:
                 date_now = datetime.strptime(date_form, '%d%m%Y')
-
-            day_slot = date_now
             context['datepicker'] = str(date_now.date())
 
-        context['date_for_date'] = day_slot
+        context['date_for_date'] = date_now
 
-        queryset_db = Lesson.objects.filter(date_lesson=day_slot)
+        queryset_db = Lesson.objects.filter(date_lesson=date_now.date()).select_related(
+        'discipline', 'staffPerson', 'audience').prefetch_related('student', 'groupstudents').only(
+                                                                                                'time_lesson',
+                                                                                                'date_lesson',
+                                                                                                'period',
+                                                                                                'discipline',
+                                                                                                'description',
+                                                                                                'staffPerson',
+                                                                                                'audience',
+                                                                                                'price',
+                                                                                                'is_active',
+                                                                                                'add_lesson',
+                                                                                                'disabled_true',
+                                                                                                'change_disabled_true'
+                                                                                            )
 
         context['head_table'] = ['Кабинет', 'Время']
         for time_slots in CHOICES_TIME_LESSON:
@@ -652,12 +702,12 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             context['head_table'].append(time_slot)
 
         auth_user = self.request.user
-        key = f'key_lessons_day_{day_slot.date()}_{hash(tuple(queryset_db))}'
+        key = f'key_lessons_day_{date_now.date()}_{hash(tuple(queryset_db))}'
 
         # # Низкоуровневое кеширование данных на Главной странице
         if not settings.CACHE_ENABLED:
             # Если кеширование выключено, получаем данные с базы
-            context = get_day_content(auth_user, context, day_slot, queryset_db)
+            context = get_day_content(auth_user, context, date_now.date(), queryset_db)
             print("CACHE OFF")
             return context
 
@@ -667,7 +717,7 @@ class DateScheduleListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
             time_slot = cache.get(key_lessons)
             if time_slot is None:
                 print("Получаем из базы")
-                context = get_day_content(auth_user, context, day_slot, queryset_db)
+                context = get_day_content(auth_user, context, date_now.date(), queryset_db)
 
                 # Записываем данные с ключом
                 cache.set(key_lessons, context['time_slot'])

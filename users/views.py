@@ -1,6 +1,7 @@
 import secrets
 import smtplib
 import os
+from django.contrib.auth import login as auth_login
 
 from django.contrib.auth import logout
 from django.contrib.auth.hashers import make_password
@@ -15,9 +16,10 @@ from django.views.generic import CreateView, UpdateView, ListView, DetailView, D
 
 from balance.models import Balance
 from balance.services import get_balance
+from config.settings import MEDIA_ROOT
 from mailing.models import StaffPerson
 from users.forms import UserProfileForm, UserRegisterForm, UserCreateForm, UserManagerForm, MyAuthenticationForm
-from users.models import User, CHOICES_USER, resize_and_pad_image
+from users.models import User, CHOICES_USER
 from users.services import create_users
 from users.tasks import send_mail_registerview, send_mail_recovery_password
 
@@ -42,11 +44,15 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         user = form.save()
+        user.email = user.email.lower()
         token = secrets.token_hex(16)
         user.token = token
         user.email = user.email.lower()
         # user.status = CHOICES_USER.get('student')
         user.status = 'student'
+
+        # user.avatar = resize_and_pad_image(user.avatar, target_size=(1024, 768))
+
         user.save()
 
         create_users(user)
@@ -111,8 +117,8 @@ def recovery_password(request):
 
         try:
             server_response = send_mail_recovery_password.delay(token, email)
-        except smtplib.SMTPException as server_response:
-            print(server_response)
+        except:
+            print('recovery_password', 'False')
 
         if not user_recovery_password.is_active:
             user_recovery_password.is_active = True
@@ -166,15 +172,6 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         kwargs['request'] = self.request
         return kwargs
 
-    def form_valid(self, form):
-        """ Сжатие фото """
-        obj = form.save()
-        image = obj.avatar
-        obj.avatar = resize_and_pad_image(image, target_size=(1024, 768))
-        obj.save()
-
-        return super().form_valid(form)
-
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
@@ -219,5 +216,3 @@ def tg_verification(request, token):  # TODO: добавить в личном �
     user.tg_confirm = True
     user.save()
     return redirect(reverse('users:login'))
-
-

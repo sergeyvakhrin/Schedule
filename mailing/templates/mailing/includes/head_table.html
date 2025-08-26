@@ -1,25 +1,13 @@
 
 
-<head>
-    <style>
-        th:first-child, td:first-child
-        {
-          position:sticky;
-          left:0px;
-          background-color:white;
-        }
-    </style>
-</head>
-
-
 {% for item in head_table %}
-    <th scope="col" style="">
-        <form method="get"  action="{% url 'mailing:date_schedule' %}" class="form-floating" >
+    <th scope="col" class="text-center align-middle">
+        <form method="get" action="{% url 'mailing:date_schedule' %}" class="d-inline">
             {% csrf_token %}
-                <input name="datepicker" class="form-control" value="{{ item }}" type="hidden" readonly/>
-                <button type="submit" class="btn btn-sm btn-block btn-outline-primary">{{ item }}</button>
-
+            <input name="datepicker" type="hidden" value="{{ item }}">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                {{ item }}
+            </button>
         </form>
-
     </th>
 {% endfor %}
