@@ -162,10 +162,5 @@ cython_debug/
 #.idea/
 .idea/
 .idea
-.data/
-tttt.py
-tttt.html
-vars.py
 .env
-media/
-text_README.md
+node_modules/

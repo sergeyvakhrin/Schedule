@@ -1,87 +1,36 @@
-version: "3"
-
 services:
-
-  redis:
-    image: redis:latest
-    restart: on-failure
-    expose:
-      - "6379"
-    healthcheck:
-      test: [ "CMD-SHELL", "redis-cli ping | grep PONG" ]
-      interval: 1s
-      timeout: 3s
-      retries: 5
-
   db:
     image: postgres:16-alpine
-    restart: on-failure
-    env_file:
-      - .env
-    expose:
-      - "5432"
-    volumes:
-      - pg_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "-c", "pg_isready -U $POSTGRES_USER"]
-      interval: 10s
-      retries: 5
-      timeout: 5s
-
-  app:
-    build: .
-    tty: true
+    container_name: schedule_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: schedule_db
     ports:
-      - "8000:8000"
-    restart: on-failure
-    command: sh -c "python manage.py migrate && python manage.py runserver 127.0.0.1:8000"
-    depends_on:
-      db:
-        condition: service_healthy
+      - "5433:5432" # Снаружи 5433, внутри контейнера остается 5432
     volumes:
-      - .:/app
-    env_file:
-      - .env
-
-  celery:
-    build: .
-    tty: true
-    command: celery -A config worker -l INFO
-    restart: on-failure
-    volumes:
-      - .:/app
-    depends_on:
-      - redis
-      - db
-      - app
-    env_file:
-      - .env
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: celery inspect ping
-      interval: 1m
-      timeout: 10s
-      retries: 10
-      start_period: 1m
-
-  celery-beat:
-    build: .
-    tty: true
-    command: celery -A config beat -l INFO
-    restart: on-failure
-    volumes:
-      - .:/app
-    depends_on:
-      - redis
-      - db
-      - app
-    env_file:
-      - .env
-    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
-      start_period: 30s
-      retries: 3
-      test: '[ "$$(find /tmp/nautobot_celery_beat_heartbeat -mmin -0.1 | wc -l)" != "" ] || false'
+      retries: 5
+
+  minio:
+    image: rustfs/rustfs:latest
+    container_name: schedule_s3
+    restart: always
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_USER:-minioadmin}
+      RUSTFS_SECRET_KEY: ${MINIO_PASSWORD:-minioadmin}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000" # API для работы с файлами (S3)
+      - "9001:9001" # Веб-админка S3
+    volumes:
+      - minio_data:/data
 
 volumes:
-  pg_data:
+  postgres_data:
+  minio_data:
