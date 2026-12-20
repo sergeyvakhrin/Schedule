@@ -9,6 +9,15 @@ from alembic import context
 from app.core.config import settings
 from app.core.database import Base
 
+from app.modules.auth.models import (  # noqa: F401
+    Client,
+    MemberRole,
+    Organization,
+    OrganizationMember,
+    Role,
+    User,
+)
+
 # Сюда будем импортировать все модели (User, Organization и т.д.),
 # чтобы Alembic видел их при автогенерации миграций
 
