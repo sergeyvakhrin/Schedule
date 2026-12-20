@@ -17,6 +17,8 @@ from app.modules.auth.models import (  # noqa: F401
     Role,
     User,
 )
+from app.modules.schedule.models import Appointment, Resource, Service  # noqa: F401
+
 
 # Сюда будем импортировать все модели (User, Organization и т.д.),
 # чтобы Alembic видел их при автогенерации миграций
